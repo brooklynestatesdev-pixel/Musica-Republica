@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useState, useEffect } from 'react'
 import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { formatCurrency } from '@/lib/utils'
 
@@ -219,6 +220,7 @@ export default function PromotersPage() {
           )}
         </div>
       </section>
+      <Footer />
     </div>
   )
 }

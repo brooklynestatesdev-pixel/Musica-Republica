@@ -55,38 +55,55 @@ function FanSignupForm() {
           <span className="font-display font-bold text-sm text-mr-white tracking-wide">Musica Republica</span>
         </Link>
 
-        <div className="card p-8">
-          <h1 className="font-display font-bold text-2xl mb-1">Join as a fan</h1>
+        <div className="card p-8 sm:p-10">
+          <h1 className="font-display font-bold text-2xl mb-1.5">Join as a fan</h1>
           <p className="text-sm text-mr-muted mb-8">Discover and support independent artists.</p>
 
           {error && (
-            <div className="mb-6 rounded-lg px-4 py-3 text-sm text-red-400" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)' }}>
-              {error}
-            </div>
+            <div className="form-error mb-6">{error}</div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Full name</label>
-              <input className="mr-input" type="text" required value={form.fullName}
-                onChange={e => setForm(p => ({ ...p, fullName: e.target.value }))} placeholder="Your name" />
+              <label className="mr-label">Full name</label>
+              <input
+                className="mr-input"
+                type="text"
+                required
+                value={form.fullName}
+                onChange={e => setForm(p => ({ ...p, fullName: e.target.value }))}
+                placeholder="Your name"
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Email</label>
-              <input className="mr-input" type="email" required value={form.email}
-                onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="you@example.com" />
+              <label className="mr-label">Email address</label>
+              <input
+                className="mr-input"
+                type="email"
+                required
+                value={form.email}
+                onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
+                placeholder="you@example.com"
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Password</label>
-              <input className="mr-input" type="password" required minLength={8} value={form.password}
-                onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Min. 8 characters" />
+              <label className="mr-label">Password</label>
+              <input
+                className="mr-input"
+                type="password"
+                required
+                minLength={8}
+                value={form.password}
+                onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
+                placeholder="Minimum 8 characters"
+              />
             </div>
-            <button type="submit" disabled={loading} className="btn-primary mt-2">
+            <button type="submit" disabled={loading} className="btn-primary mt-1">
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-mr-muted">
+          <p className="mt-7 text-center text-sm text-mr-muted">
             Already have an account?{' '}
             <Link href="/login" className="text-mr-purple-lt hover:underline">Sign in</Link>
           </p>

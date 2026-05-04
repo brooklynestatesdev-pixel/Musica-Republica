@@ -1,0 +1,46 @@
+Improve the overall UI system of the app with a focus on forms, buttons, and footer.
+
+1. Global Form System (apply to ALL forms)
+	•	Create reusable classes: .form-container, .form-group, .input-field, .btn-primary
+	•	Increase vertical spacing between fields (consistent spacing)
+	•	Add padding inside inputs (comfortable typing space)
+	•	Use rounded corners (12px–16px)
+	•	Improve input visibility (better contrast with background)
+	•	Add focus states: inputs should glow or highlight when clicked
+	•	Ensure labels are clear, readable, and properly aligned above inputs
+	•	Center forms properly on the page with balanced margins
+	•	Make forms feel clean, breathable, and modern (not cramped)
+
+2. Buttons (Global Upgrade)
+	•	Increase button height (minimum 52–56px)
+	•	Use full width for primary form buttons
+	•	Apply gradient using brand colors (purple → blue → subtle accent)
+	•	Add soft glow and shadow for depth
+	•	Add hover effects:
+	•	Slight scale up
+	•	Gradient shift
+	•	Increased glow
+	•	Add click/press effect (slight scale down)
+	•	Ensure buttons feel strong, premium, and clearly clickable
+
+3. Footer Improvements
+	•	Increase footer text size (minimum 14px–16px)
+	•	Improve contrast (not too faint against background)
+	•	Add proper spacing between footer links/items
+	•	Structure footer into sections (e.g. Product, Company, Support)
+	•	Ensure alignment is clean and readable on both desktop and mobile
+	•	Keep design minimal but professional
+
+4. Consistency & Layout
+	•	Ensure all pages use the same spacing system and alignment
+	•	Maintain a consistent design language across login, signup, and other pages
+	•	Improve overall visual hierarchy (clear distinction between headings, inputs, and actions)
+	•	Ensure everything is fully responsive
+
+5. Technical Requirements
+	•	Use a shared CSS system (do not style pages individually)
+	•	Keep everything clean, structured, and reusable
+	•	Do not break existing functionality
+
+Goal:
+Make the UI feel like a modern, premium startup product (clean, readable, and visually engaging)

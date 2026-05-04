@@ -7,8 +7,6 @@
 :root {
   --font-sans:    'Inter', system-ui, sans-serif;
   --font-display: 'Syne',  system-ui, sans-serif;
-
-  /* Brand palette */
   --mr-bg:      #07091a;
   --mr-surface: #0e1229;
   --mr-border:  #1e2445;
@@ -32,16 +30,76 @@ body {
 
 @layer components {
 
-  /* ── Inputs ── */
+  /* ── Form System ─────────────────────────────── */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ── Labels ── */
+  .mr-label,
   .pm-label {
-    @apply block text-xs font-medium text-mr-muted uppercase tracking-wider mb-1.5;
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #c4cfe8;
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
   }
+
+  /* ── Inputs (mr-input = canonical; pm-input = alias) ── */
+  .mr-input,
   .pm-input {
-    @apply w-full bg-mr-surface border border-mr-border rounded-xl px-4 py-3 text-sm text-mr-white placeholder:text-mr-muted
-           focus:outline-none focus:border-mr-purple transition-colors;
+    display: block;
+    width: 100%;
+    background: #0c0f25;
+    border: 1px solid #1e2445;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.9375rem;
+    font-family: var(--font-sans);
+    color: #eef2ff;
+    min-height: 52px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
   }
+  .mr-input::placeholder,
+  .pm-input::placeholder {
+    color: #3d4d68;
+  }
+  .mr-input:hover,
+  .pm-input:hover {
+    border-color: #2a3860;
+  }
+  .mr-input:focus,
   .pm-input:focus {
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    border-color: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18), 0 1px 8px rgba(124, 58, 237, 0.07);
+  }
+
+  /* Select arrow */
+  select.mr-input,
+  select.pm-input {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6b8a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 44px;
+  }
+  select.mr-input option,
+  select.pm-input option {
+    background: #0e1229;
+    color: #f0f4ff;
+  }
+
+  /* Textarea */
+  textarea.mr-input,
+  textarea.pm-input {
+    resize: vertical;
+    min-height: 100px;
   }
 
   /* ── Cards ── */
@@ -49,30 +107,53 @@ body {
     @apply bg-mr-surface border border-mr-border rounded-2xl;
   }
   .card-glow {
-    @apply card;
+    @apply bg-mr-surface border border-mr-border rounded-2xl;
     box-shadow: 0 0 40px rgba(124, 58, 237, 0.06);
   }
 
-  /* ── Buttons ── */
+  /* ── Primary Button ── */
   .btn-primary {
-    @apply w-full font-semibold py-3 px-6 rounded-xl transition-all text-sm text-white;
-    background: linear-gradient(135deg, #1a2a6c, #7c3aed);
-    box-shadow: 0 0 20px rgba(124, 58, 237, 0.25);
+    @apply w-full font-semibold rounded-xl text-white inline-flex items-center justify-center;
+    padding: 14px 24px;
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+    background: linear-gradient(135deg, #1a2a6c 0%, #7c3aed 55%, #5b21b6 100%);
+    box-shadow: 0 4px 20px rgba(124, 58, 237, 0.3), 0 1px 4px rgba(0, 0, 0, 0.3);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, opacity 0.15s ease;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
   }
-  .btn-primary:hover {
-    background: linear-gradient(135deg, #2a3e9c, #9d5cf7);
-    box-shadow: 0 0 30px rgba(124, 58, 237, 0.4);
-    transform: translateY(-1px);
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #253a9c 0%, #9d5cf7 55%, #7c3aed 100%);
+    box-shadow: 0 6px 32px rgba(124, 58, 237, 0.52), 0 1px 4px rgba(0, 0, 0, 0.3);
+    transform: translateY(-1px) scale(1.012);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.975) translateY(0);
+    box-shadow: 0 2px 12px rgba(124, 58, 237, 0.28);
+    transition-duration: 80ms;
   }
   .btn-primary:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
+    cursor: not-allowed;
     transform: none;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.12);
   }
 
+  /* ── Secondary / Ghost Buttons ── */
   .btn-secondary {
-    @apply w-full bg-transparent border border-mr-border hover:border-mr-purple/50 text-mr-white
-           font-medium py-3 px-6 rounded-xl transition-colors text-sm;
+    @apply w-full bg-transparent text-mr-white font-medium rounded-xl transition-all
+           inline-flex items-center justify-center;
+    padding: 14px 24px;
+    font-size: 0.9375rem;
+    border: 1px solid #1e2445;
   }
+  .btn-secondary:hover {
+    border-color: rgba(124, 58, 237, 0.45);
+    background: rgba(124, 58, 237, 0.05);
+  }
+
   .btn-ghost {
     @apply bg-transparent hover:bg-white/5 text-mr-muted hover:text-white
            font-medium py-2 px-4 rounded-lg transition-colors text-sm;
@@ -82,7 +163,7 @@ body {
   .badge {
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
-  .badge-gold   { @apply badge bg-mr-orange/15 text-mr-orange-lt; }   /* kept for compat */
+  .badge-gold   { @apply badge bg-mr-orange/15 text-mr-orange-lt; }
   .badge-purple { @apply badge bg-mr-purple/15 text-mr-purple-lt; }
   .badge-green  { @apply badge bg-mr-green/15  text-mr-green-lt; }
   .badge-blue   { @apply badge bg-mr-blue/15   text-mr-blue-lt; }
@@ -95,6 +176,35 @@ body {
   /* ── Typography ── */
   .section-title { @apply font-display font-bold text-2xl md:text-3xl; }
   .page-header   { @apply mb-8 pb-6 border-b border-mr-border; }
+
+  /* ── Form Feedback ── */
+  .form-error {
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    background: rgba(225, 29, 72, 0.1);
+    border: 1px solid rgba(225, 29, 72, 0.25);
+    color: #fb7185;
+  }
+  .form-success {
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    background: rgba(22, 163, 74, 0.1);
+    border: 1px solid rgba(22, 163, 74, 0.25);
+    color: #4ade80;
+  }
+  .form-info {
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    color: #9d5cf7;
+  }
 }
 
 /* Scrollbar */

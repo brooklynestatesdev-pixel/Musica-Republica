@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
 import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 import TrackCard from '@/components/TrackCard'
 import ArtistCard from '@/components/ArtistCard'
 
@@ -40,7 +41,7 @@ export default function BrowsePage() {
 
           {/* Search */}
           <div className="relative max-w-lg mb-6">
-            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-pm-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-mr-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
             </svg>
             <input
@@ -58,11 +59,12 @@ export default function BrowsePage() {
               <button
                 key={g}
                 onClick={() => setGenre(g)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                   genre === g
-                    ? 'bg-pm-gold text-black'
-                    : 'bg-pm-card border border-pm-border text-pm-muted hover:border-pm-gold/50 hover:text-white'
+                    ? 'text-white'
+                    : 'bg-mr-surface border border-mr-border text-mr-muted hover:border-mr-purple/40 hover:text-white'
                 }`}
+                style={genre === g ? { background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 2px 10px rgba(124,58,237,0.3)' } : undefined}
               >
                 {g}
               </button>
@@ -92,18 +94,18 @@ export default function BrowsePage() {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
               {Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="card overflow-hidden animate-pulse">
-                  <div className="aspect-square bg-pm-dark" />
+                  <div className="aspect-square bg-mr-surface" />
                   <div className="p-4 space-y-2">
-                    <div className="h-3 bg-pm-border rounded" />
-                    <div className="h-2 bg-pm-border rounded w-2/3" />
+                    <div className="h-3 bg-mr-border rounded" />
+                    <div className="h-2 bg-mr-border rounded w-2/3" />
                   </div>
                 </div>
               ))}
             </div>
           ) : tracks.length === 0 ? (
             <div className="text-center py-24">
-              <div className="text-pm-muted text-5xl mb-4">🎵</div>
-              <p className="text-pm-muted">No tracks found. {q ? 'Try a different search.' : ''}</p>
+              <div className="text-mr-muted text-5xl mb-4">🎵</div>
+              <p className="text-mr-muted">No tracks found. {q ? 'Try a different search.' : ''}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
@@ -112,6 +114,7 @@ export default function BrowsePage() {
           )}
         </section>
       </main>
+      <Footer />
     </div>
   )
 }

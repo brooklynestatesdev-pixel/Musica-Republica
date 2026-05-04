@@ -71,61 +71,96 @@ function ArtistSignupForm() {
           <span className="font-display font-bold text-sm text-mr-white tracking-wide">Musica Republica</span>
         </Link>
 
-        <div className="card p-8">
-          <h1 className="font-display font-bold text-2xl mb-1">Start selling your music</h1>
+        <div className="card p-8 sm:p-10">
+          <h1 className="font-display font-bold text-2xl mb-1.5">Start selling your music</h1>
           <p className="text-sm text-mr-muted mb-8">Create your artist account. Free to join.</p>
 
           {referralCode && (
-            <div className="mb-6 rounded-lg px-4 py-3 text-sm" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.25)', color: '#9d5cf7' }}>
-              You were referred by a fellow artist. Welcome!
+            <div className="form-info mb-6">
+              You were referred by a fellow artist. Welcome to Musica Republica!
             </div>
           )}
 
           {error && (
-            <div className="mb-6 bg-red-500/10 border border-red-500/25 rounded-lg px-4 py-3 text-sm text-red-400">
-              {error}
-            </div>
+            <div className="form-error mb-6">{error}</div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Full name</label>
-              <input className="mr-input" type="text" required value={form.fullName}
-                onChange={e => update('fullName', e.target.value)} placeholder="Jane Smith" />
+              <label className="mr-label">Full name</label>
+              <input
+                className="mr-input"
+                type="text"
+                required
+                value={form.fullName}
+                onChange={e => update('fullName', e.target.value)}
+                placeholder="Jane Smith"
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Email</label>
-              <input className="mr-input" type="email" required value={form.email}
-                onChange={e => update('email', e.target.value)} placeholder="jane@example.com" />
+              <label className="mr-label">Email address</label>
+              <input
+                className="mr-input"
+                type="email"
+                required
+                value={form.email}
+                onChange={e => update('email', e.target.value)}
+                placeholder="jane@example.com"
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Password</label>
-              <input className="mr-input" type="password" required minLength={8} value={form.password}
-                onChange={e => update('password', e.target.value)} placeholder="Min. 8 characters" />
+              <label className="mr-label">Password</label>
+              <input
+                className="mr-input"
+                type="password"
+                required
+                minLength={8}
+                value={form.password}
+                onChange={e => update('password', e.target.value)}
+                placeholder="Minimum 8 characters"
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Artist name</label>
-              <input className="mr-input" type="text" required value={form.artistName}
-                onChange={e => update('artistName', e.target.value)} placeholder="Your stage name" />
+              <label className="mr-label">Artist name</label>
+              <input
+                className="mr-input"
+                type="text"
+                required
+                value={form.artistName}
+                onChange={e => update('artistName', e.target.value)}
+                placeholder="Your stage name"
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Genre</label>
-              <select className="mr-input" value={form.genre} onChange={e => update('genre', e.target.value)}>
-                <option value="">Select genre</option>
+              <label className="mr-label">Genre</label>
+              <select
+                className="mr-input"
+                value={form.genre}
+                onChange={e => update('genre', e.target.value)}
+              >
+                <option value="">Select your genre</option>
                 {GENRES.map(g => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-mr-muted mb-1.5">Bio <span className="text-mr-muted normal-case">(optional)</span></label>
-              <textarea className="mr-input resize-none" rows={3} value={form.bio}
-                onChange={e => update('bio', e.target.value)} placeholder="Tell fans about yourself…" />
+              <label className="mr-label">
+                Bio{' '}
+                <span className="text-mr-muted font-normal normal-case text-xs">(optional)</span>
+              </label>
+              <textarea
+                className="mr-input"
+                rows={3}
+                value={form.bio}
+                onChange={e => update('bio', e.target.value)}
+                placeholder="Tell fans about yourself…"
+              />
             </div>
-            <button type="submit" disabled={loading} className="btn-primary mt-2">
+            <button type="submit" disabled={loading} className="btn-primary mt-1">
               {loading ? 'Creating account…' : 'Create artist account'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-mr-muted">
+          <p className="mt-7 text-center text-sm text-mr-muted">
             Already have an account?{' '}
             <Link href="/login" className="text-mr-purple-lt hover:underline">Sign in</Link>
           </p>

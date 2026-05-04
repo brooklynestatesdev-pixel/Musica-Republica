@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
 import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { formatCurrency } from '@/lib/utils'
 import PlayButton from '@/components/PlayButton'
@@ -127,6 +128,7 @@ export default function ChartsPage() {
           </Link>
         </div>
       </main>
+      <Footer />
     </div>
   )
 }
