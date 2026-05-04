@@ -4,7 +4,6 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
-import Navbar from '@/components/Navbar'
 import AudioPlayer from '@/components/AudioPlayer'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import Link from 'next/link'
@@ -57,7 +56,6 @@ function TrackPageInner() {
 
   if (loading) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-4xl mx-auto px-4 py-12">
         <div className="flex gap-8 flex-col md:flex-row animate-pulse">
           <div className="w-full md:w-72 h-72 bg-mr-surface rounded-2xl border border-mr-border flex-shrink-0" />
@@ -73,7 +71,6 @@ function TrackPageInner() {
 
   if (!track || track.error) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-4xl mx-auto px-4 py-24 text-center">
         <p className="text-mr-muted">Track not found.</p>
         <Link href="/browse" className="text-mr-purple-lt text-sm hover:underline mt-2 inline-block">Browse music →</Link>
@@ -93,7 +90,6 @@ function TrackPageInner() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
 
         {success && (

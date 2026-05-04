@@ -3,7 +3,6 @@
 export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import TrackCard from '@/components/TrackCard'
 import ArtistCard from '@/components/ArtistCard'
@@ -33,8 +32,6 @@ export default function BrowsePage() {
 
   return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
-
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="page-header">
           <h1 className="section-title mb-4">Browse Music</h1>

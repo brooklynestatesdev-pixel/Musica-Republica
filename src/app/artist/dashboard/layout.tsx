@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import Navbar from '@/components/Navbar'
+
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +12,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex gap-8">
         {/* Sidebar */}
         <aside className="hidden md:block w-52 flex-shrink-0">

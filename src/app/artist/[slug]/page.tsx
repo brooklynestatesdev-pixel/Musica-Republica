@@ -4,7 +4,6 @@ export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import Navbar from '@/components/Navbar'
 import TrackCard from '@/components/TrackCard'
 import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
@@ -27,7 +26,6 @@ export default function ArtistProfilePage() {
 
   if (loading) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-5xl mx-auto px-4 py-12 animate-pulse space-y-4">
         <div className="h-32 bg-mr-surface rounded-2xl border border-mr-border" />
         <div className="h-64 bg-mr-surface rounded-2xl border border-mr-border" />
@@ -37,7 +35,6 @@ export default function ArtistProfilePage() {
 
   if (notFound || !data) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-5xl mx-auto px-4 py-24 text-center">
         <p className="text-mr-muted text-lg">Artist not found.</p>
         <Link href="/browse" className="text-mr-purple-lt hover:underline text-sm mt-2 inline-block">Browse artists</Link>
@@ -49,7 +46,6 @@ export default function ArtistProfilePage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
         {/* Artist header */}
         <div className="flex items-start gap-6 mb-10">

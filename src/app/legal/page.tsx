@@ -1,4 +1,3 @@
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
 
@@ -8,7 +7,6 @@ export const metadata = { title: 'Legal — Musica Republica' }
 export default function LegalPage() {
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="mb-12">
           <h1 className="font-display font-bold text-4xl mb-3">Legal</h1>

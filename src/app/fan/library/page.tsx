@@ -3,7 +3,6 @@
 export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { useSession } from 'next-auth/react'
@@ -28,7 +27,6 @@ export default function FanLibraryPage() {
 
   if (status === 'loading' || loading) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-5xl mx-auto px-4 py-12 space-y-3">
         {[1,2,3,4].map(i => (
           <div key={i} className="card p-5 flex gap-4 animate-pulse">
@@ -45,7 +43,6 @@ export default function FanLibraryPage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
         <div className="page-header">
           <div className="flex items-center justify-between flex-wrap gap-4">

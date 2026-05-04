@@ -3,7 +3,6 @@
 export const dynamic = 'force-dynamic'
 
 import { useState, useEffect } from 'react'
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { formatCurrency } from '@/lib/utils'
@@ -48,8 +47,6 @@ export default function PromotersPage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
-
       {/* Hero */}
       <section className="relative overflow-hidden py-20 md:py-28 px-4">
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(26,42,108,0.5) 0%, transparent 60%)' }} />

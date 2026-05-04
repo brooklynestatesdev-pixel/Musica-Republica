@@ -4,7 +4,6 @@ export const dynamic = 'force-dynamic'
 
 import Link from 'next/link'
 import Image from 'next/image'
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { useEffect, useRef, useState } from 'react'
 
@@ -89,7 +88,6 @@ const PROBLEMS = [
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-mr-bg overflow-x-hidden">
-      <Navbar />
 
       {/* ── HERO ─────────────────────────────────────────────── */}
       <section className="relative min-h-[92vh] flex flex-col items-center justify-center px-4 pt-20 pb-24 text-center overflow-hidden">

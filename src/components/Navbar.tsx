@@ -3,91 +3,175 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signOut } from 'next-auth/react'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
+
+const NAV_LINKS = [
+  { href: '/',          label: 'Home'       },
+  { href: '/browse',    label: 'Browse'     },
+  { href: '/charts',    label: 'Charts'     },
+  { href: '/promoters', label: 'Promoters'  },
+]
 
 export default function Navbar() {
   const { data: session } = useSession()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
+  const profileRef = useRef<HTMLDivElement>(null)
 
-  const navLinks = [
-    { href: '/browse',    label: 'Browse'    },
-    { href: '/charts',    label: 'Charts'    },
-    { href: '/promoters', label: 'Promoters' },
-  ]
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-  const isActive = (href: string) => pathname === href || (pathname?.startsWith(href + '/') ?? false)
+  useEffect(() => {
+    if (!profileOpen) return
+    const handler = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [profileOpen])
+
+  useEffect(() => {
+    setMobileOpen(false)
+    setProfileOpen(false)
+  }, [pathname])
+
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/'
+    return pathname === href || (pathname?.startsWith(href + '/') ?? false)
+  }
 
   return (
-    <nav className="border-b border-mr-border backdrop-blur-md sticky top-0 z-50" style={{ background: 'rgba(7,9,26,0.95)' }}>
+    <nav
+      className="sticky top-0 z-50 border-b transition-all duration-300"
+      style={{
+        background: scrolled ? 'rgba(7,9,26,0.97)' : 'rgba(7,9,26,0.85)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        borderBottomColor: scrolled ? '#1e2445' : 'rgba(30,36,69,0.55)',
+        boxShadow: scrolled ? '0 1px 0 rgba(124,58,237,0.07), 0 4px 24px rgba(0,0,0,0.25)' : 'none',
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
 
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 flex-shrink-0">
-          <Image src="/logo.jpg" alt="Musica Republica" width={38} height={38} className="rounded-lg object-contain bg-white p-0.5" />
-          <span className="font-display font-bold text-sm hidden sm:block text-mr-white tracking-wide">Musica Republica</span>
+        {/* ── Logo ── */}
+        <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
+          <Image
+            src="/logo.jpg"
+            alt="Musica Republica"
+            width={36}
+            height={36}
+            className="rounded-lg object-contain bg-white p-0.5 transition-transform duration-200 group-hover:scale-105"
+          />
+          <span className="font-display font-bold text-sm hidden sm:block text-white tracking-wide">
+            Musica Republica
+          </span>
         </Link>
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map(l => (
-            <Link key={l.href} href={l.href}
-              className={`px-4 py-2 rounded-lg text-sm transition-colors ${isActive(l.href) ? 'text-mr-white bg-white/5' : 'text-mr-muted hover:text-mr-white'}`}
+        {/* ── Desktop nav links ── */}
+        <div className="hidden md:flex items-center gap-0.5">
+          {NAV_LINKS.map(l => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                isActive(l.href)
+                  ? 'text-white'
+                  : 'text-[#7e8fad] hover:text-white hover:bg-white/5'
+              }`}
             >
               {l.label}
+              {isActive(l.href) && (
+                <span
+                  className="absolute left-3 right-3 rounded-full bg-mr-purple"
+                  style={{ bottom: '-1px', height: '2px' }}
+                />
+              )}
             </Link>
           ))}
         </div>
 
-        {/* Auth area */}
+        {/* ── Right: auth + CTA ── */}
         <div className="hidden md:flex items-center gap-3">
           {session ? (
             <>
               {session.user.role === 'artist' && (
-                <Link href="/artist/dashboard" className={`text-sm transition-colors ${isActive('/artist/dashboard') ? 'text-mr-white' : 'text-mr-muted hover:text-mr-white'}`}>
+                <Link
+                  href="/artist/dashboard"
+                  className={`text-sm transition-colors ${
+                    isActive('/artist/dashboard') ? 'text-white' : 'text-[#7e8fad] hover:text-white'
+                  }`}
+                >
                   Dashboard
                 </Link>
               )}
               {session.user.role === 'fan' && (
-                <Link href="/fan/library" className={`text-sm transition-colors flex items-center gap-1.5 ${isActive('/fan/library') ? 'text-mr-white' : 'text-mr-muted hover:text-mr-white'}`}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <Link
+                  href="/fan/library"
+                  className={`text-sm transition-colors inline-flex items-center gap-1.5 ${
+                    isActive('/fan/library') ? 'text-white' : 'text-[#7e8fad] hover:text-white'
+                  }`}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                  </svg>
                   Library
                 </Link>
               )}
               {session.user.role === 'admin' && (
-                <Link href="/admin" className="text-sm text-mr-red-lt hover:text-mr-red transition-colors">Admin</Link>
+                <Link href="/admin" className="text-sm text-mr-red-lt hover:text-mr-red transition-colors">
+                  Admin
+                </Link>
               )}
-              <div className="relative">
-                <button onClick={() => setMenuOpen(!menuOpen)} className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-full bg-gradient-to-br from-mr-navy to-mr-purple flex items-center justify-center text-white text-xs font-bold">
-                    {session.user.name?.[0]?.toUpperCase()}
+
+              {/* Profile dropdown */}
+              <div className="relative" ref={profileRef}>
+                <button
+                  onClick={() => setProfileOpen(p => !p)}
+                  className="focus:outline-none"
+                  aria-label="Account menu"
+                >
+                  <span className="w-8 h-8 rounded-full bg-gradient-to-br from-mr-navy to-mr-purple flex items-center justify-center text-white text-xs font-bold ring-2 ring-transparent hover:ring-mr-purple/40 transition-all">
+                    {session.user.name?.[0]?.toUpperCase() ?? '?'}
                   </span>
                 </button>
-                {menuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 card py-1 shadow-2xl z-50" style={{ border: '1px solid #1e2445' }}>
-                    <p className="px-4 py-2.5 text-xs text-mr-muted truncate border-b border-mr-border">{session.user.email}</p>
+
+                {profileOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-56 bg-mr-surface rounded-2xl py-1 shadow-2xl z-50 border border-mr-border">
+                    <p className="px-4 py-2.5 text-xs text-mr-muted truncate border-b border-mr-border">
+                      {session.user.email}
+                    </p>
                     {session.user.role === 'artist' && (
                       <>
-                        <Link href="/artist/dashboard" className="block px-4 py-2.5 text-sm text-mr-light hover:text-mr-white hover:bg-white/5 transition-colors" onClick={() => setMenuOpen(false)}>Dashboard</Link>
-                        <Link href="/artist/dashboard/upload" className="block px-4 py-2.5 text-sm text-mr-light hover:text-mr-white hover:bg-white/5 transition-colors" onClick={() => setMenuOpen(false)}>Upload Track</Link>
-                        <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-sm text-mr-light hover:text-mr-white hover:bg-white/5 transition-colors" onClick={() => setMenuOpen(false)}>Referrals</Link>
+                        <Link href="/artist/dashboard"          className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Dashboard</Link>
+                        <Link href="/artist/dashboard/upload"   className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Upload Track</Link>
+                        <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Referrals</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     {session.user.role === 'fan' && (
                       <>
-                        <Link href="/fan/library" className="block px-4 py-2.5 text-sm text-mr-light hover:text-mr-white hover:bg-white/5 transition-colors" onClick={() => setMenuOpen(false)}>My Library</Link>
+                        <Link href="/fan/library" className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>My Library</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     {session.user.role === 'admin' && (
                       <>
-                        <Link href="/admin" className="block px-4 py-2.5 text-sm text-mr-red-lt hover:text-mr-white hover:bg-white/5 transition-colors" onClick={() => setMenuOpen(false)}>Admin Panel</Link>
+                        <Link href="/admin" className="block px-4 py-2.5 text-sm text-mr-red-lt hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Admin Panel</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
-                    <button onClick={() => { signOut({ callbackUrl: '/' }); setMenuOpen(false) }} className="block w-full text-left px-4 py-2.5 text-sm text-mr-muted hover:text-mr-white hover:bg-white/5 transition-colors">
+                    <button
+                      onClick={() => { signOut({ callbackUrl: '/' }); setProfileOpen(false) }}
+                      className="block w-full text-left px-4 py-2.5 text-sm text-mr-muted hover:text-white hover:bg-white/5 transition-colors"
+                    >
                       Sign out
                     </button>
                   </div>
@@ -96,56 +180,114 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" className="text-sm text-mr-muted hover:text-mr-white transition-colors px-4 py-2">Login</Link>
-              <Link href="/signup/artist" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white py-2 px-5 rounded-xl transition-all hover:-translate-y-0.5"
-                style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 16px rgba(124,58,237,0.3)' }}>
+              <Link
+                href="/login"
+                className="text-sm text-[#7e8fad] hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5"
+              >
+                Login
+              </Link>
+              <Link
+                href="/signup/artist"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white py-2.5 px-5 rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
+                style={{
+                  background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)',
+                  boxShadow: '0 4px 18px rgba(124,58,237,0.38)',
+                }}
+              >
                 Join Early
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile hamburger */}
-        <button className="md:hidden text-mr-muted p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+        {/* ── Mobile hamburger ── */}
+        <button
+          className="md:hidden p-2 rounded-lg text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors"
+          onClick={() => setMobileOpen(o => !o)}
+          aria-label="Toggle navigation"
+        >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            {menuOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 12h18M3 6h18M3 18h18" />}
+            {mobileOpen ? (
+              <path d="M18 6L6 18M6 6l12 12" />
+            ) : (
+              <>
+                <line x1="3" y1="6"  x2="21" y2="6"  />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </>
+            )}
           </svg>
         </button>
       </div>
 
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div className="md:hidden border-t border-mr-border px-4 py-4 flex flex-col gap-1" style={{ background: 'rgba(14,18,41,0.98)' }}>
-          {navLinks.map(l => (
-            <Link key={l.href} href={l.href} className={`px-3 py-2.5 rounded-lg text-sm transition-colors ${isActive(l.href) ? 'text-mr-white bg-white/5' : 'text-mr-light'}`} onClick={() => setMenuOpen(false)}>
+      {/* ── Mobile drawer ── */}
+      {mobileOpen && (
+        <div
+          className="md:hidden border-t px-4 pt-3 pb-5 flex flex-col gap-1"
+          style={{ background: 'rgba(10,13,30,0.98)', borderColor: '#1e2445' }}
+        >
+          {NAV_LINKS.map(l => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                isActive(l.href)
+                  ? 'text-white bg-mr-purple/10 border border-mr-purple/20'
+                  : 'text-[#8896b8] hover:text-white hover:bg-white/5'
+              }`}
+            >
               {l.label}
+              {isActive(l.href) && (
+                <span className="w-1.5 h-1.5 rounded-full bg-mr-purple flex-shrink-0" />
+              )}
             </Link>
           ))}
-          <div className="border-t border-mr-border mt-2 pt-3">
+
+          <div className="border-t border-mr-border mt-2 pt-3 flex flex-col gap-1">
             {session ? (
               <>
+                <p className="px-4 py-1.5 text-xs text-mr-muted">
+                  Signed in as{' '}
+                  <span className="text-mr-light">{session.user.name}</span>
+                </p>
                 {session.user.role === 'artist' && (
                   <>
-                    <Link href="/artist/dashboard" className="block px-3 py-2.5 text-sm text-mr-light" onClick={() => setMenuOpen(false)}>Dashboard</Link>
-                    <Link href="/artist/dashboard/upload" className="block px-3 py-2.5 text-sm text-mr-light" onClick={() => setMenuOpen(false)}>Upload Track</Link>
-                    <Link href="/artist/dashboard/referrals" className="block px-3 py-2.5 text-sm text-mr-light" onClick={() => setMenuOpen(false)}>Referrals</Link>
+                    <Link href="/artist/dashboard"           className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Dashboard</Link>
+                    <Link href="/artist/dashboard/upload"    className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Upload Track</Link>
+                    <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Referrals</Link>
                   </>
                 )}
                 {session.user.role === 'fan' && (
-                  <Link href="/fan/library" className="block px-3 py-2.5 text-sm text-mr-light" onClick={() => setMenuOpen(false)}>My Library</Link>
+                  <Link href="/fan/library" className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>My Library</Link>
                 )}
                 {session.user.role === 'admin' && (
-                  <Link href="/admin" className="block px-3 py-2.5 text-sm text-mr-red-lt" onClick={() => setMenuOpen(false)}>Admin Panel</Link>
+                  <Link href="/admin" className="block px-4 py-2.5 text-sm text-mr-red-lt hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Admin Panel</Link>
                 )}
-                <div className="mt-2 pt-2 border-t border-mr-border">
-                  <button onClick={() => { signOut({ callbackUrl: '/' }); setMenuOpen(false) }} className="px-3 py-2.5 text-sm text-mr-muted w-full text-left">Sign out</button>
-                </div>
+                <button
+                  onClick={() => { signOut({ callbackUrl: '/' }); setMobileOpen(false) }}
+                  className="mt-1 text-left px-4 py-2.5 text-sm text-mr-muted hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                >
+                  Sign out
+                </button>
               </>
             ) : (
-              <div className="flex flex-col gap-2">
-                <Link href="/login" className="px-3 py-2.5 text-sm text-mr-light" onClick={() => setMenuOpen(false)}>Login</Link>
-                <Link href="/signup/artist" className="btn-primary text-center py-2.5" onClick={() => setMenuOpen(false)}>Join Early</Link>
-              </div>
+              <>
+                <Link
+                  href="/login"
+                  className="px-4 py-3 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup/artist"
+                  className="btn-primary mt-1"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Get Started
+                </Link>
+              </>
             )}
           </div>
         </div>

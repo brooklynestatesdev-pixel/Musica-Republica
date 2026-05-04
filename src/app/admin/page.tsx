@@ -3,7 +3,6 @@
 export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
-import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 import { formatCurrency, formatDate } from '@/lib/utils'
 
@@ -26,7 +25,6 @@ export default function AdminPage() {
 
   if (loading) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-7xl mx-auto px-4 py-12 space-y-4 animate-pulse">
         {[1,2,3].map(i => <div key={i} className="h-28 bg-mr-surface rounded-2xl border border-mr-border" />)}
       </div>
@@ -35,7 +33,6 @@ export default function AdminPage() {
 
   if (error) return (
     <div className="min-h-screen bg-mr-bg">
-      <Navbar />
       <div className="max-w-7xl mx-auto px-4 py-24 text-center">
         <p className="text-mr-red-lt">{error}</p>
         <p className="text-mr-muted text-sm mt-2">Make sure your account has role='admin' in the database.</p>
@@ -56,7 +53,6 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
 
         <div className="page-header">

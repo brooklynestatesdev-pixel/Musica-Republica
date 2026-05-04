@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic'
 import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { signIn } from 'next-auth/react'
 import { Suspense } from 'react'
 
@@ -64,13 +63,8 @@ function ArtistSignupForm() {
   }
 
   return (
-    <div className="min-h-screen bg-mr-bg flex items-center justify-center px-4 py-16">
+    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
-        <Link href="/" className="flex items-center gap-3 mb-10">
-          <Image src="/logo.jpg" alt="Musica Republica" width={36} height={36} className="rounded-lg object-contain bg-white p-0.5" />
-          <span className="font-display font-bold text-sm text-mr-white tracking-wide">Musica Republica</span>
-        </Link>
-
         <div className="card p-8 sm:p-10">
           <h1 className="font-display font-bold text-2xl mb-1.5">Start selling your music</h1>
           <p className="text-sm text-mr-muted mb-8">Create your artist account. Free to join.</p>
@@ -91,6 +85,7 @@ function ArtistSignupForm() {
               <input
                 className="mr-input"
                 type="text"
+                autoComplete="name"
                 required
                 value={form.fullName}
                 onChange={e => update('fullName', e.target.value)}
@@ -102,6 +97,7 @@ function ArtistSignupForm() {
               <input
                 className="mr-input"
                 type="email"
+                autoComplete="email"
                 required
                 value={form.email}
                 onChange={e => update('email', e.target.value)}
@@ -113,6 +109,7 @@ function ArtistSignupForm() {
               <input
                 className="mr-input"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 value={form.password}
@@ -145,7 +142,7 @@ function ArtistSignupForm() {
             <div>
               <label className="mr-label">
                 Bio{' '}
-                <span className="text-mr-muted font-normal normal-case text-xs">(optional)</span>
+                <span className="text-mr-muted font-normal text-xs">(optional)</span>
               </label>
               <textarea
                 className="mr-input"

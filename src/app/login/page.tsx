@@ -6,7 +6,6 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { Suspense } from 'react'
 
 function LoginForm() {
@@ -40,13 +39,8 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-mr-bg flex items-center justify-center px-4 py-16">
+    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
-        <Link href="/" className="flex items-center gap-3 mb-10">
-          <Image src="/logo.jpg" alt="Musica Republica" width={36} height={36} className="rounded-lg object-contain bg-white p-0.5" />
-          <span className="font-display font-bold text-sm text-mr-white tracking-wide">Musica Republica</span>
-        </Link>
-
         <div className="card p-8 sm:p-10">
           <h1 className="font-display font-bold text-2xl mb-1.5">Welcome back</h1>
           <p className="text-sm text-mr-muted mb-8">Sign in to your account to continue.</p>
@@ -61,6 +55,7 @@ function LoginForm() {
               <input
                 className="mr-input"
                 type="email"
+                autoComplete="email"
                 required
                 value={form.email}
                 onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
@@ -72,6 +67,7 @@ function LoginForm() {
               <input
                 className="mr-input"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={form.password}
                 onChange={e => setForm(p => ({ ...p, password: e.target.value }))}

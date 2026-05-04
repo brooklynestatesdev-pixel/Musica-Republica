@@ -3,7 +3,6 @@
 export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
-import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { formatCurrency } from '@/lib/utils'
@@ -23,7 +22,6 @@ export default function ChartsPage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <Navbar />
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
 
         {/* Header */}
