@@ -29,7 +29,7 @@ export default function BrowsePage() {
   ).slice(0, 6)
 
   return (
-    <div className="min-h-screen bg-pm-black">
+    <div className="min-h-screen bg-mr-bg">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">

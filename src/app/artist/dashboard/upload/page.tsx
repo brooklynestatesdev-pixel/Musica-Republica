@@ -1,65 +1,193 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 
 const GENRES = ['Hip-Hop', 'R&B', 'Pop', 'Rock', 'Electronic', 'Jazz', 'Classical', 'Country', 'Latin', 'Afrobeats', 'Soul', 'Indie', 'Metal', 'Reggae', 'Other']
 
+function DropZone({
+  accept,
+  onFile,
+  file,
+  label,
+  hint,
+  icon,
+  preview,
+}: {
+  accept: string
+  onFile: (f: File) => void
+  file: File | null
+  label: string
+  hint: string
+  icon: React.ReactNode
+  preview?: string
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [dragging, setDragging] = useState(false)
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault()
+    setDragging(false)
+    const f = e.dataTransfer.files[0]
+    if (f) onFile(f)
+  }, [onFile])
+
+  return (
+    <div
+      className={`relative rounded-2xl border-2 border-dashed transition-all duration-200 cursor-pointer overflow-hidden ${
+        dragging ? 'border-mr-purple bg-mr-purple/10 scale-[1.01]' : file ? 'border-mr-purple/50 bg-mr-purple/5' : 'border-mr-border hover:border-mr-purple/40 hover:bg-white/[0.02]'
+      }`}
+      onClick={() => inputRef.current?.click()}
+      onDragOver={e => { e.preventDefault(); setDragging(true) }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={handleDrop}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        className="hidden"
+        onChange={e => e.target.files?.[0] && onFile(e.target.files[0])}
+      />
+
+      {preview ? (
+        /* Cover art preview */
+        <div className="aspect-square relative">
+          <img src={preview} alt="Cover" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-black/50 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span className="text-white text-sm font-medium">Change image</span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-3 py-10 px-6 text-center">
+          <div
+            className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all ${dragging ? 'scale-110' : ''}`}
+            style={{
+              background: file ? 'rgba(124,58,237,0.15)' : 'rgba(30,36,69,0.8)',
+              border: `1px solid ${file ? 'rgba(124,58,237,0.3)' : '#1e2445'}`,
+              color: file ? '#7c3aed' : '#6b7280',
+            }}
+          >
+            {icon}
+          </div>
+
+          {file ? (
+            <div>
+              <p className="font-semibold text-sm text-mr-white truncate max-w-[200px]">{file.name}</p>
+              <p className="text-xs text-mr-muted mt-1">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
+            </div>
+          ) : (
+            <div>
+              <p className="font-medium text-sm text-mr-light">{label}</p>
+              <p className="text-xs text-mr-muted mt-1">{hint}</p>
+              <p className="text-xs mt-3 px-3 py-1 rounded-full inline-block" style={{ background: 'rgba(124,58,237,0.1)', color: '#9d5cf7', border: '1px solid rgba(124,58,237,0.2)' }}>
+                Drag & drop or click to browse
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function UploadProgress({ stage, pct }: { stage: string; pct: number }) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-mr-light">{stage}</span>
+        <span className="text-mr-muted tabular-nums">{pct}%</span>
+      </div>
+      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: '#1e2445' }}>
+        <div
+          className="h-full rounded-full transition-all duration-300"
+          style={{ width: `${pct}%`, background: 'linear-gradient(90deg,#1a2a6c,#7c3aed)' }}
+        />
+      </div>
+    </div>
+  )
+}
+
 export default function UploadPage() {
   const router = useRouter()
-  const audioRef = useRef<HTMLInputElement>(null)
-  const coverRef = useRef<HTMLInputElement>(null)
 
-  const [form, setForm] = useState({ title: '', description: '', genre: '', priceCents: '199' })
+  const [form, setForm] = useState({ title: '', description: '', genre: '', price: '1.99' })
   const [audioFile, setAudioFile] = useState<File | null>(null)
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState('')
   const [uploading, setUploading] = useState(false)
-  const [progress, setProgress] = useState('')
+  const [uploadStage, setUploadStage] = useState('')
+  const [uploadPct, setUploadPct] = useState(0)
   const [error, setError] = useState('')
 
-  function handleCoverChange(file: File) {
+  function handleCover(file: File) {
     setCoverFile(file)
     const reader = new FileReader()
     reader.onload = e => setCoverPreview(e.target?.result as string)
     reader.readAsDataURL(file)
   }
 
-  async function uploadFile(file: File, type: string): Promise<string> {
-    const fd = new FormData()
-    fd.append('file', file)
-    fd.append('type', type)
-    const res = await fetch('/api/upload', { method: 'POST', body: fd })
-    if (!res.ok) throw new Error('Upload failed')
-    const { url } = await res.json()
-    return url
+  async function uploadFile(file: File, type: string, onProgress?: (pct: number) => void): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const fd = new FormData()
+      fd.append('file', file)
+      fd.append('type', type)
+
+      const xhr = new XMLHttpRequest()
+      xhr.open('POST', '/api/upload')
+
+      if (onProgress) {
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100))
+        }
+      }
+
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          const data = JSON.parse(xhr.responseText)
+          resolve(data.url)
+        } else {
+          reject(new Error('Upload failed'))
+        }
+      }
+      xhr.onerror = () => reject(new Error('Network error'))
+      xhr.send(fd)
+    })
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!audioFile) { setError('Please select an audio file'); return }
+    if (!form.title.trim()) { setError('Please enter a track title'); return }
+
+    const price = parseFloat(form.price)
+    if (isNaN(price) || price < 0.50) { setError('Minimum price is $0.50'); return }
+
     setUploading(true)
     setError('')
 
     try {
-      setProgress('Uploading audio…')
-      const fileUrl = await uploadFile(audioFile, 'audio')
+      setUploadStage('Uploading audio…')
+      const fileUrl = await uploadFile(audioFile, 'audio', pct => setUploadPct(Math.round(pct * 0.75)))
 
       let coverUrl = ''
       if (coverFile) {
-        setProgress('Uploading cover art…')
-        coverUrl = await uploadFile(coverFile, 'covers')
+        setUploadStage('Uploading cover art…')
+        setUploadPct(75)
+        coverUrl = await uploadFile(coverFile, 'covers', pct => setUploadPct(75 + Math.round(pct * 0.15)))
       }
 
-      setProgress('Saving track…')
+      setUploadStage('Publishing track…')
+      setUploadPct(92)
+
       const res = await fetch('/api/tracks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: form.title,
+          title: form.title.trim(),
           description: form.description,
           genre: form.genre,
-          priceCents: Math.round(parseFloat(form.priceCents) * 100),
+          priceCents: Math.round(price * 100),
           fileUrl,
           coverUrl,
         }),
@@ -67,12 +195,17 @@ export default function UploadPage() {
 
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to save track')
 
+      setUploadPct(100)
+      setUploadStage('Done!')
+      await new Promise(r => setTimeout(r, 600))
+
       router.push('/artist/dashboard')
       router.refresh()
     } catch (err: any) {
       setError(err.message)
       setUploading(false)
-      setProgress('')
+      setUploadStage('')
+      setUploadPct(0)
     }
   }
 
@@ -80,71 +213,74 @@ export default function UploadPage() {
     <div>
       <div className="page-header">
         <h1 className="section-title">Upload Track</h1>
-        <p className="text-pm-muted mt-1 text-sm">Share your music with fans worldwide.</p>
+        <p className="text-mr-muted mt-1 text-sm">Drag and drop your files or click to browse.</p>
       </div>
 
       {error && (
-        <div className="mb-6 bg-red-500/10 border border-red-500/25 rounded-lg px-4 py-3 text-sm text-red-400">{error}</div>
+        <div className="mb-6 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(225,29,72,0.1)', border: '1px solid rgba(225,29,72,0.25)', color: '#fb7185' }}>
+          {error}
+        </div>
       )}
 
       <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
-        {/* Audio file */}
-        <div>
-          <label className="pm-label">Audio file *</label>
-          <div
-            className="card border-dashed p-8 text-center cursor-pointer hover:border-pm-gold/40 transition-colors"
-            onClick={() => audioRef.current?.click()}
-          >
-            <input ref={audioRef} type="file" accept="audio/*" className="hidden"
-              onChange={e => setAudioFile(e.target.files?.[0] || null)} />
-            {audioFile ? (
-              <div>
-                <p className="font-medium text-sm">{audioFile.name}</p>
-                <p className="text-xs text-pm-muted mt-1">{(audioFile.size / 1024 / 1024).toFixed(1)} MB</p>
-              </div>
-            ) : (
-              <div>
-                <svg className="mx-auto text-pm-muted mb-3" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        {/* Files row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Audio — takes 2/3 */}
+          <div className="sm:col-span-2">
+            <label className="pm-label mb-2">Audio file <span className="text-mr-red normal-case">*</span></label>
+            <DropZone
+              accept="audio/*"
+              onFile={setAudioFile}
+              file={audioFile}
+              label="Drop your track here"
+              hint="MP3, WAV, FLAC, AAC, OGG"
+              icon={
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
                 </svg>
-                <p className="text-sm text-pm-muted">Click to select audio file</p>
-                <p className="text-xs text-pm-muted mt-1">MP3, WAV, FLAC, AAC supported</p>
-              </div>
-            )}
+              }
+            />
+          </div>
+          {/* Cover — 1/3 */}
+          <div>
+            <label className="pm-label mb-2">Cover art</label>
+            <DropZone
+              accept="image/*"
+              onFile={handleCover}
+              file={coverFile}
+              label="Cover image"
+              hint="JPG or PNG"
+              preview={coverPreview}
+              icon={
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              }
+            />
           </div>
         </div>
 
-        {/* Cover art */}
-        <div>
-          <label className="pm-label">Cover art <span className="text-pm-muted normal-case">(optional)</span></label>
-          <div className="flex gap-4 items-start">
-            <div
-              className="w-24 h-24 card border-dashed flex items-center justify-center cursor-pointer hover:border-pm-gold/40 transition-colors overflow-hidden flex-shrink-0"
-              onClick={() => coverRef.current?.click()}
-            >
-              <input ref={coverRef} type="file" accept="image/*" className="hidden"
-                onChange={e => e.target.files?.[0] && handleCoverChange(e.target.files[0])} />
-              {coverPreview ? (
-                <img src={coverPreview} alt="Cover" className="w-full h-full object-cover" />
-              ) : (
-                <svg className="text-pm-muted" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" />
-                  <polyline points="21 15 16 10 5 21" />
-                </svg>
-              )}
-            </div>
-            <div className="text-sm text-pm-muted pt-2">
-              <p>JPG or PNG, square format recommended.</p>
-              <p className="mt-1">Ideal size: 1400×1400px</p>
-            </div>
+        {/* Audio preview once selected */}
+        {audioFile && (
+          <div className="rounded-xl p-4" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+            <p className="text-xs text-mr-muted mb-2">Preview selected file</p>
+            <audio controls src={URL.createObjectURL(audioFile)} className="w-full" />
           </div>
-        </div>
+        )}
 
         {/* Title */}
         <div>
-          <label className="pm-label">Track title *</label>
-          <input className="pm-input" type="text" required value={form.title}
-            onChange={e => setForm(p => ({ ...p, title: e.target.value }))} placeholder="Track name" />
+          <label className="pm-label">Track title <span className="text-mr-red normal-case">*</span></label>
+          <input
+            className="pm-input"
+            type="text"
+            required
+            value={form.title}
+            onChange={e => setForm(p => ({ ...p, title: e.target.value }))}
+            placeholder="e.g. Summer Nights"
+          />
         </div>
 
         {/* Genre + Price */}
@@ -159,22 +295,47 @@ export default function UploadPage() {
           <div>
             <label className="pm-label">Price (USD)</label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-pm-muted text-sm">$</span>
-              <input className="pm-input pl-7" type="number" min="0.50" step="0.01" required value={form.priceCents}
-                onChange={e => setForm(p => ({ ...p, priceCents: e.target.value }))} placeholder="1.99" />
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-mr-muted text-sm">$</span>
+              <input
+                className="pm-input pl-7"
+                type="number"
+                min="0.50"
+                step="0.01"
+                required
+                value={form.price}
+                onChange={e => setForm(p => ({ ...p, price: e.target.value }))}
+                placeholder="1.99"
+              />
             </div>
+            <p className="text-xs text-mr-muted mt-1">Minimum $0.50 · You keep 80%</p>
           </div>
         </div>
 
         {/* Description */}
         <div>
-          <label className="pm-label">Description <span className="text-pm-muted normal-case">(optional)</span></label>
-          <textarea className="pm-input resize-none" rows={3} value={form.description}
-            onChange={e => setForm(p => ({ ...p, description: e.target.value }))} placeholder="Tell fans about this track…" />
+          <label className="pm-label">Description <span className="text-mr-muted normal-case">(optional)</span></label>
+          <textarea
+            className="pm-input resize-none"
+            rows={3}
+            value={form.description}
+            onChange={e => setForm(p => ({ ...p, description: e.target.value }))}
+            placeholder="Tell fans about this track…"
+          />
         </div>
 
-        <button type="submit" disabled={uploading} className="btn-primary">
-          {uploading ? progress || 'Uploading…' : 'Publish Track'}
+        {/* Upload progress */}
+        {uploading && <UploadProgress stage={uploadStage} pct={uploadPct} />}
+
+        <button
+          type="submit"
+          disabled={uploading || !audioFile}
+          className="btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
+        >
+          {uploading ? (
+            <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>{uploadStage || 'Uploading…'}</>
+          ) : (
+            <><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>Publish Track</>
+          )}
         </button>
       </form>
     </div>
