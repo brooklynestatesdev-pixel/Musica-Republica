@@ -423,18 +423,49 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-mr-border py-10 px-4">
-        <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Image src="/logo.jpg" alt="Musica Republica" width={28} height={28} className="rounded-lg object-contain bg-white p-0.5" />
-            <span className="font-display font-bold text-sm text-mr-white">Musica Republica</span>
+      <footer className="border-t border-mr-border py-12 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+            {/* Brand */}
+            <div className="col-span-2 md:col-span-1">
+              <div className="flex items-center gap-2.5 mb-3">
+                <Image src="/logo.jpg" alt="Musica Republica" width={32} height={32} className="rounded-lg object-contain bg-white p-0.5" />
+                <span className="font-display font-bold text-sm text-mr-white">Musica Republica</span>
+              </div>
+              <p className="text-xs text-mr-muted leading-relaxed">The independent artist platform. Upload, sell, and own your music.</p>
+            </div>
+            {/* Discover */}
+            <div>
+              <p className="text-xs font-semibold text-mr-white uppercase tracking-wider mb-3">Discover</p>
+              <div className="flex flex-col gap-2">
+                <Link href="/browse"    className="text-xs text-mr-muted hover:text-mr-white transition-colors">Browse Music</Link>
+                <Link href="/charts"    className="text-xs text-mr-muted hover:text-mr-white transition-colors">Charts</Link>
+                <Link href="/promoters" className="text-xs text-mr-muted hover:text-mr-white transition-colors">For Promoters</Link>
+              </div>
+            </div>
+            {/* Artists */}
+            <div>
+              <p className="text-xs font-semibold text-mr-white uppercase tracking-wider mb-3">Artists</p>
+              <div className="flex flex-col gap-2">
+                <Link href="/signup/artist"            className="text-xs text-mr-muted hover:text-mr-white transition-colors">Start Selling</Link>
+                <Link href="/artist/dashboard/upload"  className="text-xs text-mr-muted hover:text-mr-white transition-colors">Upload Track</Link>
+                <Link href="/artist/dashboard/referrals" className="text-xs text-mr-muted hover:text-mr-white transition-colors">Referrals</Link>
+              </div>
+            </div>
+            {/* Legal */}
+            <div>
+              <p className="text-xs font-semibold text-mr-white uppercase tracking-wider mb-3">Company</p>
+              <div className="flex flex-col gap-2">
+                <Link href="/legal"         className="text-xs text-mr-muted hover:text-mr-white transition-colors">Terms of Service</Link>
+                <Link href="/legal#privacy" className="text-xs text-mr-muted hover:text-mr-white transition-colors">Privacy Policy</Link>
+                <Link href="/promoters#contact" className="text-xs text-mr-muted hover:text-mr-white transition-colors">Contact</Link>
+              </div>
+            </div>
           </div>
-          <div className="flex gap-6 text-sm text-mr-muted">
-            <Link href="/browse"         className="hover:text-mr-white transition-colors">Browse</Link>
-            <Link href="/signup/artist"  className="hover:text-mr-white transition-colors">Sell Music</Link>
-            <Link href="/login"          className="hover:text-mr-white transition-colors">Login</Link>
+          <div className="border-t border-mr-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs text-mr-muted">© {new Date().getFullYear()} Musica Republica. All rights reserved.</p>
+            <p className="text-xs text-mr-muted">Artists keep 80% · 100% royalty ownership</p>
           </div>
-          <p className="text-xs text-mr-muted">© {new Date().getFullYear()} Musica Republica</p>
         </div>
       </footer>
     </div>

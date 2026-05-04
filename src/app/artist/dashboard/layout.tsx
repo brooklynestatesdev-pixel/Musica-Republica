@@ -9,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!session || session.user.role !== 'artist') redirect('/login?callbackUrl=/artist/dashboard')
 
   return (
-    <div className="min-h-screen bg-pm-black">
+    <div className="min-h-screen bg-mr-bg">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex gap-8">
         {/* Sidebar */}
@@ -23,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </aside>
 
         {/* Mobile tab bar */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-pm-dark border-t border-pm-border flex">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex" style={{ background: 'rgba(14,18,41,0.97)', borderTop: '1px solid #1e2445', backdropFilter: 'blur(12px)' }}>
           <MobileNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
           <MobileNav href="/artist/dashboard/upload" label="Upload" icon={<UploadIcon />} />
           <MobileNav href="/artist/dashboard/earnings" label="Earnings" icon={<EarningsIcon />} />

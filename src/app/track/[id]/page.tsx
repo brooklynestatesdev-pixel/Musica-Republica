@@ -1,16 +1,19 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import AudioPlayer from '@/components/AudioPlayer'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import { useSession } from 'next-auth/react'
 
 function TrackPageInner() {
   const { id } = useParams() as { id: string }
   const searchParams = useSearchParams()
+  const router = useRouter()
+  const { data: session } = useSession()
   const success = searchParams.get('success')
   const cancelled = searchParams.get('cancelled')
 
@@ -27,8 +30,8 @@ function TrackPageInner() {
   }, [id])
 
   async function handlePurchase() {
-    setPurchasing(true)
-    setError('')
+    if (!session) { router.push(`/login?callbackUrl=/track/${id}`); return }
+    setPurchasing(true); setError('')
     try {
       const res = await fetch('/api/purchase', {
         method: 'POST',
@@ -37,13 +40,13 @@ function TrackPageInner() {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error === 'Payment not configured'
-          ? 'Payments not yet configured. Contact the artist directly to purchase.'
-          : data.error || 'Purchase failed')
+        setError(data.error || 'Purchase failed')
         setPurchasing(false)
         return
       }
-      if (data.url) window.location.href = data.url
+      if (data.alreadyPurchased) { router.push('/fan/library'); return }
+      if (data.url) { window.location.href = data.url; return }
+      if (data.success) { router.push(`/track/${id}?success=1`); return }
     } catch {
       setError('Purchase failed. Please try again.')
       setPurchasing(false)
@@ -53,12 +56,14 @@ function TrackPageInner() {
   if (loading) return (
     <div className="min-h-screen bg-mr-bg">
       <Navbar />
-      <div className="max-w-4xl mx-auto px-4 py-12 animate-pulse flex gap-8 flex-col md:flex-row">
-        <div className="w-full md:w-72 h-72 bg-mr-surface rounded-2xl border border-mr-border flex-shrink-0" />
-        <div className="flex-1 space-y-4">
-          <div className="h-8 bg-mr-surface rounded-xl" />
-          <div className="h-4 bg-mr-surface rounded-xl w-1/2" />
-          <div className="h-16 bg-mr-surface rounded-xl mt-6" />
+      <div className="max-w-4xl mx-auto px-4 py-12">
+        <div className="flex gap-8 flex-col md:flex-row animate-pulse">
+          <div className="w-full md:w-72 h-72 bg-mr-surface rounded-2xl border border-mr-border flex-shrink-0" />
+          <div className="flex-1 space-y-4">
+            <div className="h-8 bg-mr-surface rounded-xl w-3/4" />
+            <div className="h-4 bg-mr-surface rounded-xl w-1/2" />
+            <div className="h-20 bg-mr-surface rounded-2xl mt-6" />
+          </div>
         </div>
       </div>
     </div>
@@ -69,7 +74,7 @@ function TrackPageInner() {
       <Navbar />
       <div className="max-w-4xl mx-auto px-4 py-24 text-center">
         <p className="text-mr-muted">Track not found.</p>
-        <Link href="/browse" className="text-mr-purple-lt text-sm hover:underline mt-2 inline-block">Browse music</Link>
+        <Link href="/browse" className="text-mr-purple-lt text-sm hover:underline mt-2 inline-block">Browse music →</Link>
       </div>
     </div>
   )
@@ -90,49 +95,68 @@ function TrackPageInner() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
 
         {success && (
-          <div className="mb-8 rounded-xl px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(22,163,74,0.1)', border: '1px solid rgba(22,163,74,0.25)' }}>
-            <span className="text-mr-green-lt text-xl">✓</span>
+          <div className="mb-8 rounded-2xl px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.2)' }}>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(22,163,74,0.15)' }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-mr-green-lt"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
             <div>
-              <p className="font-semibold text-mr-green-lt">Purchase complete!</p>
-              <p className="text-sm" style={{ color: 'rgba(74,222,128,0.7)' }}>Thanks for supporting this artist. Enjoy the music!</p>
+              <p className="font-semibold text-sm text-mr-green-lt">Purchase complete!</p>
+              <p className="text-xs mt-0.5" style={{ color: 'rgba(74,222,128,0.65)' }}>
+                Added to your library. <Link href="/fan/library" className="underline hover:no-underline">Go to Library →</Link>
+              </p>
             </div>
           </div>
         )}
         {cancelled && (
-          <div className="mb-8 rounded-xl px-5 py-4 text-sm" style={{ background: 'rgba(234,88,12,0.1)', border: '1px solid rgba(234,88,12,0.25)', color: '#fb923c' }}>
-            Purchase cancelled. You can try again anytime.
+          <div className="mb-8 rounded-2xl px-5 py-3.5 text-sm" style={{ background: 'rgba(234,88,12,0.08)', border: '1px solid rgba(234,88,12,0.2)', color: '#fb923c' }}>
+            Purchase cancelled — no charge was made.
           </div>
         )}
 
         <div className="flex flex-col md:flex-row gap-8 md:gap-12">
           {/* Cover art */}
           <div className="w-full md:w-72 flex-shrink-0">
-            <div className="aspect-square rounded-2xl overflow-hidden border border-mr-border relative group">
+            <div className="aspect-square rounded-2xl overflow-hidden border border-mr-border relative"
+              style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
               {track.coverUrl ? (
                 <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.6),rgba(124,58,237,0.3))' }}>
                   <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" className="text-mr-purple/40">
-                    <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
                   </svg>
                 </div>
               )}
             </div>
+
+            {/* Artist card below cover on mobile/desktop */}
+            <Link href={`/artist/${track.artist.slug}`} className="card mt-4 p-4 flex items-center gap-3 hover:border-mr-purple/30 transition-all">
+              <div className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}>
+                {track.artist.avatarUrl ? (
+                  <img src={track.artist.avatarUrl} alt={track.artist.artistName} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="font-bold text-white text-sm">{track.artist.artistName[0]}</span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-medium text-sm text-mr-white truncate">{track.artist.artistName}</p>
+                <p className="text-xs text-mr-muted">View artist →</p>
+              </div>
+            </Link>
           </div>
 
           {/* Info & player */}
           <div className="flex-1 min-w-0">
+            {/* Genre + date */}
             <div className="flex flex-wrap gap-2 items-center mb-3">
               {track.genre && (
-                <span className="badge px-3 py-1 text-xs" style={{ background: 'rgba(124,58,237,0.15)', color: '#9d5cf7', border: '1px solid rgba(124,58,237,0.25)' }}>
-                  {track.genre}
-                </span>
+                <span className="badge-purple px-3 py-1 text-xs">{track.genre}</span>
               )}
               <span className="text-xs text-mr-muted">{formatDate(track.createdAt)}</span>
             </div>
 
-            <h1 className="font-display font-bold text-3xl md:text-4xl mb-2 text-mr-white" style={{ letterSpacing: '-0.02em' }}>{track.title}</h1>
-            <Link href={`/artist/${track.artist.slug}`} className="text-mr-purple-lt hover:underline text-sm mb-5 inline-block">
+            <h1 className="font-display font-bold text-3xl md:text-4xl mb-1 text-mr-white" style={{ letterSpacing: '-0.02em' }}>{track.title}</h1>
+            <Link href={`/artist/${track.artist.slug}`} className="text-mr-muted hover:text-mr-purple-lt transition-colors text-sm mb-5 inline-block">
               {track.artist.artistName}
             </Link>
 
@@ -141,42 +165,67 @@ function TrackPageInner() {
             )}
 
             {/* Audio Player */}
-            <div className="mb-8 p-5 rounded-2xl" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
-              <p className="text-xs text-mr-muted uppercase tracking-wider mb-4">Preview</p>
+            <div className="mb-6 p-5 rounded-2xl" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+              <p className="text-xs text-mr-muted uppercase tracking-wider mb-4 font-medium">Preview</p>
               <AudioPlayer track={playerTrack} large />
             </div>
 
             {/* Stats */}
             <div className="flex gap-6 mb-6 text-sm">
               <div>
-                <span className="text-mr-muted">Plays </span>
-                <span className="font-medium text-mr-white">{(track.playCount || 0).toLocaleString()}</span>
+                <p className="text-xs text-mr-muted mb-0.5">Plays</p>
+                <p className="font-semibold text-mr-white">{(track.playCount || 0).toLocaleString()}</p>
               </div>
               <div>
-                <span className="text-mr-muted">Sales </span>
-                <span className="font-medium text-mr-white">{track.salesCount || 0}</span>
+                <p className="text-xs text-mr-muted mb-0.5">Sales</p>
+                <p className="font-semibold text-mr-white">{track.salesCount || 0}</p>
+              </div>
+              <div>
+                <p className="text-xs text-mr-muted mb-0.5">Artist keeps</p>
+                <p className="font-semibold text-mr-green-lt">80%</p>
               </div>
             </div>
 
-            {/* Buy */}
-            <div className="flex items-center gap-4 flex-wrap">
-              <span className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</span>
+            {/* Price + Buy */}
+            <div className="rounded-2xl p-5" style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.15)' }}>
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <p className="text-xs text-mr-muted mb-0.5">Price</p>
+                  <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
+                </div>
+                <div className="text-right text-xs text-mr-muted">
+                  <p>One-time purchase</p>
+                  <p className="text-mr-green-lt">Instant access</p>
+                </div>
+              </div>
+
               <button
                 onClick={handlePurchase}
                 disabled={purchasing}
-                className="inline-flex items-center gap-2 font-semibold py-3.5 px-8 rounded-xl text-sm text-white transition-all"
-                style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 20px rgba(124,58,237,0.3)' }}
+                className="btn-primary flex items-center justify-center gap-2 w-full text-base py-3.5"
               >
                 {purchasing ? (
-                  <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg> Redirecting…</>
+                  <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Processing…</>
+                ) : session ? (
+                  <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Buy Now — {formatCurrency(track.priceCents)}</>
                 ) : (
-                  <><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg> Buy Now</>
+                  <>Sign in to Purchase</>
                 )}
               </button>
+
+              {!session && (
+                <p className="text-center text-xs text-mr-muted mt-3">
+                  <Link href={`/login?callbackUrl=/track/${id}`} className="text-mr-purple-lt hover:underline">Sign in</Link>
+                  {' '}or{' '}
+                  <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">create a free account</Link>
+                </p>
+              )}
             </div>
 
             {error && (
-              <div className="mt-4 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(225,29,72,0.1)', border: '1px solid rgba(225,29,72,0.25)', color: '#fb7185' }}>{error}</div>
+              <div className="mt-4 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(225,29,72,0.08)', border: '1px solid rgba(225,29,72,0.2)', color: '#fb7185' }}>
+                {error}
+              </div>
             )}
           </div>
         </div>

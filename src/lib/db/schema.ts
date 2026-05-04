@@ -44,6 +44,8 @@ export const tracks = pgTable('tracks', {
   playCount: integer('play_count').notNull().default(0),
   salesCount: integer('sales_count').notNull().default(0),
   isPublished: boolean('is_published').notNull().default(true),
+  downloadsEnabled: boolean('downloads_enabled').notNull().default(true),
+  featured: boolean('featured').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 

@@ -9,6 +9,7 @@ export default function DashboardPage() {
   const { data: session } = useSession()
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     fetch('/api/artist/me')
@@ -17,95 +18,149 @@ export default function DashboardPage() {
       .catch(() => setLoading(false))
   }, [])
 
-  if (loading) return <div className="animate-pulse space-y-4">{[1,2,3].map(i => <div key={i} className="h-24 bg-pm-card rounded-2xl border border-pm-border" />)}</div>
-  if (!data) return <p className="text-pm-muted">Failed to load data.</p>
+  if (loading) return (
+    <div className="animate-pulse space-y-4">
+      {[1,2,3].map(i => <div key={i} className="h-24 bg-mr-surface rounded-2xl border border-mr-border" />)}
+    </div>
+  )
+  if (!data) return <p className="text-mr-muted">Failed to load data.</p>
 
   const { artist, tracks, stats } = data
-  const referralUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/signup/artist?ref=${artist.referralCode}`
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
+  const referralUrl = `${origin}/signup/artist?ref=${artist.referralCode}`
+
+  function copyLink() {
+    navigator.clipboard.writeText(referralUrl)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
 
   return (
     <div>
       <div className="page-header">
         <h1 className="section-title">Dashboard</h1>
-        <p className="text-pm-muted mt-1 text-sm">Welcome back, {artist.artistName}</p>
+        <p className="text-mr-muted mt-1 text-sm">Welcome back, <span className="text-mr-white font-medium">{artist.artistName}</span></p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {[
-          { label: 'Total Earnings', value: formatCurrency(stats.totalEarnings), accent: true },
-          { label: 'Tracks', value: stats.trackCount },
-          { label: 'Total Plays', value: stats.totalPlays.toLocaleString() },
-          { label: 'Total Sales', value: stats.totalSales.toLocaleString() },
+          { label: 'Total Earnings', value: formatCurrency(stats.totalEarnings), sub: '80% revenue share', color: '#ea580c' },
+          { label: 'Tracks', value: stats.trackCount, sub: 'Published', color: '#7c3aed' },
+          { label: 'Total Plays', value: stats.totalPlays.toLocaleString(), sub: 'All time', color: '#2563eb' },
+          { label: 'Total Sales', value: stats.totalSales.toLocaleString(), sub: 'Completed orders', color: '#16a34a' },
         ].map(s => (
-          <div key={s.label} className={`card p-5 ${s.accent ? 'border-pm-gold/30 bg-pm-gold/5' : ''}`}>
-            <p className="text-xs text-pm-muted mb-1">{s.label}</p>
-            <p className={`font-display font-bold text-2xl ${s.accent ? 'text-pm-gold' : ''}`}>{s.value}</p>
+          <div key={s.label} className="card p-5 hover:border-mr-purple/20 transition-all">
+            <p className="text-xs text-mr-muted mb-2">{s.label}</p>
+            <p className="font-display font-bold text-2xl" style={{ color: s.color }}>{s.value}</p>
+            <p className="text-xs text-mr-muted mt-1.5">{s.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Referral card */}
-      <div className="card p-6 mb-10 border-pm-gold/20">
+      <div className="card p-5 mb-8" style={{ border: '1px solid rgba(124,58,237,0.2)', background: 'rgba(124,58,237,0.04)' }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h3 className="font-semibold mb-1">Your Referral Link</h3>
-            <p className="text-sm text-pm-muted mb-3">Share this link to invite other artists. You earn credit for every signup.</p>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-mr-purple-lt flex-shrink-0">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <h3 className="font-semibold text-sm text-mr-purple-lt">Your Referral Link</h3>
+            </div>
+            <p className="text-xs text-mr-muted mb-3">Invite artists to join. You earn credit for every signup and future platform rewards.</p>
             <div className="flex items-center gap-2">
-              <code className="text-xs bg-pm-dark border border-pm-border px-3 py-2 rounded-lg text-pm-light break-all">{referralUrl}</code>
-              <button
-                onClick={() => navigator.clipboard.writeText(referralUrl)}
-                className="flex-shrink-0 btn-secondary py-2 px-3 w-auto text-xs"
-              >
-                Copy
+              <code className="flex-1 text-xs px-3 py-2 rounded-lg break-all min-w-0 text-mr-light" style={{ background: '#07091a', border: '1px solid #1e2445' }}>
+                {referralUrl}
+              </code>
+              <button onClick={copyLink} className={`flex-shrink-0 text-xs font-medium py-2 px-4 rounded-lg transition-all ${copied ? 'text-mr-green-lt' : 'text-mr-white'}`}
+                style={{ background: copied ? 'rgba(22,163,74,0.15)' : 'rgba(124,58,237,0.15)', border: '1px solid', borderColor: copied ? 'rgba(22,163,74,0.3)' : 'rgba(124,58,237,0.3)' }}>
+                {copied ? '✓ Copied!' : 'Copy'}
               </button>
             </div>
           </div>
-          <div className="badge-gold px-4 py-2 text-sm font-semibold">
-            {stats.referralCount} referral{stats.referralCount !== 1 ? 's' : ''}
+          <div className="text-right flex-shrink-0">
+            <p className="font-display font-bold text-2xl text-mr-purple-lt">{stats.referralCount}</p>
+            <p className="text-xs text-mr-muted">referral{stats.referralCount !== 1 ? 's' : ''}</p>
           </div>
         </div>
+      </div>
+
+      {/* Quick actions */}
+      <div className="grid grid-cols-2 gap-3 mb-8">
+        <Link href="/artist/dashboard/upload" className="card p-4 flex items-center gap-3 hover:border-mr-purple/30 hover:-translate-y-0.5 transition-all group">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.2)' }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-mr-purple-lt">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div>
+            <p className="font-medium text-sm text-mr-white">Upload Track</p>
+            <p className="text-xs text-mr-muted">Add new music</p>
+          </div>
+        </Link>
+        <Link href={`/artist/${artist.slug}`} className="card p-4 flex items-center gap-3 hover:border-mr-blue/30 hover:-translate-y-0.5 transition-all group" target="_blank">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(37,99,235,0.12)', border: '1px solid rgba(37,99,235,0.2)' }}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-mr-blue-lt">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </div>
+          <div>
+            <p className="font-medium text-sm text-mr-white">View Profile</p>
+            <p className="text-xs text-mr-muted">Public artist page</p>
+          </div>
+        </Link>
       </div>
 
       {/* Tracks */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display font-bold text-lg">Your Tracks</h2>
-          <Link href="/artist/dashboard/upload" className="btn-primary py-2 px-4 w-auto text-xs">+ Upload</Link>
+          <Link href="/artist/dashboard/upload" className="btn-primary py-2 px-4 w-auto text-xs inline-flex items-center gap-1.5">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Upload
+          </Link>
         </div>
 
         {tracks.length === 0 ? (
           <div className="card p-12 text-center">
-            <p className="text-pm-muted mb-4">No tracks yet.</p>
-            <Link href="/artist/dashboard/upload" className="btn-primary w-auto px-6">Upload your first track</Link>
+            <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.15)' }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="text-mr-purple/50">
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <p className="text-mr-white font-medium mb-1">No tracks yet</p>
+            <p className="text-mr-muted text-sm mb-6">Upload your first track and start earning 80% of every sale.</p>
+            <Link href="/artist/dashboard/upload" className="btn-primary w-auto px-6 inline-flex items-center gap-2">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload your first track
+            </Link>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {tracks.map((track: any) => (
-              <div key={track.id} className="card p-4 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-lg bg-pm-dark overflow-hidden flex-shrink-0">
+              <div key={track.id} className="card p-4 flex items-center gap-4 hover:border-mr-purple/20 transition-all">
+                <div className="w-11 h-11 rounded-xl bg-mr-bg overflow-hidden flex-shrink-0">
                   {track.coverUrl ? (
                     <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-pm-gold/30">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                        <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
-                      </svg>
+                    <div className="w-full h-full flex items-center justify-center text-mr-purple/30">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{track.title}</p>
-                  <p className="text-xs text-pm-muted">{track.genre} · {formatDate(track.createdAt)}</p>
+                  <p className="font-medium text-sm truncate text-mr-white">{track.title}</p>
+                  <p className="text-xs text-mr-muted">{track.genre || 'No genre'} · {formatDate(track.createdAt)}</p>
                 </div>
-                <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-semibold text-pm-gold">{formatCurrency(track.priceCents)}</p>
-                  <p className="text-xs text-pm-muted">{track.salesCount} sold · {track.playCount} plays</p>
+                <div className="text-right flex-shrink-0 hidden sm:block">
+                  <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
+                  <p className="text-xs text-mr-muted">{track.salesCount} sold · {track.playCount} plays</p>
                 </div>
-                <Link href={`/track/${track.id}`} className="text-pm-muted hover:text-white transition-colors flex-shrink-0">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" />
+                <Link href={`/track/${track.id}`} className="text-mr-muted hover:text-mr-white transition-colors flex-shrink-0 p-1" title="View track page">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
                   </svg>
                 </Link>
               </div>

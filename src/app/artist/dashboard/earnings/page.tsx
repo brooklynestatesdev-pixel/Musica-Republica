@@ -14,8 +14,8 @@ export default function EarningsPage() {
       .catch(() => setLoading(false))
   }, [])
 
-  if (loading) return <div className="animate-pulse space-y-4">{[1,2,3].map(i => <div key={i} className="h-20 bg-pm-card rounded-2xl border border-pm-border" />)}</div>
-  if (!data) return <p className="text-pm-muted">Failed to load data.</p>
+  if (loading) return <div className="animate-pulse space-y-4">{[1,2,3].map(i => <div key={i} className="h-20 bg-mr-surface rounded-2xl border border-mr-border" />)}</div>
+  if (!data) return <p className="text-mr-muted">Failed to load data.</p>
 
   const { artist, tracks, stats } = data
 
@@ -29,46 +29,46 @@ export default function EarningsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-        <div className="card p-6 border-pm-gold/30 bg-pm-gold/5 md:col-span-1">
-          <p className="text-xs text-pm-gold/70 mb-2">Total Earnings (90%)</p>
-          <p className="font-display font-bold text-4xl text-pm-gold">{formatCurrency(stats.totalEarnings)}</p>
-          <p className="text-xs text-pm-muted mt-2">Platform fee: 10%</p>
+        <div className="card p-6 md:col-span-1" style={{ border: '1px solid rgba(234,88,12,0.2)', background: 'rgba(234,88,12,0.04)' }}>
+          <p className="text-xs text-mr-muted mb-2">Total Earnings (80%)</p>
+          <p className="font-display font-bold text-4xl" style={{ color: '#ea580c' }}>{formatCurrency(stats.totalEarnings)}</p>
+          <p className="text-xs text-mr-muted mt-2">Platform fee: 20%</p>
         </div>
         <div className="card p-6">
-          <p className="text-xs text-pm-muted mb-2">Total Sales</p>
-          <p className="font-display font-bold text-3xl">{stats.totalSales}</p>
-          <p className="text-xs text-pm-muted mt-2">Across all tracks</p>
+          <p className="text-xs text-mr-muted mb-2">Total Sales</p>
+          <p className="font-display font-bold text-3xl text-mr-white">{stats.totalSales}</p>
+          <p className="text-xs text-mr-muted mt-2">Across all tracks</p>
         </div>
         <div className="card p-6">
-          <p className="text-xs text-pm-muted mb-2">Total Plays</p>
-          <p className="font-display font-bold text-3xl">{stats.totalPlays.toLocaleString()}</p>
-          <p className="text-xs text-pm-muted mt-2">Across all tracks</p>
+          <p className="text-xs text-mr-muted mb-2">Total Plays</p>
+          <p className="font-display font-bold text-3xl text-mr-white">{stats.totalPlays.toLocaleString()}</p>
+          <p className="text-xs text-mr-muted mt-2">Across all tracks</p>
         </div>
       </div>
 
       <div className="mb-10">
         <h2 className="font-display font-bold text-lg mb-4">Top Performing Tracks</h2>
         {topTracks.length === 0 ? (
-          <div className="card p-8 text-center text-pm-muted text-sm">No tracks yet.</div>
+          <div className="card p-8 text-center text-mr-muted text-sm">No tracks yet.</div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {topTracks.map((track: any, i: number) => (
               <div key={track.id} className="card p-4 flex items-center gap-4">
-                <span className="font-display font-bold text-2xl text-pm-gold/30 w-8 text-center flex-shrink-0">#{i + 1}</span>
-                <div className="w-10 h-10 rounded-lg bg-pm-dark overflow-hidden flex-shrink-0">
+                <span className="font-display font-bold text-2xl w-8 text-center flex-shrink-0" style={{ color: i < 3 ? '#7c3aed' : '#374151' }}>#{i + 1}</span>
+                <div className="w-10 h-10 rounded-lg bg-mr-bg overflow-hidden flex-shrink-0">
                   {track.coverUrl ? (
                     <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-pm-gold/30 text-xs">♪</div>
+                    <div className="w-full h-full flex items-center justify-center text-mr-purple/30 text-xs">♪</div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{track.title}</p>
-                  <p className="text-xs text-pm-muted">{track.genre} · {formatDate(track.createdAt)}</p>
+                  <p className="font-medium text-sm truncate text-mr-white">{track.title}</p>
+                  <p className="text-xs text-mr-muted">{track.genre} · {formatDate(track.createdAt)}</p>
                 </div>
                 <div className="text-right flex-shrink-0 space-y-0.5">
-                  <p className="text-sm font-semibold text-pm-gold">{formatCurrency(Math.floor(track.priceCents * track.salesCount * 0.9))}</p>
-                  <p className="text-xs text-pm-muted">{track.salesCount} sales · {track.priceCents / 100} per unit</p>
+                  <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(Math.floor(track.priceCents * track.salesCount * 0.8))}</p>
+                  <p className="text-xs text-mr-muted">{track.salesCount} sales</p>
                 </div>
               </div>
             ))}
@@ -76,10 +76,10 @@ export default function EarningsPage() {
         )}
       </div>
 
-      <div className="card p-6 border-pm-gold/20">
+      <div className="card p-6" style={{ border: '1px solid rgba(124,58,237,0.15)' }}>
         <h3 className="font-semibold mb-2">Payouts</h3>
-        <p className="text-sm text-pm-muted">
-          Earnings are paid via Stripe. Connect your bank account in the Stripe dashboard to receive payouts. Contact support to initiate a payout.
+        <p className="text-sm text-mr-muted">
+          Earnings are processed through Stripe. Once Stripe is connected, payouts are sent automatically to your bank account. Contact support to set up your payout method.
         </p>
       </div>
     </div>
