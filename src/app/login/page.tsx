@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Suspense } from 'react'
 
 function LoginForm() {
@@ -39,9 +40,9 @@ function LoginForm() {
   return (
     <div className="min-h-screen bg-pm-black flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
-        <Link href="/" className="flex items-center gap-2 font-display font-bold text-[15px] mb-10">
-          <span className="w-2 h-2 rounded-full bg-pm-gold inline-block" />
-          Musica Republica
+        <Link href="/" className="flex items-center gap-3 mb-10">
+          <Image src="/logo.jpg" alt="Musica Republica" width={36} height={36} className="rounded-lg object-contain bg-white p-0.5" />
+          <span className="font-display font-bold text-sm text-mr-white tracking-wide">Musica Republica</span>
         </Link>
 
         <div className="card p-8">

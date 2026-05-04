@@ -5,96 +5,104 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap');
 
 :root {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Syne', system-ui, sans-serif;
+  --font-sans:    'Inter', system-ui, sans-serif;
+  --font-display: 'Syne',  system-ui, sans-serif;
+
+  /* Brand palette */
+  --mr-bg:      #07091a;
+  --mr-surface: #0e1229;
+  --mr-border:  #1e2445;
+  --mr-navy:    #1a2a6c;
+  --mr-purple:  #7c3aed;
+  --mr-blue:    #2563eb;
+  --mr-green:   #16a34a;
+  --mr-orange:  #ea580c;
+  --mr-red:     #e11d48;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
-  background-color: #0a0a0a;
-  color: #e8e8e8;
+  background-color: var(--mr-bg);
+  color: #f0f4ff;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 @layer components {
+
+  /* ── Inputs ── */
   .pm-label {
-    @apply block text-xs font-medium text-pm-muted uppercase tracking-wider mb-1.5;
+    @apply block text-xs font-medium text-mr-muted uppercase tracking-wider mb-1.5;
   }
-
   .pm-input {
-    @apply w-full bg-pm-dark border border-pm-border rounded-lg px-4 py-3 text-sm text-white placeholder:text-pm-muted focus:outline-none focus:border-pm-gold transition-colors;
+    @apply w-full bg-mr-surface border border-mr-border rounded-xl px-4 py-3 text-sm text-mr-white placeholder:text-mr-muted
+           focus:outline-none focus:border-mr-purple transition-colors;
   }
-
   .pm-input:focus {
-    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
   }
 
+  /* ── Cards ── */
   .card {
-    @apply bg-pm-card border border-pm-border rounded-2xl;
+    @apply bg-mr-surface border border-mr-border rounded-2xl;
+  }
+  .card-glow {
+    @apply card;
+    box-shadow: 0 0 40px rgba(124, 58, 237, 0.06);
   }
 
+  /* ── Buttons ── */
   .btn-primary {
-    @apply w-full bg-pm-gold hover:bg-pm-gold-light text-black font-semibold py-3 px-6 rounded-lg transition-colors text-sm;
+    @apply w-full font-semibold py-3 px-6 rounded-xl transition-all text-sm text-white;
+    background: linear-gradient(135deg, #1a2a6c, #7c3aed);
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.25);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #2a3e9c, #9d5cf7);
+    box-shadow: 0 0 30px rgba(124, 58, 237, 0.4);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.6;
+    transform: none;
   }
 
   .btn-secondary {
-    @apply w-full bg-transparent border border-pm-border hover:border-pm-gold/50 text-white font-medium py-3 px-6 rounded-lg transition-colors text-sm;
+    @apply w-full bg-transparent border border-mr-border hover:border-mr-purple/50 text-mr-white
+           font-medium py-3 px-6 rounded-xl transition-colors text-sm;
   }
-
   .btn-ghost {
-    @apply bg-transparent hover:bg-white/5 text-pm-muted hover:text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm;
+    @apply bg-transparent hover:bg-white/5 text-mr-muted hover:text-white
+           font-medium py-2 px-4 rounded-lg transition-colors text-sm;
   }
 
-  .nav-link {
-    @apply text-sm text-pm-muted hover:text-white transition-colors;
-  }
-
+  /* ── Badges ── */
   .badge {
     @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
+  .badge-gold   { @apply badge bg-mr-orange/15 text-mr-orange-lt; }   /* kept for compat */
+  .badge-purple { @apply badge bg-mr-purple/15 text-mr-purple-lt; }
+  .badge-green  { @apply badge bg-mr-green/15  text-mr-green-lt; }
+  .badge-blue   { @apply badge bg-mr-blue/15   text-mr-blue-lt; }
 
-  .badge-gold {
-    @apply badge bg-pm-gold/15 text-pm-gold;
+  /* ── Nav ── */
+  .nav-link {
+    @apply text-sm text-mr-muted hover:text-mr-white transition-colors;
   }
 
-  .badge-green {
-    @apply badge bg-green-500/15 text-green-400;
-  }
-
-  .section-title {
-    @apply font-display font-bold text-2xl md:text-3xl;
-  }
-
-  .page-header {
-    @apply mb-8 pb-6 border-b border-pm-border;
-  }
+  /* ── Typography ── */
+  .section-title { @apply font-display font-bold text-2xl md:text-3xl; }
+  .page-header   { @apply mb-8 pb-6 border-b border-mr-border; }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #111;
-}
-::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #444;
-}
+/* Scrollbar */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #0e1229; }
+::-webkit-scrollbar-thumb { background: #1e2445; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2a3e9c; }
 
-/* Audio player */
 audio {
   width: 100%;
   height: 36px;
