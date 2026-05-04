@@ -1,12 +1,6 @@
 {
   "/page": "app/page.js",
-  "/api/signup/route": "app/api/signup/route.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/api/tracks/route": "app/api/tracks/route.js",
   "/browse/page": "app/browse/page.js",
-  "/charts/page": "app/charts/page.js",
-  "/api/leaderboard/route": "app/api/leaderboard/route.js",
-  "/promoters/page": "app/promoters/page.js",
-  "/api/tracks/[id]/route": "app/api/tracks/[id]/route.js",
-  "/track/[id]/page": "app/track/[id]/page.js"
+  "/api/tracks/route": "app/api/tracks/route.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
 }

@@ -27,12 +27,27 @@ interface PlayerContextValue {
   close: () => void
 }
 
-const PlayerContext = createContext<PlayerContextValue | null>(null)
+const noop = () => {}
+
+const defaultContext: PlayerContextValue = {
+  currentTrack: null,
+  isPlaying: false,
+  currentTime: 0,
+  duration: 0,
+  volume: 0.85,
+  play: noop,
+  pause: noop,
+  resume: noop,
+  toggle: noop,
+  seek: noop,
+  setVolume: noop,
+  close: noop,
+}
+
+const PlayerContext = createContext<PlayerContextValue>(defaultContext)
 
 export function usePlayer() {
-  const ctx = useContext(PlayerContext)
-  if (!ctx) throw new Error('usePlayer must be inside PlayerProvider')
-  return ctx
+  return useContext(PlayerContext)
 }
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
