@@ -1,0 +1,75 @@
+import {
+  pgTable,
+  text,
+  integer,
+  timestamp,
+  boolean,
+  uuid,
+  serial,
+} from 'drizzle-orm/pg-core'
+
+export const users = pgTable('users', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  fullName: text('full_name').notNull(),
+  role: text('role').notNull().default('fan'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const artists = pgTable('artists', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  artistName: text('artist_name').notNull(),
+  slug: text('slug').notNull().unique(),
+  bio: text('bio').default(''),
+  genre: text('genre').default(''),
+  avatarUrl: text('avatar_url').default(''),
+  referralCode: text('referral_code').notNull().unique(),
+  referredBy: uuid('referred_by'),
+  totalEarnings: integer('total_earnings').notNull().default(0),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const tracks = pgTable('tracks', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  artistId: uuid('artist_id').notNull().references(() => artists.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  description: text('description').default(''),
+  genre: text('genre').default(''),
+  priceCents: integer('price_cents').notNull().default(99),
+  fileUrl: text('file_url').notNull(),
+  coverUrl: text('cover_url').default(''),
+  duration: integer('duration').default(0),
+  playCount: integer('play_count').notNull().default(0),
+  salesCount: integer('sales_count').notNull().default(0),
+  isPublished: boolean('is_published').notNull().default(true),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const purchases = pgTable('purchases', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  trackId: uuid('track_id').notNull().references(() => tracks.id),
+  buyerUserId: uuid('buyer_user_id').references(() => users.id),
+  buyerEmail: text('buyer_email').notNull(),
+  amountCents: integer('amount_cents').notNull(),
+  stripePaymentId: text('stripe_payment_id').default(''),
+  stripeSessionId: text('stripe_session_id').default(''),
+  status: text('status').notNull().default('pending'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export const referrals = pgTable('referrals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  referrerArtistId: uuid('referrer_artist_id').notNull().references(() => artists.id),
+  referredUserId: uuid('referred_user_id').references(() => users.id),
+  referralCode: text('referral_code').notNull(),
+  status: text('status').notNull().default('pending'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+export type User = typeof users.$inferSelect
+export type Artist = typeof artists.$inferSelect
+export type Track = typeof tracks.$inferSelect
+export type Purchase = typeof purchases.$inferSelect
+export type Referral = typeof referrals.$inferSelect

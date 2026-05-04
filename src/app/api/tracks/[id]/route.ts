@@ -1,0 +1,54 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { db } from '@/lib/db'
+import { tracks, artists } from '@/lib/db/schema'
+import { eq, and } from 'drizzle-orm'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+  const [track] = await db
+    .select({
+      id: tracks.id,
+      title: tracks.title,
+      description: tracks.description,
+      genre: tracks.genre,
+      priceCents: tracks.priceCents,
+      fileUrl: tracks.fileUrl,
+      coverUrl: tracks.coverUrl,
+      playCount: tracks.playCount,
+      salesCount: tracks.salesCount,
+      createdAt: tracks.createdAt,
+      artist: {
+        id: artists.id,
+        artistName: artists.artistName,
+        slug: artists.slug,
+        avatarUrl: artists.avatarUrl,
+        genre: artists.genre,
+      },
+    })
+    .from(tracks)
+    .innerJoin(artists, eq(tracks.artistId, artists.id))
+    .where(eq(tracks.id, params.id))
+    .limit(1)
+
+  if (!track) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+  await db.update(tracks).set({ playCount: (track.playCount || 0) + 1 }).where(eq(tracks.id, params.id))
+
+  return NextResponse.json(track)
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions)
+  if (!session || session.user.role !== 'artist') {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
+  const [track] = await db.select().from(tracks).where(eq(tracks.id, params.id)).limit(1)
+  if (!track || track.artistId !== session.user.artistId) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  await db.delete(tracks).where(eq(tracks.id, params.id))
+  return NextResponse.json({ success: true })
+}

@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap');
+
+:root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Syne', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0a0a0a;
+  color: #e8e8e8;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .pm-label {
+    @apply block text-xs font-medium text-pm-muted uppercase tracking-wider mb-1.5;
+  }
+
+  .pm-input {
+    @apply w-full bg-pm-dark border border-pm-border rounded-lg px-4 py-3 text-sm text-white placeholder:text-pm-muted focus:outline-none focus:border-pm-gold transition-colors;
+  }
+
+  .pm-input:focus {
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
+  }
+
+  .card {
+    @apply bg-pm-card border border-pm-border rounded-2xl;
+  }
+
+  .btn-primary {
+    @apply w-full bg-pm-gold hover:bg-pm-gold-light text-black font-semibold py-3 px-6 rounded-lg transition-colors text-sm;
+  }
+
+  .btn-secondary {
+    @apply w-full bg-transparent border border-pm-border hover:border-pm-gold/50 text-white font-medium py-3 px-6 rounded-lg transition-colors text-sm;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent hover:bg-white/5 text-pm-muted hover:text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm;
+  }
+
+  .nav-link {
+    @apply text-sm text-pm-muted hover:text-white transition-colors;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-gold {
+    @apply badge bg-pm-gold/15 text-pm-gold;
+  }
+
+  .badge-green {
+    @apply badge bg-green-500/15 text-green-400;
+  }
+
+  .section-title {
+    @apply font-display font-bold text-2xl md:text-3xl;
+  }
+
+  .page-header {
+    @apply mb-8 pb-6 border-b border-pm-border;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111;
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #444;
+}
+
+/* Audio player */
+audio {
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+  filter: invert(1) hue-rotate(180deg);
+}

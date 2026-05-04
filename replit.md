@@ -1,0 +1,73 @@
+# Musica Republica
+
+Independent artist music selling platform. Artists can sign up, upload tracks, set prices, and sell directly to fans. Built with Next.js 14, PostgreSQL, NextAuth, and Stripe.
+
+## Architecture
+
+- **Framework**: Next.js 14 App Router (TypeScript)
+- **Styling**: Tailwind CSS with custom design tokens (`pm-black`, `pm-gold`, etc.)
+- **Database**: PostgreSQL (Replit built-in via `DATABASE_URL`)
+- **ORM**: Drizzle ORM (`src/lib/db/`)
+- **Auth**: NextAuth.js v4 with credentials provider
+- **Payments**: Stripe Checkout (configured via `STRIPE_SECRET_KEY`)
+- **File Uploads**: Local filesystem under `public/uploads/`
+
+## Key Pages
+
+| Route | Description |
+|-------|-------------|
+| `/` | Public landing page |
+| `/browse` | Browse/search all tracks and artists |
+| `/signup/artist` | Artist registration (supports `?ref=CODE` for referrals) |
+| `/signup/fan` | Fan registration |
+| `/login` | Login (both roles) |
+| `/artist/[slug]` | Public artist profile + track list |
+| `/track/[id]` | Track detail page with audio preview + purchase |
+| `/artist/dashboard` | Artist overview (stats, track list, referral link) |
+| `/artist/dashboard/upload` | Upload a new track |
+| `/artist/dashboard/earnings` | Earnings breakdown |
+| `/artist/dashboard/referrals` | Referral program + invited artists |
+
+## API Routes
+
+| Route | Method | Description |
+|-------|--------|-------------|
+| `/api/signup` | POST | Create artist or fan account |
+| `/api/tracks` | GET/POST | List all tracks / create track |
+| `/api/tracks/[id]` | GET/DELETE | Get/delete a specific track |
+| `/api/upload` | POST | Upload audio or cover image |
+| `/api/purchase` | POST | Create Stripe checkout session |
+| `/api/webhooks/stripe` | POST | Stripe webhook handler |
+| `/api/artist/me` | GET/PATCH | Current artist profile + stats |
+| `/api/artist/[slug]` | GET | Public artist profile |
+
+## Database Schema
+
+- `users` — Auth accounts (artist or fan role)
+- `artists` — Artist profiles with slug, referral code, earnings
+- `tracks` — Music tracks with pricing and file URLs
+- `purchases` — Completed and pending purchases
+- `referrals` — Referral tracking between artists
+
+## Environment Variables
+
+- `DATABASE_URL` — PostgreSQL connection (auto-provided by Replit)
+- `NEXTAUTH_SECRET` — JWT signing secret (auto-generated)
+- `NEXTAUTH_URL` — App base URL
+- `STRIPE_SECRET_KEY` — Stripe secret key (needs to be set by user)
+- `STRIPE_WEBHOOK_SECRET` — Stripe webhook signing secret (optional)
+
+## Business Logic
+
+- Artists keep **90%** of each sale; platform takes 10%
+- Each artist gets a unique **referral code** — shareable as `?ref=CODE` on signup
+- Referrals are tracked in the `referrals` table with `completed` status
+- Track play counts increment on every `/api/tracks/[id]` GET
+- Earnings update via Stripe webhook `checkout.session.completed`
+
+## Running Locally
+
+```bash
+npm run dev       # Start dev server on port 5000
+npm run db:migrate  # Re-run schema migration (idempotent)
+```

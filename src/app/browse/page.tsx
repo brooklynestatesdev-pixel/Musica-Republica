@@ -1,0 +1,115 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Navbar from '@/components/Navbar'
+import TrackCard from '@/components/TrackCard'
+import ArtistCard from '@/components/ArtistCard'
+
+const GENRES = ['All', 'Hip-Hop', 'R&B', 'Pop', 'Rock', 'Electronic', 'Jazz', 'Classical', 'Country', 'Latin', 'Afrobeats', 'Soul', 'Indie', 'Metal', 'Reggae', 'Other']
+
+export default function BrowsePage() {
+  const [tracks, setTracks] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [q, setQ] = useState('')
+  const [genre, setGenre] = useState('All')
+
+  useEffect(() => {
+    setLoading(true)
+    const params = new URLSearchParams()
+    if (q) params.set('q', q)
+    if (genre !== 'All') params.set('genre', genre)
+    fetch(`/api/tracks?${params}`)
+      .then(r => r.json())
+      .then(data => { setTracks(Array.isArray(data) ? data : []); setLoading(false) })
+      .catch(() => setLoading(false))
+  }, [q, genre])
+
+  const uniqueArtists = Array.from(
+    new Map(tracks.map(t => [t.artist.id, t.artist])).values()
+  ).slice(0, 6)
+
+  return (
+    <div className="min-h-screen bg-pm-black">
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+        <div className="page-header">
+          <h1 className="section-title mb-4">Browse Music</h1>
+
+          {/* Search */}
+          <div className="relative max-w-lg mb-6">
+            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-pm-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              className="pm-input pl-10"
+              type="text"
+              placeholder="Search tracks or artists…"
+              value={q}
+              onChange={e => setQ(e.target.value)}
+            />
+          </div>
+
+          {/* Genre filter */}
+          <div className="flex gap-2 flex-wrap">
+            {GENRES.map(g => (
+              <button
+                key={g}
+                onClick={() => setGenre(g)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  genre === g
+                    ? 'bg-pm-gold text-black'
+                    : 'bg-pm-card border border-pm-border text-pm-muted hover:border-pm-gold/50 hover:text-white'
+                }`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Featured artists */}
+        {uniqueArtists.length > 0 && !q && genre === 'All' && (
+          <section className="mb-12">
+            <h2 className="font-display font-bold text-lg mb-4">Artists</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {uniqueArtists.map(artist => (
+                <ArtistCard key={artist.id} artist={{ ...artist, trackCount: tracks.filter(t => t.artist.id === artist.id).length }} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Tracks */}
+        <section>
+          <h2 className="font-display font-bold text-lg mb-4">
+            {loading ? 'Loading…' : q || genre !== 'All' ? `${tracks.length} result${tracks.length !== 1 ? 's' : ''}` : 'Latest Tracks'}
+          </h2>
+
+          {loading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <div key={i} className="card overflow-hidden animate-pulse">
+                  <div className="aspect-square bg-pm-dark" />
+                  <div className="p-4 space-y-2">
+                    <div className="h-3 bg-pm-border rounded" />
+                    <div className="h-2 bg-pm-border rounded w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : tracks.length === 0 ? (
+            <div className="text-center py-24">
+              <div className="text-pm-muted text-5xl mb-4">🎵</div>
+              <p className="text-pm-muted">No tracks found. {q ? 'Try a different search.' : ''}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+              {tracks.map(track => <TrackCard key={track.id} track={track} />)}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  )
+}
