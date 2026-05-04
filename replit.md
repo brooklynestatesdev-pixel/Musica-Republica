@@ -5,7 +5,7 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 ## Architecture
 
 - **Framework**: Next.js 14 App Router (TypeScript)
-- **Styling**: Tailwind CSS with custom design tokens (`pm-black`, `pm-gold`, etc.)
+- **Styling**: Tailwind CSS with custom design tokens (`mr-bg`, `mr-surface`, `mr-border`, `mr-purple`, etc.)
 - **Database**: PostgreSQL (Replit built-in via `DATABASE_URL`)
 - **ORM**: Drizzle ORM (`src/lib/db/`)
 - **Auth**: NextAuth.js v4 with credentials provider
@@ -27,6 +27,11 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 | `/artist/dashboard/upload` | Upload a new track |
 | `/artist/dashboard/earnings` | Earnings breakdown |
 | `/artist/dashboard/referrals` | Referral program + invited artists |
+| `/charts` | Top tracks leaderboard |
+| `/promoters` | Promoter info page |
+| `/fan/library` | Fan's purchased tracks |
+| `/admin` | Admin dashboard |
+| `/legal` | Terms / legal page |
 
 ## API Routes
 
@@ -40,6 +45,10 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 | `/api/webhooks/stripe` | POST | Stripe webhook handler |
 | `/api/artist/me` | GET/PATCH | Current artist profile + stats |
 | `/api/artist/[slug]` | GET | Public artist profile |
+| `/api/fan/library` | GET | Fan's purchased tracks |
+| `/api/admin` | GET/POST | Admin operations |
+| `/api/leaderboard` | GET | Top tracks by plays |
+| `/api/contact` | POST | Contact form submission |
 
 ## Database Schema
 
@@ -65,9 +74,18 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 - Track play counts increment on every `/api/tracks/[id]` GET
 - Earnings update via Stripe webhook `checkout.session.completed`
 
+## Build Notes (Next.js 14 Hybrid App/Pages Router)
+
+All App Router pages use `export const dynamic = 'force-dynamic'` to prevent static generation at build time.
+
+`src/components/Providers.tsx` wraps `MiniPlayer` and `PlayerSpacer` with `dynamic({ ssr: false })` to avoid React context errors during SSR.
+
+`src/pages/_document.tsx` is a minimal stub (plain `<html>/<body>`) to satisfy the Pages Router's `_error` page generation without importing Next.js document components (`Html`, `Head`, `Main`, `NextScript`). Those components require `HtmlContext`/`StylesContext` that are only provided by the Pages Router renderer, which isn't set up during App Router hybrid builds — using plain HTML elements avoids this Next.js 14 limitation. Warning about missing subcomponents is non-fatal.
+
 ## Running Locally
 
 ```bash
 npm run dev       # Start dev server on port 5000
+npm run build     # Production build (exits 0)
 npm run db:migrate  # Re-run schema migration (idempotent)
 ```

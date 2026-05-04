@@ -1,5 +1,7 @@
 'use client'
 
+export const dynamic = 'force-dynamic'
+
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
@@ -14,8 +16,8 @@ function TrackPageInner() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const { data: session } = useSession()
-  const success = searchParams.get('success')
-  const cancelled = searchParams.get('cancelled')
+  const success = searchParams?.get('success')
+  const cancelled = searchParams?.get('cancelled')
 
   const [track, setTrack] = useState<any>(null)
   const [loading, setLoading] = useState(true)

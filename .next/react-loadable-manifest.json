@@ -1,1 +1,14 @@
-{}
+{
+  "components/Providers.tsx -> @/components/MiniPlayer": {
+    "id": "components/Providers.tsx -> @/components/MiniPlayer",
+    "files": [
+      "static/chunks/_app-pages-browser_src_components_MiniPlayer_tsx.js"
+    ]
+  },
+  "components/Providers.tsx -> @/components/PlayerSpacer": {
+    "id": "components/Providers.tsx -> @/components/PlayerSpacer",
+    "files": [
+      "static/chunks/_app-pages-browser_src_components_PlayerSpacer_tsx.js"
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 'use client'
 
+export const dynamic = 'force-dynamic'
+
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -10,7 +12,7 @@ import { Suspense } from 'react'
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/artist/dashboard'
+  const callbackUrl = searchParams?.get('callbackUrl') || '/artist/dashboard'
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [loading, setLoading] = useState(false)
@@ -38,7 +40,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-pm-black flex items-center justify-center px-4 py-16">
+    <div className="min-h-screen bg-mr-bg flex items-center justify-center px-4 py-16">
       <div className="w-full max-w-md">
         <Link href="/" className="flex items-center gap-3 mb-10">
           <Image src="/logo.jpg" alt="Musica Republica" width={36} height={36} className="rounded-lg object-contain bg-white p-0.5" />
@@ -47,7 +49,7 @@ function LoginForm() {
 
         <div className="card p-8">
           <h1 className="font-display font-bold text-2xl mb-1">Welcome back</h1>
-          <p className="text-sm text-pm-muted mb-8">Sign in to your account.</p>
+          <p className="text-sm text-mr-muted mb-8">Sign in to your account.</p>
 
           {error && (
             <div className="mb-6 bg-red-500/10 border border-red-500/25 rounded-lg px-4 py-3 text-sm text-red-400">
@@ -57,13 +59,13 @@ function LoginForm() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="pm-label">Email</label>
-              <input className="pm-input" type="email" required value={form.email}
+              <label className="block text-xs font-medium text-mr-muted mb-1.5">Email</label>
+              <input className="mr-input" type="email" required value={form.email}
                 onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="you@example.com" />
             </div>
             <div>
-              <label className="pm-label">Password</label>
-              <input className="pm-input" type="password" required value={form.password}
+              <label className="block text-xs font-medium text-mr-muted mb-1.5">Password</label>
+              <input className="mr-input" type="password" required value={form.password}
                 onChange={e => setForm(p => ({ ...p, password: e.target.value }))} placeholder="Your password" />
             </div>
             <button type="submit" disabled={loading} className="btn-primary mt-2">
@@ -71,11 +73,11 @@ function LoginForm() {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-pm-muted">
+          <p className="mt-6 text-center text-sm text-mr-muted">
             No account?{' '}
-            <Link href="/signup/artist" className="text-pm-gold hover:underline">Sign up as artist</Link>
+            <Link href="/signup/artist" className="text-mr-purple-lt hover:underline">Sign up as artist</Link>
             {' · '}
-            <Link href="/signup/fan" className="text-pm-gold hover:underline">Sign up as fan</Link>
+            <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">Sign up as fan</Link>
           </p>
         </div>
       </div>

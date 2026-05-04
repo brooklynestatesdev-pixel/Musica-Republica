@@ -17,7 +17,7 @@ export default function Navbar() {
     { href: '/promoters', label: 'Promoters' },
   ]
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
+  const isActive = (href: string) => pathname === href || (pathname?.startsWith(href + '/') ?? false)
 
   return (
     <nav className="border-b border-mr-border backdrop-blur-md sticky top-0 z-50" style={{ background: 'rgba(7,9,26,0.95)' }}>

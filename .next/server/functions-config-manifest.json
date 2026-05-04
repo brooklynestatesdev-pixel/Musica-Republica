@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "functions": {
+    "/artist/dashboard/earnings": {},
+    "/artist/dashboard/upload": {},
+    "/artist/dashboard": {},
+    "/browse": {},
+    "/admin": {},
+    "/fan/library": {},
+    "/legal": {},
+    "/charts": {},
+    "/artist/dashboard/referrals": {},
+    "/promoters": {},
+    "/signup/artist": {},
+    "/login": {},
+    "/signup/fan": {},
+    "/track/[id]": {},
+    "/artist/[slug]": {},
+    "/": {}
+  }
+}

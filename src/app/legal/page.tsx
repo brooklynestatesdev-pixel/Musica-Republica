@@ -1,6 +1,7 @@
 import Navbar from '@/components/Navbar'
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Legal — Musica Republica' }
 
 export default function LegalPage() {

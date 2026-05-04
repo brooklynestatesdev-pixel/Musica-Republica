@@ -2,8 +2,10 @@
 
 import { SessionProvider } from 'next-auth/react'
 import { PlayerProvider } from '@/context/PlayerContext'
-import MiniPlayer from '@/components/MiniPlayer'
-import PlayerSpacer from '@/components/PlayerSpacer'
+import dynamic from 'next/dynamic'
+
+const MiniPlayer = dynamic(() => import('@/components/MiniPlayer'), { ssr: false })
+const PlayerSpacer = dynamic(() => import('@/components/PlayerSpacer'), { ssr: false })
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
