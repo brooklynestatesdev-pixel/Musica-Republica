@@ -836,6 +836,9 @@ textarea.mr-input,
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
 }
+.\!mb-0 {
+  margin-bottom: 0px !important;
+}
 .mb-0\.5 {
   margin-bottom: 0.125rem;
 }
@@ -889,6 +892,9 @@ textarea.mr-input,
 }
 .mt-2 {
   margin-top: 0.5rem;
+}
+.mt-2\.5 {
+  margin-top: 0.625rem;
 }
 .mt-3 {
   margin-top: 0.75rem;
@@ -1278,6 +1284,11 @@ textarea.mr-input,
   margin-top: calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));
   margin-bottom: calc(0.25rem * var(--tw-space-y-reverse));
 }
+.space-y-1\.5 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(0.375rem * var(--tw-space-y-reverse));
+}
 .space-y-12 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
   margin-top: calc(3rem * calc(1 - var(--tw-space-y-reverse)));
@@ -1637,6 +1648,9 @@ textarea.mr-input,
 .pl-7 {
   padding-left: 1.75rem;
 }
+.pr-11 {
+  padding-right: 2.75rem;
+}
 .pt-1 {
   padding-top: 0.25rem;
 }
@@ -1754,6 +1768,10 @@ textarea.mr-input,
 .tracking-widest {
   letter-spacing: 0.1em;
 }
+.text-\[\#4a5578\] {
+  --tw-text-opacity: 1;
+  color: rgb(74 85 120 / var(--tw-text-opacity));
+}
 .text-\[\#7e8fad\] {
   --tw-text-opacity: 1;
   color: rgb(126 143 173 / var(--tw-text-opacity));
@@ -1761,6 +1779,10 @@ textarea.mr-input,
 .text-\[\#8896b8\] {
   --tw-text-opacity: 1;
   color: rgb(136 150 184 / var(--tw-text-opacity));
+}
+.text-amber-400 {
+  --tw-text-opacity: 1;
+  color: rgb(251 191 36 / var(--tw-text-opacity));
 }
 .text-mr-blue {
   --tw-text-opacity: 1;
@@ -1989,6 +2011,11 @@ audio {
 
 .hover\:bg-white\/\[0\.02\]:hover {
   background-color: rgb(255 255 255 / 0.02);
+}
+
+.hover\:text-\[\#8896b8\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(136 150 184 / var(--tw-text-opacity));
 }
 
 .hover\:text-mr-purple-lt:hover {

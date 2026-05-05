@@ -6,6 +6,8 @@ import { useState, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
+import PasswordInput from '@/components/PasswordInput'
+import PasswordStrength from '@/components/PasswordStrength'
 
 function FanSignupForm() {
   const router = useRouter()
@@ -53,9 +55,7 @@ function FanSignupForm() {
           <h1 className="font-display font-bold text-2xl mb-1.5">Join as a fan</h1>
           <p className="text-sm text-mr-muted mb-8">Discover and support independent artists.</p>
 
-          {error && (
-            <div className="form-error mb-6">{error}</div>
-          )}
+          {error && <div className="form-error mb-6">{error}</div>}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
@@ -84,16 +84,15 @@ function FanSignupForm() {
             </div>
             <div>
               <label className="mr-label">Password</label>
-              <input
-                className="mr-input"
-                type="password"
-                autoComplete="new-password"
+              <PasswordInput
                 required
+                autoComplete="new-password"
                 minLength={8}
                 value={form.password}
                 onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
                 placeholder="Minimum 8 characters"
               />
+              <PasswordStrength password={form.password} />
             </div>
             <button type="submit" disabled={loading} className="btn-primary mt-1">
               {loading ? 'Creating account…' : 'Create account'}

@@ -1,5 +1,7 @@
 {
   "/page": "app/page.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
   "/login/page": "app/login/page.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
+  "/forgot-password/page": "app/forgot-password/page.js",
+  "/signup/fan/page": "app/signup/fan/page.js"
 }

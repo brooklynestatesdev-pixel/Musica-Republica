@@ -5,7 +5,6 @@ import {
   timestamp,
   boolean,
   uuid,
-  serial,
 } from 'drizzle-orm/pg-core'
 
 export const users = pgTable('users', {
@@ -70,8 +69,18 @@ export const referrals = pgTable('referrals', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
+export const passwordResetTokens = pgTable('password_reset_tokens', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  token: text('token').notNull().unique(),
+  expiresAt: timestamp('expires_at').notNull(),
+  used: boolean('used').notNull().default(false),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
 export type User = typeof users.$inferSelect
 export type Artist = typeof artists.$inferSelect
 export type Track = typeof tracks.$inferSelect
 export type Purchase = typeof purchases.$inferSelect
 export type Referral = typeof referrals.$inferSelect
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect

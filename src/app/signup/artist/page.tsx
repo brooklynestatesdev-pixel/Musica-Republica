@@ -2,11 +2,12 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
-import { Suspense } from 'react'
+import PasswordInput from '@/components/PasswordInput'
+import PasswordStrength from '@/components/PasswordStrength'
 
 const GENRES = ['Hip-Hop', 'R&B', 'Pop', 'Rock', 'Electronic', 'Jazz', 'Classical', 'Country', 'Latin', 'Afrobeats', 'Soul', 'Indie', 'Metal', 'Reggae', 'Other']
 
@@ -75,9 +76,7 @@ function ArtistSignupForm() {
             </div>
           )}
 
-          {error && (
-            <div className="form-error mb-6">{error}</div>
-          )}
+          {error && <div className="form-error mb-6">{error}</div>}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
@@ -106,16 +105,15 @@ function ArtistSignupForm() {
             </div>
             <div>
               <label className="mr-label">Password</label>
-              <input
-                className="mr-input"
-                type="password"
-                autoComplete="new-password"
+              <PasswordInput
                 required
+                autoComplete="new-password"
                 minLength={8}
                 value={form.password}
                 onChange={e => update('password', e.target.value)}
                 placeholder="Minimum 8 characters"
               />
+              <PasswordStrength password={form.password} />
             </div>
             <div>
               <label className="mr-label">Artist name</label>
