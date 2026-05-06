@@ -787,8 +787,8 @@ textarea.mr-input,
 .-right-32 {
   right: -8rem;
 }
-.-top-3\.5 {
-  top: -0.875rem;
+.-top-4 {
+  top: -1rem;
 }
 .bottom-0 {
   bottom: 0px;
@@ -817,6 +817,9 @@ textarea.mr-input,
 .right-3 {
   right: 0.75rem;
 }
+.right-5 {
+  right: 1.25rem;
+}
 .top-0 {
   top: 0px;
 }
@@ -826,17 +829,11 @@ textarea.mr-input,
 .top-24 {
   top: 6rem;
 }
-.top-full {
-  top: 100%;
-}
-.-top-4 {
-  top: -1rem;
-}
-.right-5 {
-  right: 1.25rem;
-}
 .top-5 {
   top: 1.25rem;
+}
+.top-full {
+  top: 100%;
 }
 .z-10 {
   z-index: 10;
@@ -898,6 +895,9 @@ textarea.mr-input,
 .mb-6 {
   margin-bottom: 1.5rem;
 }
+.mb-7 {
+  margin-bottom: 1.75rem;
+}
 .mb-8 {
   margin-bottom: 2rem;
 }
@@ -939,9 +939,6 @@ textarea.mr-input,
 }
 .mt-7 {
   margin-top: 1.75rem;
-}
-.mb-7 {
-  margin-bottom: 1.75rem;
 }
 .block {
   display: block;
@@ -1834,6 +1831,9 @@ textarea.mr-input,
 .leading-tight {
   line-height: 1.25;
 }
+.tracking-\[0\.12em\] {
+  letter-spacing: 0.12em;
+}
 .tracking-wide {
   letter-spacing: 0.025em;
 }
@@ -1842,9 +1842,6 @@ textarea.mr-input,
 }
 .tracking-widest {
   letter-spacing: 0.1em;
-}
-.tracking-\[0\.12em\] {
-  letter-spacing: 0.12em;
 }
 .text-\[\#4a5578\] {
   --tw-text-opacity: 1;
@@ -1956,14 +1953,14 @@ textarea.mr-input,
   --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
-.shadow-xl {
-  --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-  --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
-  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
-}
 .shadow-lg {
   --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.shadow-xl {
+  --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 .ring {

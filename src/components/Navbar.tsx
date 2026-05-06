@@ -169,7 +169,7 @@ export default function Navbar() {
                       </>
                     )}
                     <button
-                      onClick={() => { signOut({ callbackUrl: '/' }); setProfileOpen(false) }}
+                      onClick={() => { signOut({ callbackUrl: window.location.origin + '/' }); setProfileOpen(false) }}
                       className="block w-full text-left px-4 py-2.5 text-sm text-mr-muted hover:text-white hover:bg-white/5 transition-colors"
                     >
                       Sign out
@@ -265,7 +265,7 @@ export default function Navbar() {
                   <Link href="/admin" className="block px-4 py-2.5 text-sm text-mr-red-lt hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Admin Panel</Link>
                 )}
                 <button
-                  onClick={() => { signOut({ callbackUrl: '/' }); setMobileOpen(false) }}
+                  onClick={() => { signOut({ callbackUrl: window.location.origin + '/' }); setMobileOpen(false) }}
                   className="mt-1 text-left px-4 py-2.5 text-sm text-mr-muted hover:text-white hover:bg-white/5 rounded-xl transition-all"
                 >
                   Sign out

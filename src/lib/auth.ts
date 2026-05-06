@@ -5,6 +5,19 @@ import { db } from '@/lib/db'
 import { users, artists } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 
+function getBaseUrl(): string {
+  if (process.env.NEXTAUTH_URL) return process.env.NEXTAUTH_URL
+  if (process.env.REPLIT_DEV_DOMAIN) return `https://${process.env.REPLIT_DEV_DOMAIN}`
+  return 'http://localhost:5000'
+}
+
+// Ensure NEXTAUTH_URL is always set to the correct public origin at startup.
+// This prevents NextAuth from falling back to http://localhost:5000 which is
+// unreachable from the browser in the Replit proxied environment.
+if (!process.env.NEXTAUTH_URL && process.env.REPLIT_DEV_DOMAIN) {
+  process.env.NEXTAUTH_URL = `https://${process.env.REPLIT_DEV_DOMAIN}`
+}
+
 export const authOptions: NextAuthOptions = {
   session: { strategy: 'jwt' },
   secret: process.env.NEXTAUTH_SECRET,
