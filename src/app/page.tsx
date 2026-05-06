@@ -85,18 +85,30 @@ const FAN_BENEFITS = [
 
 const TIERS = [
   {
-    name: 'Supporter', price: 3, color: '#2563eb', glow: 'rgba(37,99,235,0.2)',
+    name: 'Supporter', price: 3, color: '#2563eb',
+    glowBase: 'rgba(37,99,235,0.18)', glowHover: 'rgba(37,99,235,0.42)',
+    bgTint: 'rgba(37,99,235,0.04)',
     popular: false,
+    cta: 'Become a Supporter',
+    desc: 'Start your fan journey',
     features: ['Name in credits', 'Supporter badge', 'Monthly fan newsletter', 'Exclusive supporter posts', 'Early track access'],
   },
   {
-    name: 'Super Fan', price: 7, color: '#7c3aed', glow: 'rgba(124,58,237,0.3)',
+    name: 'Super Fan', price: 7, color: '#7c3aed',
+    glowBase: 'rgba(124,58,237,0.35)', glowHover: 'rgba(124,58,237,0.65)',
+    bgTint: 'rgba(124,58,237,0.08)',
     popular: true,
+    cta: 'Join Super Fan',
+    desc: 'The full fan experience',
     features: ['Everything in Supporter', '48h early track previews', 'Exclusive livestream access', 'Gig priority notifications', 'Behind-the-scenes content'],
   },
   {
-    name: 'VIP Supporter', price: 15, color: '#ea580c', glow: 'rgba(234,88,12,0.2)',
+    name: 'VIP Supporter', price: 15, color: '#ea580c',
+    glowBase: 'rgba(234,88,12,0.18)', glowHover: 'rgba(234,88,12,0.42)',
+    bgTint: 'rgba(234,88,12,0.04)',
     popular: false,
+    cta: 'Join VIP Community',
+    desc: 'Ultimate artist access',
     features: ['Everything in Super Fan', '20% merch discount', 'Direct artist messaging', 'VIP profile badge', 'Ticket priority access', 'Annual supporter credit'],
   },
 ]
@@ -124,7 +136,230 @@ const MERCH = [
   },
 ]
 
+/* ── Tier Card component ────────────────────────────────── */
+function TierCard({ tier, onSelect }: { tier: typeof TIERS[0]; onSelect: () => void }) {
+  const [hovered, setHovered] = useState(false)
+
+  return (
+    <div
+      className="relative flex flex-col h-full rounded-2xl transition-all duration-300 cursor-default"
+      style={{
+        background: hovered
+          ? `linear-gradient(160deg, ${tier.bgTint} 0%, rgba(14,18,41,0.95) 60%)`
+          : `linear-gradient(160deg, ${tier.bgTint} 0%, #0e1229 100%)`,
+        border: `1px solid ${hovered || tier.popular ? tier.color : `${tier.color}30`}`,
+        boxShadow: hovered
+          ? `0 0 0 1px ${tier.color}40, 0 20px 60px ${tier.glowHover}, 0 8px 24px rgba(0,0,0,0.4)`
+          : tier.popular
+          ? `0 0 0 1px ${tier.color}60, 0 12px 48px ${tier.glowBase}`
+          : `0 4px 20px rgba(0,0,0,0.2)`,
+        transform: hovered ? 'translateY(-6px) scale(1.015)' : tier.popular ? 'translateY(-2px)' : 'translateY(0)',
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      {/* Popular badge */}
+      {tier.popular && (
+        <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
+          <span className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg"
+            style={{ background: 'linear-gradient(135deg,#5b21b6,#7c3aed,#6d28d9)', boxShadow: '0 4px 16px rgba(124,58,237,0.5)' }}>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Most Popular
+          </span>
+        </div>
+      )}
+
+      <div className="p-7 flex flex-col gap-6 flex-1">
+        {/* Header */}
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-xs font-bold uppercase tracking-[0.12em]" style={{ color: tier.color }}>
+              {tier.name}
+            </span>
+            <span className="text-xs px-2.5 py-1 rounded-full font-medium" style={{ background: `${tier.color}14`, color: tier.color, border: `1px solid ${tier.color}25` }}>
+              {tier.desc}
+            </span>
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-display font-bold text-5xl text-white" style={{ letterSpacing: '-0.02em' }}>
+              ${tier.price}
+            </span>
+            <div className="flex flex-col">
+              <span className="text-mr-muted text-sm leading-tight">/month</span>
+              <span className="text-xs text-mr-muted leading-tight">per artist</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="h-px" style={{ background: `linear-gradient(90deg, ${tier.color}30, transparent)` }} />
+
+        {/* Features */}
+        <ul className="flex flex-col gap-3 flex-1">
+          {tier.features.map(feat => (
+            <li key={feat} className="flex items-start gap-3 text-sm text-mr-light">
+              <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                style={{ background: `${tier.color}18`, border: `1px solid ${tier.color}30` }}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={tier.color} strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              {feat}
+            </li>
+          ))}
+        </ul>
+
+        {/* CTA */}
+        <button
+          type="button"
+          onClick={onSelect}
+          className="w-full py-3.5 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2"
+          style={{
+            background: tier.popular
+              ? `linear-gradient(135deg, #1a2a6c, ${tier.color})`
+              : hovered
+              ? `linear-gradient(135deg, rgba(26,42,108,0.6), ${tier.color}90)`
+              : 'transparent',
+            border: `1.5px solid ${hovered || tier.popular ? tier.color : `${tier.color}50`}`,
+            color: tier.popular || hovered ? '#fff' : tier.color,
+            boxShadow: tier.popular ? `0 4px 20px ${tier.glowBase}` : 'none',
+          }}
+        >
+          {tier.cta}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ── Membership Modal ───────────────────────────────────── */
+function MembershipModal({
+  tier, email, onEmailChange, done, onSubmit, onClose,
+}: {
+  tier: typeof TIERS[0]; email: string; onEmailChange: (v: string) => void;
+  done: boolean; onSubmit: (e: React.FormEvent) => void; onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      style={{ background: 'rgba(7,9,26,0.85)', backdropFilter: 'blur(8px)' }}
+      onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="relative w-full max-w-md rounded-2xl overflow-hidden"
+        style={{
+          background: 'linear-gradient(160deg,#0e1229 0%,#0c1035 100%)',
+          border: `1px solid ${tier.color}50`,
+          boxShadow: `0 0 0 1px ${tier.color}20, 0 32px 80px rgba(0,0,0,0.6), 0 8px 32px ${tier.glowBase}`,
+        }}>
+        {/* Top accent bar */}
+        <div className="h-1 w-full" style={{ background: `linear-gradient(90deg,${tier.color},${tier.popular ? '#5b21b6' : tier.color}80)` }} />
+
+        <div className="p-8">
+          {/* Close button */}
+          <button type="button" onClick={onClose}
+            className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-lg text-mr-muted hover:text-white transition-colors"
+            style={{ background: 'rgba(255,255,255,0.05)' }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+
+          {done ? (
+            /* Success state */
+            <div className="text-center py-4">
+              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
+                style={{ background: `${tier.color}18`, border: `2px solid ${tier.color}40` }}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={tier.color} strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h3 className="font-display font-bold text-2xl mb-2">You&apos;re on the list!</h3>
+              <p className="text-mr-muted text-sm leading-relaxed mb-6">
+                We&apos;ll notify you the moment <strong style={{ color: tier.color }}>{tier.name}</strong> memberships go live. You&apos;ll be among the first to support artists directly.
+              </p>
+              <div className="flex gap-3">
+                <Link href="/signup/fan" className="flex-1 py-3 rounded-xl text-sm font-semibold text-white text-center transition-all"
+                  style={{ background: `linear-gradient(135deg,#1a2a6c,${tier.color})`, boxShadow: `0 4px 16px ${tier.glowBase}` }}>
+                  Create Fan Account
+                </Link>
+                <button type="button" onClick={onClose}
+                  className="flex-1 py-3 rounded-xl text-sm font-medium text-mr-muted transition-all hover:text-white"
+                  style={{ border: '1px solid #1e2445' }}>
+                  Close
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Signup form state */
+            <>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center"
+                  style={{ background: `${tier.color}18`, border: `1px solid ${tier.color}30` }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={tier.color} strokeWidth="1.75"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: tier.color }}>{tier.name}</p>
+                  <p className="text-xs text-mr-muted">${tier.price}/month · {tier.desc}</p>
+                </div>
+              </div>
+
+              <h3 className="font-display font-bold text-2xl mb-2">{tier.cta}</h3>
+              <p className="text-mr-muted text-sm leading-relaxed mb-7">
+                Fan memberships are launching soon. Drop your email to get early access and be the first to support artists directly.
+              </p>
+
+              <form onSubmit={onSubmit} className="flex flex-col gap-4">
+                <div>
+                  <label className="mr-label">Your email address</label>
+                  <input
+                    className="mr-input"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={e => onEmailChange(e.target.value)}
+                  />
+                </div>
+                <button type="submit" className="btn-primary"
+                  style={{ background: `linear-gradient(135deg,#1a2a6c,${tier.color})`, boxShadow: `0 4px 20px ${tier.glowBase}` }}>
+                  Get Early Access
+                </button>
+              </form>
+
+              <div className="mt-5 flex items-center justify-center gap-4">
+                <span className="text-xs text-mr-muted">Already have a fan account?</span>
+                <Link href="/login" className="text-xs font-medium hover:underline" style={{ color: tier.color }}>Sign in →</Link>
+              </div>
+
+              {/* Feature preview */}
+              <div className="mt-6 pt-6 border-t border-mr-border">
+                <p className="text-xs text-mr-muted mb-3 uppercase tracking-widest">What&apos;s included</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {tier.features.slice(0, 4).map(f => (
+                    <div key={f} className="flex items-center gap-1.5 text-xs text-mr-muted">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={tier.color} strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+                      {f}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function LandingPage() {
+  const [activeTier, setActiveTier] = useState<typeof TIERS[0] | null>(null)
+  const [modalEmail, setModalEmail] = useState('')
+  const [modalDone, setModalDone] = useState(false)
+
+  function handleTierSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setModalDone(true)
+  }
+
+  function closeModal() {
+    setActiveTier(null)
+    setModalEmail('')
+    setModalDone(false)
+  }
+
   return (
     <div className="min-h-screen bg-mr-bg overflow-x-hidden">
 
@@ -559,62 +794,19 @@ export default function LandingPage() {
             </p>
           </FadeIn>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6 items-stretch">
             {TIERS.map((tier, i) => (
-              <FadeIn key={tier.name} delay={i * 120}>
-                <div className="card p-7 flex flex-col gap-5 h-full relative transition-all duration-300"
-                  style={{
-                    borderColor: tier.popular ? tier.color : `${tier.color}28`,
-                    boxShadow: tier.popular ? `0 0 40px ${tier.glow}` : 'none',
-                  }}>
-                  {tier.popular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="px-4 py-1 rounded-full text-xs font-bold text-white"
-                        style={{ background: 'linear-gradient(135deg,#7c3aed,#5b21b6)' }}>
-                        Most Popular
-                      </span>
-                    </div>
-                  )}
-
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: tier.color }}>{tier.name}</p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="font-display font-bold text-4xl text-white">${tier.price}</span>
-                      <span className="text-mr-muted text-sm">/month</span>
-                    </div>
-                  </div>
-
-                  <ul className="flex flex-col gap-2.5 flex-1">
-                    {tier.features.map(feat => (
-                      <li key={feat} className="flex items-center gap-2.5 text-sm text-mr-light">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={tier.color} strokeWidth="2.5" className="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-                        {feat}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <button
-                    type="button"
-                    className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-white mt-2"
-                    style={{
-                      background: tier.popular ? `linear-gradient(135deg,#1a2a6c,${tier.color})` : 'transparent',
-                      border: `1px solid ${tier.color}55`,
-                      color: tier.popular ? '#fff' : tier.color,
-                    }}
-                    onClick={() => alert('Memberships launching soon — join early to be notified!')}
-                  >
-                    Coming Soon
-                  </button>
-                </div>
+              <FadeIn key={tier.name} delay={i * 100}>
+                <TierCard tier={tier} onSelect={() => setActiveTier(tier)} />
               </FadeIn>
             ))}
           </div>
 
           <FadeIn delay={400}>
             <p className="text-center text-xs text-mr-muted mt-10">
-              Membership subscriptions are launching soon.{' '}
-              <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">Sign up as a fan</Link>{' '}
-              to get early access.
+              Monthly support goes directly to the artist.{' '}
+              <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">Create a free fan account</Link>{' '}
+              to get started.
             </p>
           </FadeIn>
         </div>
@@ -786,6 +978,18 @@ export default function LandingPage() {
       </section>
 
       <Footer />
+
+      {/* ── Membership Modal ─────────────────────────────────── */}
+      {activeTier && (
+        <MembershipModal
+          tier={activeTier}
+          email={modalEmail}
+          onEmailChange={setModalEmail}
+          done={modalDone}
+          onSubmit={handleTierSubmit}
+          onClose={closeModal}
+        />
+      )}
     </div>
   )
 }
