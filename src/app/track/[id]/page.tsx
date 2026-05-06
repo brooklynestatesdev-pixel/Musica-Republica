@@ -5,6 +5,8 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams, useRouter } from 'next/navigation'
 import AudioPlayer from '@/components/AudioPlayer'
+import CoverImage from '@/components/CoverImage'
+import AvatarImage from '@/components/AvatarImage'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import Link from 'next/link'
 import { Suspense } from 'react'
@@ -114,27 +116,20 @@ function TrackPageInner() {
         <div className="flex flex-col md:flex-row gap-8 md:gap-12">
           {/* Cover art */}
           <div className="w-full md:w-72 flex-shrink-0">
-            <div className="aspect-square rounded-2xl overflow-hidden border border-mr-border relative"
-              style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
-              {track.coverUrl ? (
-                <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.6),rgba(124,58,237,0.3))' }}>
-                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" className="text-mr-purple/40">
-                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-                  </svg>
-                </div>
-              )}
+            <div
+              className="aspect-square rounded-2xl overflow-hidden border border-mr-border"
+              style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}
+            >
+              <CoverImage src={track.coverUrl} alt={track.title} rounded="rounded-2xl" />
             </div>
 
-            {/* Artist card below cover on mobile/desktop */}
+            {/* Artist card below cover */}
             <Link href={`/artist/${track.artist.slug}`} className="card mt-4 p-4 flex items-center gap-3 hover:border-mr-purple/30 transition-all">
-              <div className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}>
-                {track.artist.avatarUrl ? (
-                  <img src={track.artist.avatarUrl} alt={track.artist.artistName} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="font-bold text-white text-sm">{track.artist.artistName[0]}</span>
-                )}
+              <div
+                className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden"
+                style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}
+              >
+                <AvatarImage src={track.artist.avatarUrl} alt={track.artist.artistName} initials={track.artist.artistName} />
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-sm text-mr-white truncate">{track.artist.artistName}</p>

@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import TrackCard from '@/components/TrackCard'
+import AvatarImage from '@/components/AvatarImage'
 import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
 
@@ -49,15 +50,16 @@ export default function ArtistProfilePage() {
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
         {/* Artist header */}
         <div className="flex items-start gap-6 mb-10">
-          <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-mr-surface border border-mr-border overflow-hidden flex-shrink-0">
-            {artist.avatarUrl ? (
-              <img src={artist.avatarUrl} alt={artist.artistName} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-white font-bold text-4xl"
-                style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.6),rgba(124,58,237,0.5))' }}>
-                {artist.artistName[0]?.toUpperCase()}
-              </div>
-            )}
+          <div
+            className="w-20 h-20 md:w-28 md:h-28 rounded-full overflow-hidden flex-shrink-0"
+            style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.6),rgba(124,58,237,0.5))', border: '1px solid rgba(124,58,237,0.2)' }}
+          >
+            <AvatarImage
+              src={artist.avatarUrl}
+              alt={artist.artistName}
+              initials={artist.artistName}
+              className="text-4xl font-bold"
+            />
           </div>
           <div className="flex-1 min-w-0 pt-1">
             <h1 className="font-display font-bold text-3xl md:text-4xl mb-1 text-mr-white">{artist.artistName}</h1>

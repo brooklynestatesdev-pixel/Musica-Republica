@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { useSession } from 'next-auth/react'
+import CoverImage from '@/components/CoverImage'
 
 export default function DashboardPage() {
   const { data: session } = useSession()
@@ -143,14 +144,11 @@ export default function DashboardPage() {
           <div className="space-y-2">
             {tracks.map((track: any) => (
               <div key={track.id} className="card p-4 flex items-center gap-4 hover:border-mr-purple/20 transition-all">
-                <div className="w-11 h-11 rounded-xl bg-mr-bg overflow-hidden flex-shrink-0">
-                  {track.coverUrl ? (
-                    <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-mr-purple/30">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                    </div>
-                  )}
+                <div
+                  className="w-11 h-11 rounded-xl overflow-hidden flex-shrink-0"
+                  style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.55),rgba(124,58,237,0.28))' }}
+                >
+                  <CoverImage src={track.coverUrl} alt={track.title} rounded="rounded-xl" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate text-mr-white">{track.title}</p>

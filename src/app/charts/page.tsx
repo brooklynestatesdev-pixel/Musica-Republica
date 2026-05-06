@@ -7,6 +7,8 @@ import Footer from '@/components/Footer'
 import Link from 'next/link'
 import { formatCurrency } from '@/lib/utils'
 import PlayButton from '@/components/PlayButton'
+import CoverImage from '@/components/CoverImage'
+import AvatarImage from '@/components/AvatarImage'
 
 export default function ChartsPage() {
   const [data, setData] = useState<any>(null)
@@ -94,12 +96,11 @@ export default function ChartsPage() {
                     <span className="font-display font-bold text-2xl w-10 text-center flex-shrink-0" style={{ color: i < 3 ? '#7c3aed' : '#6b7280' }}>
                       {i + 1}
                     </span>
-                    <div className="w-12 h-12 rounded-full flex-shrink-0 overflow-hidden flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}>
-                      {artist.avatarUrl ? (
-                        <img src={artist.avatarUrl} alt={artist.artistName} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="font-bold text-white text-lg">{artist.artistName[0]}</span>
-                      )}
+                    <div
+                      className="w-12 h-12 rounded-full flex-shrink-0 overflow-hidden"
+                      style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}
+                    >
+                      <AvatarImage src={artist.avatarUrl} alt={artist.artistName} initials={artist.artistName} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-mr-white truncate">{artist.artistName}</p>
@@ -147,14 +148,8 @@ function ChartRow({ track, rank, showSales, showNew }: { track: any; rank: numbe
       <span className="font-display font-bold text-xl w-9 text-center flex-shrink-0 tabular-nums" style={{ color: rank <= 3 ? '#7c3aed' : '#6b7280' }}>
         {rank}
       </span>
-      <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0" style={{ background: '#1e2445' }}>
-        {track.coverUrl ? (
-          <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-mr-purple/40">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </div>
-        )}
+      <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 flex-shrink-0" style={{ background: '#1e2445' }}>
+        <CoverImage src={track.coverUrl} alt={track.title} rounded="rounded-xl" />
       </div>
       <div className="flex-1 min-w-0">
         <Link href={`/track/${track.id}`} className="font-semibold text-sm text-mr-white hover:text-mr-purple-lt transition-colors truncate block">{track.title}</Link>

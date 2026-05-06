@@ -9,6 +9,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import PlayButton from '@/components/PlayButton'
+import CoverImage from '@/components/CoverImage'
 
 export default function FanLibraryPage() {
   const { data: session, status } = useSession()
@@ -89,18 +90,13 @@ export default function FanLibraryPage() {
               }
               return (
                 <div key={item.purchaseId} className="card p-4 sm:p-5 flex items-center gap-4 hover:border-mr-purple/20 transition-all">
-                  {/* Cover */}
-                  <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0" style={{ background: '#1e2445' }}>
-                    {item.track.coverUrl ? (
-                      <img src={item.track.coverUrl} alt={item.track.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-mr-purple/40">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                      </div>
-                    )}
+                  <div
+                    className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0"
+                    style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.55),rgba(124,58,237,0.28))' }}
+                  >
+                    <CoverImage src={item.track.coverUrl} alt={item.track.title} rounded="rounded-xl" />
                   </div>
 
-                  {/* Info */}
                   <div className="flex-1 min-w-0">
                     <Link href={`/track/${item.track.id}`} className="font-semibold text-sm text-mr-white hover:text-mr-purple-lt transition-colors truncate block">
                       {item.track.title}
@@ -117,7 +113,6 @@ export default function FanLibraryPage() {
                     </div>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <PlayButton track={playerTrack} size="md" />
                     {item.track.downloadsEnabled && (
