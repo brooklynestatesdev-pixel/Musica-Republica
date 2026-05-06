@@ -1,0 +1,94 @@
+Please DO NOT rebuild the platform from scratch.
+This is a refinement/update pass on the current completed version.
+
+MAIN CHANGES REQUESTED:
+	1.	Hero Section & Logo
+
+	•	Keep the navbar logo clean and minimal
+	•	Add a much larger glowing Musica Republica emblem/logo in the hero section
+	•	Add subtle floating/glow animation
+	•	Improve contrast and premium visual presence
+
+	2.	Cinematic Background Atmosphere
+Add subtle low-opacity music-themed background overlays throughout major sections:
+
+	•	blurred concert lighting
+	•	musician silhouettes
+	•	waveform animations
+	•	smoke/stage-light effects
+	•	vinyl/music textures
+	•	abstract music particles
+
+Important:
+Keep opacity extremely subtle (around 5–12%) so readability stays clean.
+	3.	Homepage Messaging Improvements
+Keep and emphasize these core brand statements:
+
+	•	“Artists earn fractions of a penny per stream.”
+	•	“Direct to fan. No middlemen.”
+	•	“Built for artists, by design.”
+
+Use them more prominently in hero and CTA sections.
+	4.	Add “Support Local Artists” Homepage Section
+Add a new section focused on local independent artists and sustainable fan support.
+
+Suggested positioning:
+“Not every artist wants fame. Some simply want to create music, perform locally, and build a loyal fan community.”
+	5.	Add Future-Ready Membership/Subscription Section
+Add placeholder supporter membership tiers for artists:
+
+	•	Supporter
+	•	Super Fan
+	•	VIP Supporter
+
+Show monthly support cards visually on artist pages or homepage sections.
+
+No full subscription backend required yet — structure/UI only.
+	6.	Add Fan Membership Benefits Section
+Add visual placeholders for:
+
+	•	exclusive livestreams
+	•	early song previews
+	•	gig updates
+	•	supporter badges
+	•	behind-the-scenes content
+	•	merchandise discounts
+	•	ticket priority
+
+	7.	Merchandise Preparation
+Add future-ready merchandise sections/store placeholders for:
+
+	•	T-shirts
+	•	Hoodies
+	•	Posters
+	•	Hats
+	•	Stickers
+
+Do NOT build inventory management.
+This is only preparing the UI structure for future Printful/Printify integration.
+	8.	Social Login Buttons
+Add:
+
+	•	Continue with Google
+	•	Continue with Facebook
+	•	Continue with Apple
+
+Can be placeholder auth buttons for now.
+	9.	Maintain Current Premium Aesthetic
+Keep the dark premium creator-economy visual direction already built.
+Do not simplify the design.
+Just enhance atmosphere, storytelling, and artist-community identity.
+	10.	Important Direction
+The platform should now feel like:
+
+	•	Patreon + Bandcamp + Artist Community Ecosystem
+rather than just a music upload website.
+
+Focus on:
+	•	direct fan support
+	•	artist memberships
+	•	local artist discovery
+	•	creator economy
+	•	artist-owned movement positioning
+
+Avoid overengineering or adding unnecessary complexity.

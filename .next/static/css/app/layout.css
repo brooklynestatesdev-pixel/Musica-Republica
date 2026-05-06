@@ -774,6 +774,10 @@ textarea.mr-input,
 .inset-0 {
   inset: 0px;
 }
+.inset-x-0 {
+  left: 0px;
+  right: 0px;
+}
 .-bottom-1 {
   bottom: -0.25rem;
 }
@@ -816,6 +820,18 @@ textarea.mr-input,
 .top-full {
   top: 100%;
 }
+.-left-24 {
+  left: -6rem;
+}
+.-right-32 {
+  right: -8rem;
+}
+.-top-3\.5 {
+  top: -0.875rem;
+}
+.bottom-10 {
+  bottom: 2.5rem;
+}
 .z-10 {
   z-index: 10;
 }
@@ -835,6 +851,10 @@ textarea.mr-input,
 .my-1 {
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
+}
+.my-7 {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
 }
 .\!mb-0 {
   margin-bottom: 0px !important;
@@ -910,6 +930,9 @@ textarea.mr-input,
 }
 .mt-7 {
   margin-top: 1.75rem;
+}
+.mt-10 {
+  margin-top: 2.5rem;
 }
 .block {
   display: block;
@@ -1001,6 +1024,18 @@ textarea.mr-input,
 .h-px {
   height: 1px;
 }
+.h-\[200px\] {
+  height: 200px;
+}
+.h-\[300px\] {
+  height: 300px;
+}
+.h-\[400px\] {
+  height: 400px;
+}
+.h-\[500px\] {
+  height: 500px;
+}
 .min-h-\[92vh\] {
   min-height: 92vh;
 }
@@ -1009,6 +1044,9 @@ textarea.mr-input,
 }
 .min-h-screen {
   min-height: 100vh;
+}
+.min-h-\[94vh\] {
+  min-height: 94vh;
 }
 .w-1\.5 {
   width: 0.375rem;
@@ -1089,6 +1127,18 @@ textarea.mr-input,
 .w-px {
   width: 1px;
 }
+.w-\[400px\] {
+  width: 400px;
+}
+.w-\[500px\] {
+  width: 500px;
+}
+.w-\[600px\] {
+  width: 600px;
+}
+.w-\[800px\] {
+  width: 800px;
+}
 .min-w-0 {
   min-width: 0px;
 }
@@ -1124,6 +1174,9 @@ textarea.mr-input,
 }
 .max-w-xl {
   max-width: 36rem;
+}
+.max-w-sm {
+  max-width: 24rem;
 }
 .flex-1 {
   flex: 1 1 0%;
@@ -1225,6 +1278,9 @@ textarea.mr-input,
 .items-center {
   align-items: center;
 }
+.items-baseline {
+  align-items: baseline;
+}
 .justify-center {
   justify-content: center;
 }
@@ -1266,6 +1322,9 @@ textarea.mr-input,
 }
 .gap-8 {
   gap: 2rem;
+}
+.gap-\[2px\] {
+  gap: 2px;
 }
 .gap-x-8 {
   -moz-column-gap: 2rem;
@@ -1356,6 +1415,9 @@ textarea.mr-input,
 }
 .rounded-xl {
   border-radius: 0.75rem;
+}
+.rounded-3xl {
+  border-radius: 1.5rem;
 }
 .border {
   border-width: 1px;
@@ -1624,6 +1686,10 @@ textarea.mr-input,
   padding-top: 1rem;
   padding-bottom: 1rem;
 }
+.px-1 {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
 .pb-10 {
   padding-bottom: 2.5rem;
 }
@@ -1665,6 +1731,12 @@ textarea.mr-input,
 }
 .pt-6 {
   padding-top: 1.5rem;
+}
+.pb-2 {
+  padding-bottom: 0.5rem;
+}
+.pb-28 {
+  padding-bottom: 7rem;
 }
 .text-left {
   text-align: left;
@@ -1746,6 +1818,9 @@ textarea.mr-input,
 .normal-case {
   text-transform: none;
 }
+.italic {
+  font-style: italic;
+}
 .tabular-nums {
   --tw-numeric-spacing: tabular-nums;
   font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction);
@@ -1758,6 +1833,9 @@ textarea.mr-input,
 }
 .leading-tight {
   line-height: 1.25;
+}
+.leading-\[1\.04\] {
+  line-height: 1.04;
 }
 .tracking-wide {
   letter-spacing: 0.025em;
@@ -1867,6 +1945,15 @@ textarea.mr-input,
 .opacity-20 {
   opacity: 0.2;
 }
+.opacity-\[0\.025\] {
+  opacity: 0.025;
+}
+.opacity-\[0\.03\] {
+  opacity: 0.03;
+}
+.opacity-\[0\.18\] {
+  opacity: 0.18;
+}
 .shadow-2xl {
   --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
@@ -1880,6 +1967,11 @@ textarea.mr-input,
 .ring-2 {
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+.ring {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
 }
 .ring-transparent {
@@ -1930,6 +2022,9 @@ textarea.mr-input,
 .duration-300 {
   transition-duration: 300ms;
 }
+.ease-in-out {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap');
 
@@ -1957,6 +2052,31 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ── Keyframe Animations ──────────────────────────────────────── */
+@keyframes mr-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-12px) rotate(0.4deg); }
+  66%       { transform: translateY(-6px) rotate(-0.3deg); }
+}
+@keyframes mr-glow-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%       { opacity: 0.9; transform: scale(1.2); }
+}
+@keyframes mr-wave-bar {
+  0%, 100% { transform: scaleY(0.2); }
+  50%       { transform: scaleY(1); }
+}
+@keyframes mr-spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes mr-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25%       { transform: translate(8px, -12px) scale(1.04); }
+  50%       { transform: translate(-4px, -20px) scale(0.96); }
+  75%       { transform: translate(-10px, -8px) scale(1.02); }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #0e1229; }
@@ -1972,6 +2092,11 @@ audio {
 
 .hover\:-translate-y-0\.5:hover {
   --tw-translate-y: -0.125rem;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
+.hover\:-translate-y-1:hover {
+  --tw-translate-y: -0.25rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
@@ -2119,6 +2244,10 @@ audio {
     display: block;
   }
 
+  .sm\:inline {
+    display: inline;
+  }
+
   .sm\:flex {
     display: flex;
   }
@@ -2160,6 +2289,10 @@ audio {
     grid-column: span 1 / span 1;
   }
 
+  .md\:mb-0 {
+    margin-bottom: 0px;
+  }
+
   .md\:block {
     display: block;
   }
@@ -2196,8 +2329,20 @@ audio {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  .md\:grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
   .md\:flex-row {
     flex-direction: row;
+  }
+
+  .md\:items-end {
+    align-items: flex-end;
+  }
+
+  .md\:justify-between {
+    justify-content: space-between;
   }
 
   .md\:gap-12 {

@@ -7,6 +7,7 @@ import Image from 'next/image'
 import Footer from '@/components/Footer'
 import { useEffect, useRef, useState } from 'react'
 
+/* ── Scroll-reveal hook ─────────────────────────────────── */
 function useInView(threshold = 0.12) {
   const ref = useRef<HTMLDivElement>(null)
   const [inView, setInView] = useState(false)
@@ -25,14 +26,15 @@ function FadeIn({ children, delay = 0, className = '' }: { children: React.React
   return (
     <div ref={ref} className={className} style={{
       opacity: inView ? 1 : 0,
-      transform: inView ? 'translateY(0)' : 'translateY(32px)',
-      transition: `opacity 0.75s ease ${delay}ms, transform 0.75s ease ${delay}ms`,
+      transform: inView ? 'translateY(0)' : 'translateY(28px)',
+      transition: `opacity 0.7s ease ${delay}ms, transform 0.7s ease ${delay}ms`,
     }}>
       {children}
     </div>
   )
 }
 
+/* ── Data ──────────────────────────────────────────────── */
 const FEATURES = [
   {
     label: '80%', sub: 'Revenue share',
@@ -65,23 +67,60 @@ const FEATURES = [
 ]
 
 const PROBLEMS = [
+  { stat: '$0.003', label: 'Per stream',        title: 'Streaming pays almost nothing',     desc: 'You need over 300,000 streams to earn minimum wage for a single month.', color: '#e11d48' },
+  { stat: '100M+',  label: 'Songs competing',   title: 'Artists get lost in the noise',     desc: 'Mega-platforms prioritize the already-famous. Independent artists fight algorithms for scraps.', color: '#ea580c' },
+  { stat: '0%',     label: 'Artist platform ownership', title: 'No ownership in the system', desc: 'Artists create all the value. Labels, shareholders, and middlemen capture the wealth.', color: '#7c3aed' },
+]
+
+const FAN_BENEFITS = [
+  { title: 'Exclusive Livestreams',   desc: 'Private streams only for supporters',    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="7" width="15" height="12" rx="2"/><path d="M17 11l5-3v10l-5-3"/></svg>,          color: '#7c3aed' },
+  { title: 'Early Song Previews',     desc: '48-hour early access to new tracks',     icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>, color: '#2563eb' },
+  { title: 'Gig Priority Alerts',     desc: 'First to know about upcoming shows',     icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>,   color: '#16a34a' },
+  { title: 'Supporter Badge',         desc: 'Visible badge on your fan profile',      icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>, color: '#ea580c' },
+  { title: 'Behind the Scenes',       desc: 'Exclusive studio & creative content',    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,  color: '#9d5cf7' },
+  { title: 'Merch Discounts',         desc: 'Up to 20% off official artist merch',    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>, color: '#f59e0b' },
+  { title: 'Ticket Priority',         desc: 'Priority booking before general sale',   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/></svg>, color: '#e11d48' },
+  { title: 'Direct Messages',         desc: 'Send messages directly to the artist',   icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,                                                              color: '#2563eb' },
+]
+
+const TIERS = [
   {
-    stat: '$0.003', label: 'Per stream',
-    title: 'Streaming pays almost nothing',
-    desc: 'You need over 300,000 streams to earn minimum wage for a single month.',
-    color: '#e11d48',
+    name: 'Supporter', price: 3, color: '#2563eb', glow: 'rgba(37,99,235,0.2)',
+    popular: false,
+    features: ['Name in credits', 'Supporter badge', 'Monthly fan newsletter', 'Exclusive supporter posts', 'Early track access'],
   },
   {
-    stat: '100M+', label: 'Songs competing',
-    title: 'Artists get lost in the noise',
-    desc: 'Mega-platforms prioritize the already-famous. Independent artists fight algorithms for scraps.',
-    color: '#ea580c',
+    name: 'Super Fan', price: 7, color: '#7c3aed', glow: 'rgba(124,58,237,0.3)',
+    popular: true,
+    features: ['Everything in Supporter', '48h early track previews', 'Exclusive livestream access', 'Gig priority notifications', 'Behind-the-scenes content'],
   },
   {
-    stat: '0%', label: 'Artist platform ownership',
-    title: 'No ownership in the system',
-    desc: 'Artists create all the value. Labels, shareholders, and middlemen capture the wealth.',
-    color: '#7c3aed',
+    name: 'VIP Supporter', price: 15, color: '#ea580c', glow: 'rgba(234,88,12,0.2)',
+    popular: false,
+    features: ['Everything in Super Fan', '20% merch discount', 'Direct artist messaging', 'VIP profile badge', 'Ticket priority access', 'Annual supporter credit'],
+  },
+]
+
+const MERCH = [
+  {
+    title: 'T-Shirts', desc: 'Classic & graphic tees',
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>,
+  },
+  {
+    title: 'Hoodies', desc: 'Premium heavyweight',
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25"><path d="M3 7c1.5-2 4-3 5-3l1 3c.5 1 1.5 1 2 0l1-3c1 0 3.5 1 5 3l2 5h-3v8H6v-8H3l2-5z"/></svg>,
+  },
+  {
+    title: 'Posters', desc: 'High-quality art prints',
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
+  },
+  {
+    title: 'Hats', desc: 'Snapbacks & beanies',
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25"><path d="M12 2C6.5 2 2 6 2 11h20C22 6 17.5 2 12 2z"/><path d="M2 11h20v2H2z"/><path d="M2 13h3v4H2z"/></svg>,
+  },
+  {
+    title: 'Stickers', desc: 'Vinyl die-cut stickers',
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
   },
 ]
 
@@ -89,43 +128,98 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-mr-bg overflow-x-hidden">
 
-      {/* ── HERO ─────────────────────────────────────────────── */}
-      <section className="relative min-h-[92vh] flex flex-col items-center justify-center px-4 pt-20 pb-24 text-center overflow-hidden">
-        {/* Deep navy → purple gradient blob */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.18) 0%, rgba(26,42,108,0.1) 50%, transparent 80%)' }} />
-        {/* Subtle orange glow bottom-right */}
-        <div className="absolute bottom-0 right-0 w-96 h-96 pointer-events-none"
-          style={{ background: 'radial-gradient(circle at 80% 80%, rgba(234,88,12,0.1) 0%, transparent 60%)' }} />
-        {/* Grid */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px)', backgroundSize: '64px 64px' }} />
+      {/* ── HERO ───────────────────────────────────────────── */}
+      <section className="relative min-h-[94vh] flex flex-col items-center justify-center px-4 pt-20 pb-28 text-center overflow-hidden">
 
+        {/* Concert lighting gradients */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 90% 70% at 50% -10%, rgba(124,58,237,0.22) 0%, rgba(26,42,108,0.12) 45%, transparent 75%)' }} />
+        <div className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none" style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(37,99,235,0.1) 0%, transparent 60%)', filter: 'blur(40px)' }} />
+        <div className="absolute top-0 right-0 w-[600px] h-[400px] pointer-events-none" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(234,88,12,0.08) 0%, transparent 60%)', filter: 'blur(40px)' }} />
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.1) 0%, transparent 65%)' }} />
+
+        {/* Grid */}
+        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px)', backgroundSize: '64px 64px' }} />
+
+        {/* Floating music particles */}
+        {[
+          { x: '8%',  y: '20%', size: 3, dur: 5.2, delay: 0    },
+          { x: '92%', y: '30%', size: 2, dur: 6.8, delay: 1.2  },
+          { x: '15%', y: '65%', size: 4, dur: 4.6, delay: 0.6  },
+          { x: '85%', y: '60%', size: 2, dur: 7.2, delay: 2.1  },
+          { x: '50%', y: '80%', size: 3, dur: 5.8, delay: 1.8  },
+          { x: '30%', y: '15%', size: 2, dur: 6.4, delay: 0.3  },
+          { x: '70%', y: '18%', size: 3, dur: 4.9, delay: 1.5  },
+        ].map((p, i) => (
+          <div key={i} className="absolute rounded-full pointer-events-none"
+            style={{
+              left: p.x, top: p.y, width: p.size, height: p.size,
+              background: i % 2 === 0 ? '#7c3aed' : '#2563eb',
+              opacity: 0.35,
+              animation: `mr-drift ${p.dur}s ease-in-out ${p.delay}s infinite`,
+            }}
+          />
+        ))}
+
+        {/* Animated waveform bars */}
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-center gap-[2px] overflow-hidden pointer-events-none" style={{ height: 70, opacity: 0.08, paddingBottom: 0 }}>
+          {Array.from({ length: 72 }).map((_, i) => {
+            const h = Math.round(20 + Math.abs(Math.sin(i * 0.45 + 0.5) * 75))
+            const dur = 0.7 + (i % 7) * 0.12
+            const delay = (i * 0.055) % 1.4
+            return (
+              <div key={i} style={{
+                width: 3, flexShrink: 0,
+                height: `${h}%`,
+                background: 'linear-gradient(to top,#7c3aed,#2563eb)',
+                borderRadius: '2px 2px 0 0',
+                transformOrigin: 'bottom',
+                animation: `mr-wave-bar ${dur}s ease-in-out ${delay}s infinite`,
+              }} />
+            )
+          })}
+        </div>
+
+        {/* Content */}
         <div className="relative z-10 max-w-4xl mx-auto">
-          {/* Logo in hero */}
-          <div className="flex justify-center mb-8">
+
+          {/* Glowing hero logo */}
+          <div className="flex justify-center mb-10" style={{ animation: 'mr-float 5s ease-in-out infinite' }}>
             <div className="relative">
-              <div className="absolute inset-0 rounded-2xl blur-2xl scale-110"
-                style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.6),rgba(124,58,237,0.4))' }} />
+              {/* Outer glow ring */}
+              <div className="absolute rounded-3xl pointer-events-none"
+                style={{
+                  inset: '-24px', background: 'linear-gradient(135deg,rgba(26,42,108,0.7),rgba(124,58,237,0.55))',
+                  filter: 'blur(36px)', animation: 'mr-glow-pulse 3.5s ease-in-out infinite',
+                }}
+              />
+              {/* Middle glow ring */}
+              <div className="absolute rounded-3xl pointer-events-none"
+                style={{
+                  inset: '-10px', background: 'linear-gradient(135deg,rgba(124,58,237,0.45),rgba(37,99,235,0.3))',
+                  filter: 'blur(18px)', animation: 'mr-glow-pulse 3.5s ease-in-out 0.8s infinite',
+                }}
+              />
               <Image
                 src="/logo.jpg"
                 alt="Musica Republica"
-                width={96}
-                height={96}
-                className="relative rounded-2xl object-contain bg-white p-1.5 shadow-2xl"
+                width={168}
+                height={168}
+                priority
+                className="relative rounded-3xl object-contain bg-white p-3 shadow-2xl"
+                style={{ boxShadow: '0 12px 80px rgba(124,58,237,0.5), 0 4px 24px rgba(0,0,0,0.4)' }}
               />
             </div>
           </div>
 
-          <div
-            className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full text-xs tracking-widest uppercase font-medium"
-            style={{ background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.25)', color: '#9d5cf7' }}
-          >
+          {/* Early access badge */}
+          <div className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full text-xs tracking-widest uppercase font-medium"
+            style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.25)', color: '#9d5cf7' }}>
             <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#9d5cf7' }} />
             Early Access — Limited Spots
           </div>
 
-          <h1 className="font-display font-bold text-5xl sm:text-6xl md:text-8xl leading-[1.05] mb-6" style={{ letterSpacing: '-0.02em' }}>
+          {/* H1 */}
+          <h1 className="font-display font-bold text-5xl sm:text-6xl md:text-8xl leading-[1.04] mb-6" style={{ letterSpacing: '-0.02em' }}>
             Artists earn{' '}
             <span className="relative inline-block">
               <span style={{ background: 'linear-gradient(135deg,#9d5cf7,#60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -138,45 +232,56 @@ export default function LandingPage() {
             of a penny per stream.
           </h1>
 
+          {/* Key brand tags */}
+          <div className="flex flex-wrap justify-center gap-2.5 mb-8">
+            {[
+              { text: 'Direct to fan',          color: '#60a5fa', bg: 'rgba(37,99,235,0.1)',   border: 'rgba(37,99,235,0.22)'  },
+              { text: 'No middlemen',            color: '#4ade80', bg: 'rgba(22,163,74,0.1)',   border: 'rgba(22,163,74,0.22)'  },
+              { text: 'Built for artists',       color: '#9d5cf7', bg: 'rgba(124,58,237,0.1)',  border: 'rgba(124,58,237,0.22)' },
+              { text: 'Artist-owned movement',   color: '#fb923c', bg: 'rgba(234,88,12,0.1)',   border: 'rgba(234,88,12,0.22)'  },
+            ].map(tag => (
+              <span key={tag.text} className="px-4 py-1.5 rounded-full text-xs font-medium"
+                style={{ background: tag.bg, border: `1px solid ${tag.border}`, color: tag.color }}>
+                {tag.text}
+              </span>
+            ))}
+          </div>
+
           <p className="text-mr-light text-lg md:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
             We&apos;re building a platform where artists keep up to{' '}
-            <span className="text-mr-white font-semibold">80% of their income</span>{' '}
-            and <span className="text-mr-white font-semibold">own part of the system</span>.
+            <span className="text-white font-semibold">80% of their income</span>{' '}
+            and <span className="text-white font-semibold">own part of the system</span>.
+            Patreon + Bandcamp + Artist Community — built for the creator economy.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/signup/artist"
+            <Link href="/signup/artist"
               className="group inline-flex items-center justify-center gap-2 font-semibold py-4 px-10 rounded-xl text-base text-white transition-all duration-200"
-              style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 32px rgba(124,58,237,0.35)' }}
-            >
+              style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 40px rgba(124,58,237,0.4)' }}>
               Join Early
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover:translate-x-0.5">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="transition-transform group-hover:translate-x-0.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </Link>
-            <Link
-              href="/browse"
+            <Link href="/browse"
               className="inline-flex items-center justify-center gap-2 font-medium py-4 px-10 rounded-xl text-base text-mr-white transition-all duration-200"
               style={{ border: '1px solid #1e2445' }}
               onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(124,58,237,0.5)')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e2445')}
-            >
+              onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e2445')}>
               Browse Artists
             </Link>
           </div>
         </div>
 
         {/* Scroll hint */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5" style={{ color: '#6b7280' }}>
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5" style={{ color: '#6b7280' }}>
           <span className="text-xs tracking-widest uppercase">Scroll</span>
-          <div className="w-px h-8" style={{ background: 'linear-gradient(to bottom, #6b7280, transparent)' }} />
+          <div className="w-px h-8" style={{ background: 'linear-gradient(to bottom,#6b7280,transparent)' }} />
         </div>
       </section>
 
-      {/* ── PROBLEM ──────────────────────────────────────────── */}
-      <section className="py-28 px-4 border-t border-mr-border">
-        <div className="max-w-5xl mx-auto">
+      {/* ── PROBLEM ─────────────────────────────────────────── */}
+      <section className="py-28 px-4 border-t border-mr-border relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 50% 60% at 90% 50%, rgba(225,29,72,0.04) 0%, transparent 60%)' }} />
+        <div className="max-w-5xl mx-auto relative z-10">
           <FadeIn>
             <div className="flex items-center gap-3 mb-8">
               <span className="w-8 h-px bg-mr-border" />
@@ -191,14 +296,13 @@ export default function LandingPage() {
               </span>
             </h2>
           </FadeIn>
-
           <div className="grid md:grid-cols-3 gap-5">
             {PROBLEMS.map((p, i) => (
               <FadeIn key={p.title} delay={i * 120}>
-                <div className="card p-7 h-full flex flex-col gap-4 hover:border-mr-border/80 transition-colors" style={{ borderColor: `${p.color}22` }}>
+                <div className="card p-7 h-full flex flex-col gap-4" style={{ borderColor: `${p.color}22` }}>
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${p.color}18`, border: `1px solid ${p.color}30` }}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={p.color} strokeWidth="1.5">
-                      <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+                      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
                   </div>
                   <div>
@@ -218,8 +322,7 @@ export default function LandingPage() {
 
       {/* ── SOLUTION ─────────────────────────────────────────── */}
       <section className="py-28 px-4 relative overflow-hidden" style={{ background: '#0e1229', borderTop: '1px solid #1e2445', borderBottom: '1px solid #1e2445' }}>
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 60% 80% at 80% 50%, rgba(234,88,12,0.06) 0%, transparent 60%)' }} />
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 60% 80% at 80% 50%, rgba(234,88,12,0.05) 0%, transparent 60%)' }} />
         <div className="max-w-5xl mx-auto relative z-10">
           <FadeIn>
             <div className="flex items-center gap-3 mb-8">
@@ -227,7 +330,6 @@ export default function LandingPage() {
               <span className="text-xs text-mr-muted uppercase tracking-widest">The Solution</span>
             </div>
           </FadeIn>
-
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <div>
               <FadeIn delay={80}>
@@ -244,23 +346,20 @@ export default function LandingPage() {
                 </p>
               </FadeIn>
               <FadeIn delay={240}>
-                <Link
-                  href="/signup/artist"
+                <Link href="/signup/artist"
                   className="inline-flex items-center gap-2 font-semibold py-3.5 px-8 rounded-xl text-sm text-white transition-all duration-200"
-                  style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 20px rgba(124,58,237,0.25)' }}
-                >
+                  style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 20px rgba(124,58,237,0.25)' }}>
                   Start for free
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                 </Link>
               </FadeIn>
             </div>
-
             <FadeIn delay={200} className="grid grid-cols-2 gap-4">
               {[
-                { before: 'Label cut: 80%',   after: 'You keep: 80%',        color: '#7c3aed' },
-                { before: 'Fan pays $10',      after: 'You get $8',           color: '#2563eb' },
-                { before: 'You own: nothing',  after: 'You own the platform', color: '#16a34a' },
-                { before: '$0.003 / stream',   after: 'Set your own price',   color: '#ea580c' },
+                { before: 'Label cut: 80%',  after: 'You keep: 80%',        color: '#7c3aed' },
+                { before: 'Fan pays $10',     after: 'You get $8',           color: '#2563eb' },
+                { before: 'You own: nothing', after: 'You own the platform', color: '#16a34a' },
+                { before: '$0.003 / stream',  after: 'Set your own price',   color: '#ea580c' },
               ].map((item, i) => (
                 <div key={i} className="card p-4 group cursor-default" style={{ borderColor: `${item.color}22` }}>
                   <p className="text-xs line-through mb-1.5" style={{ color: '#e11d4860' }}>{item.before}</p>
@@ -289,16 +388,13 @@ export default function LandingPage() {
               </span>
             </h2>
           </FadeIn>
-
           <div className="grid md:grid-cols-2 gap-5">
             {FEATURES.map((f, i) => (
               <FadeIn key={f.title} delay={i * 100}>
-                <div
-                  className="card p-7 h-full flex flex-col gap-5 transition-all duration-300 hover:-translate-y-0.5"
-                  style={{ borderColor: `${f.color}30`, boxShadow: `0 0 0 0 ${f.glow}` }}
+                <div className="card p-7 h-full flex flex-col gap-5 transition-all duration-300 hover:-translate-y-0.5"
+                  style={{ borderColor: `${f.color}30` }}
                   onMouseEnter={e => (e.currentTarget.style.boxShadow = `0 8px 40px ${f.glow}`)}
-                  onMouseLeave={e => (e.currentTarget.style.boxShadow = `0 0 0 0 ${f.glow}`)}
-                >
+                  onMouseLeave={e => (e.currentTarget.style.boxShadow = 'none')}>
                   <div className="flex items-start justify-between gap-4">
                     <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{ background: `${f.color}18`, border: `1px solid ${f.color}30`, color: f.color }}>
@@ -320,6 +416,285 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── SUPPORT LOCAL ARTISTS ─────────────────────────────── */}
+      <section className="py-28 px-4 border-t border-mr-border relative overflow-hidden">
+        {/* Cinematic bg: warm blue stage light */}
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 55% 70% at 15% 50%, rgba(37,99,235,0.07) 0%, transparent 65%)' }} />
+        {/* Vinyl ring watermark */}
+        <div className="absolute -right-32 top-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full pointer-events-none opacity-[0.025]"
+          style={{ border: '2px solid rgba(255,255,255,0.6)', boxShadow: '0 0 0 30px rgba(255,255,255,0.015), 0 0 0 60px rgba(255,255,255,0.01), 0 0 0 90px rgba(255,255,255,0.008)' }} />
+
+        <div className="max-w-5xl mx-auto relative z-10">
+          <FadeIn>
+            <div className="flex items-center gap-3 mb-8">
+              <span className="w-8 h-px bg-mr-border" />
+              <span className="text-xs text-mr-muted uppercase tracking-widest">For Local Artists</span>
+            </div>
+          </FadeIn>
+
+          <div className="grid md:grid-cols-2 gap-16 items-center">
+            <div>
+              <FadeIn delay={80}>
+                <h2 className="font-display font-bold text-4xl md:text-5xl leading-tight mb-6" style={{ letterSpacing: '-0.02em' }}>
+                  Not every artist<br />wants fame.{' '}
+                  <span style={{ background: 'linear-gradient(135deg,#2563eb,#7c3aed)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    Some want community.
+                  </span>
+                </h2>
+              </FadeIn>
+              <FadeIn delay={160}>
+                <p className="text-mr-light text-lg leading-relaxed mb-5">
+                  Not every artist wants fame. Some simply want to create music, perform locally, and build a loyal fan community.
+                </p>
+              </FadeIn>
+              <FadeIn delay={220}>
+                <p className="text-mr-muted text-base leading-relaxed mb-8">
+                  Your hometown audience is your most loyal audience. Musica Republica helps you find them, grow with them, and earn from them directly — no algorithm gatekeeping required.
+                </p>
+              </FadeIn>
+              <FadeIn delay={300}>
+                <div className="p-5 rounded-2xl" style={{ background: 'rgba(37,99,235,0.07)', border: '1px solid rgba(37,99,235,0.15)' }}>
+                  <p className="text-sm text-mr-light italic leading-relaxed">
+                    &ldquo;Built for bedroom producers and local legends alike — every artist deserves a sustainable creative life.&rdquo;
+                  </p>
+                </div>
+              </FadeIn>
+            </div>
+
+            <FadeIn delay={180} className="grid grid-cols-2 gap-4">
+              {[
+                { color: '#2563eb', title: 'Local Gig Promotion',   desc: 'Promote your shows to fans in your city and beyond',
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> },
+                { color: '#7c3aed', title: 'Direct Track Sales',    desc: 'Sell music to fans who genuinely care about your sound',
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> },
+                { color: '#16a34a', title: 'Fan Loyalty Programs',  desc: 'Build a community that grows with you over time',
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg> },
+                { color: '#ea580c', title: 'Global Discovery',      desc: 'Local roots, worldwide reach — your music travels',
+                  icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> },
+              ].map((item, i) => (
+                <div key={i} className="card p-5 flex flex-col gap-3 hover:-translate-y-0.5 transition-transform duration-200"
+                  style={{ borderColor: `${item.color}22` }}>
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: `${item.color}15`, border: `1px solid ${item.color}28`, color: item.color }}>
+                    {item.icon}
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1">{item.title}</h4>
+                    <p className="text-xs text-mr-muted leading-relaxed">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAN MEMBERSHIP BENEFITS ────────────────────────────── */}
+      <section className="py-28 px-4 relative overflow-hidden" style={{ background: '#0e1229', borderTop: '1px solid #1e2445', borderBottom: '1px solid #1e2445' }}>
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 110%, rgba(124,58,237,0.1) 0%, transparent 55%)' }} />
+
+        <div className="max-w-5xl mx-auto relative z-10">
+          <FadeIn>
+            <div className="flex items-center gap-3 mb-8">
+              <span className="w-8 h-px bg-mr-border" />
+              <span className="text-xs text-mr-muted uppercase tracking-widest">Fan Membership Benefits</span>
+            </div>
+          </FadeIn>
+          <div className="md:flex md:items-end md:justify-between gap-8 mb-16">
+            <FadeIn delay={80}>
+              <h2 className="font-display font-bold text-4xl md:text-5xl mb-4 md:mb-0" style={{ letterSpacing: '-0.02em' }}>
+                Be more than<br />a listener.
+              </h2>
+            </FadeIn>
+            <FadeIn delay={140}>
+              <p className="text-mr-muted text-base md:text-lg max-w-sm leading-relaxed">
+                Fan memberships give you a direct connection to artists — and give artists sustainable income to keep creating.
+              </p>
+            </FadeIn>
+          </div>
+
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+            {FAN_BENEFITS.map((b, i) => (
+              <FadeIn key={b.title} delay={i * 60}>
+                <div className="card p-5 flex flex-col gap-3 h-full hover:-translate-y-0.5 transition-transform duration-200"
+                  style={{ borderColor: `${b.color}18` }}
+                  onMouseEnter={e => (e.currentTarget.style.boxShadow = `0 8px 32px ${b.color}18`)}
+                  onMouseLeave={e => (e.currentTarget.style.boxShadow = 'none')}>
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: `${b.color}15`, border: `1px solid ${b.color}25`, color: b.color }}>
+                    {b.icon}
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm mb-1 text-mr-white">{b.title}</h4>
+                    <p className="text-xs text-mr-muted leading-relaxed">{b.desc}</p>
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── MEMBERSHIP TIERS ──────────────────────────────────── */}
+      <section className="py-28 px-4 relative overflow-hidden">
+        {/* Subtle spotlight from above */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.09) 0%, transparent 70%)' }} />
+
+        <div className="max-w-5xl mx-auto relative z-10">
+          <FadeIn>
+            <div className="flex items-center gap-3 mb-8">
+              <span className="w-8 h-px bg-mr-border" />
+              <span className="text-xs text-mr-muted uppercase tracking-widest">Support Artists</span>
+            </div>
+          </FadeIn>
+          <FadeIn delay={80}>
+            <h2 className="font-display font-bold text-4xl md:text-5xl mb-3" style={{ letterSpacing: '-0.02em' }}>
+              Choose how you support.
+            </h2>
+          </FadeIn>
+          <FadeIn delay={120}>
+            <p className="text-mr-muted text-base md:text-lg mb-16 max-w-xl leading-relaxed">
+              Every dollar goes directly to the artist. No platform cuts on fan support. Choose a tier that feels right.
+            </p>
+          </FadeIn>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {TIERS.map((tier, i) => (
+              <FadeIn key={tier.name} delay={i * 120}>
+                <div className="card p-7 flex flex-col gap-5 h-full relative transition-all duration-300"
+                  style={{
+                    borderColor: tier.popular ? tier.color : `${tier.color}28`,
+                    boxShadow: tier.popular ? `0 0 40px ${tier.glow}` : 'none',
+                  }}>
+                  {tier.popular && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                      <span className="px-4 py-1 rounded-full text-xs font-bold text-white"
+                        style={{ background: 'linear-gradient(135deg,#7c3aed,#5b21b6)' }}>
+                        Most Popular
+                      </span>
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: tier.color }}>{tier.name}</p>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-display font-bold text-4xl text-white">${tier.price}</span>
+                      <span className="text-mr-muted text-sm">/month</span>
+                    </div>
+                  </div>
+
+                  <ul className="flex flex-col gap-2.5 flex-1">
+                    {tier.features.map(feat => (
+                      <li key={feat} className="flex items-center gap-2.5 text-sm text-mr-light">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={tier.color} strokeWidth="2.5" className="flex-shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
+                        {feat}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    className="w-full py-3 rounded-xl text-sm font-semibold transition-all duration-200 text-white mt-2"
+                    style={{
+                      background: tier.popular ? `linear-gradient(135deg,#1a2a6c,${tier.color})` : 'transparent',
+                      border: `1px solid ${tier.color}55`,
+                      color: tier.popular ? '#fff' : tier.color,
+                    }}
+                    onClick={() => alert('Memberships launching soon — join early to be notified!')}
+                  >
+                    Coming Soon
+                  </button>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+
+          <FadeIn delay={400}>
+            <p className="text-center text-xs text-mr-muted mt-10">
+              Membership subscriptions are launching soon.{' '}
+              <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">Sign up as a fan</Link>{' '}
+              to get early access.
+            </p>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ── MERCHANDISE ──────────────────────────────────────── */}
+      <section className="py-28 px-4 border-t border-mr-border relative overflow-hidden">
+        {/* Vinyl rings */}
+        <div className="absolute -left-24 bottom-0 w-[400px] h-[400px] rounded-full pointer-events-none opacity-[0.03]"
+          style={{ border: '2px solid white', boxShadow: '0 0 0 25px rgba(255,255,255,0.01), 0 0 0 50px rgba(255,255,255,0.008)' }} />
+
+        <div className="max-w-5xl mx-auto relative z-10">
+          <div className="flex items-start justify-between gap-6 flex-wrap mb-16">
+            <div>
+              <FadeIn>
+                <div className="flex items-center gap-3 mb-8">
+                  <span className="w-8 h-px bg-mr-border" />
+                  <span className="text-xs text-mr-muted uppercase tracking-widest">Artist Merchandise</span>
+                </div>
+              </FadeIn>
+              <FadeIn delay={80}>
+                <h2 className="font-display font-bold text-4xl md:text-5xl" style={{ letterSpacing: '-0.02em' }}>
+                  Artist merch,{' '}
+                  <span style={{ background: 'linear-gradient(135deg,#7c3aed,#2563eb)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    coming soon.
+                  </span>
+                </h2>
+              </FadeIn>
+              <FadeIn delay={140}>
+                <p className="text-mr-muted text-base mt-4 max-w-lg leading-relaxed">
+                  Sell branded merchandise directly through your artist page. No inventory, no shipping logistics — powered by print-on-demand.
+                </p>
+              </FadeIn>
+            </div>
+            <FadeIn delay={100}>
+              <span className="mt-2 px-4 py-2 rounded-full text-xs font-semibold border border-mr-border text-mr-muted flex-shrink-0">
+                🔜 Coming Soon
+              </span>
+            </FadeIn>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {MERCH.map((item, i) => (
+              <FadeIn key={item.title} delay={i * 80}>
+                <div className="card p-6 flex flex-col items-center gap-3 text-center group hover:-translate-y-1 transition-transform duration-200 relative overflow-hidden">
+                  {/* Coming soon overlay */}
+                  <div className="absolute inset-0 flex items-end justify-center pb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                    style={{ background: 'linear-gradient(to top, rgba(14,18,41,0.95) 30%, transparent)' }}>
+                    <span className="text-xs text-mr-purple-lt font-medium">Coming soon</span>
+                  </div>
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-mr-muted"
+                    style={{ background: 'rgba(30,36,69,0.5)', border: '1px solid rgba(30,36,69,0.8)' }}>
+                    {item.icon}
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm text-mr-white mb-0.5">{item.title}</h4>
+                    <p className="text-xs text-mr-muted">{item.desc}</p>
+                  </div>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+
+          <FadeIn delay={500}>
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-6">
+              <p className="text-xs text-mr-muted">Powered by</p>
+              <div className="flex items-center gap-5">
+                {['Printful', 'Printify'].map(name => (
+                  <span key={name} className="px-4 py-2 rounded-lg text-xs font-semibold text-mr-muted"
+                    style={{ background: 'rgba(30,36,69,0.5)', border: '1px solid rgba(30,36,69,0.8)' }}>
+                    {name}
+                  </span>
+                ))}
+              </div>
+              <p className="text-xs text-mr-muted">No inventory. No upfront cost.</p>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
       {/* ── VISION ───────────────────────────────────────────── */}
       <section className="py-28 px-4 border-y border-mr-border relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none"
@@ -332,14 +707,11 @@ export default function LandingPage() {
               <span className="w-8 h-px bg-mr-border" />
             </div>
           </FadeIn>
-
-          {/* Logo watermark */}
           <FadeIn delay={60}>
-            <div className="flex justify-center mb-8 opacity-20">
+            <div className="flex justify-center mb-8 opacity-[0.18]">
               <Image src="/logo.jpg" alt="" width={64} height={64} className="rounded-xl object-contain bg-white p-1" />
             </div>
           </FadeIn>
-
           <FadeIn delay={120}>
             <blockquote className="font-display font-bold text-4xl md:text-6xl leading-tight mb-8" style={{ letterSpacing: '-0.02em' }}>
               &ldquo;A global,{' '}
@@ -354,7 +726,6 @@ export default function LandingPage() {
               We believe the next era of music belongs to the people who make it. Not platforms, not labels — the artists. Musica Republica is the infrastructure for that future.
             </p>
           </FadeIn>
-
           <FadeIn delay={300}>
             <div className="mt-16 grid grid-cols-3 gap-6 max-w-lg mx-auto">
               {[
@@ -385,37 +756,28 @@ export default function LandingPage() {
               Whether you make music, build products, or believe in a fairer creative economy — there&apos;s a place for you here.
             </p>
           </FadeIn>
-
           <FadeIn delay={200}>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/signup/artist"
+              <Link href="/signup/artist"
                 className="group inline-flex items-center justify-center gap-2 font-semibold py-4 px-9 rounded-xl text-sm text-white transition-all duration-200"
-                style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 28px rgba(124,58,237,0.3)' }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
-                </svg>
+                style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 28px rgba(124,58,237,0.3)' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                 Join as Artist
               </Link>
-              <a
-                href="mailto:invest@musicarepublica.com"
+              <a href="mailto:invest@musicarepublica.com"
                 className="inline-flex items-center justify-center gap-2 font-medium py-4 px-9 rounded-xl text-sm text-mr-white transition-all duration-200"
                 style={{ border: '1px solid rgba(234,88,12,0.3)', background: 'rgba(234,88,12,0.06)' }}
                 onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(234,88,12,0.6)')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(234,88,12,0.3)')}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ea580c" strokeWidth="1.75"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(234,88,12,0.3)')}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ea580c" strokeWidth="1.75"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 Invest / Partner
               </a>
-              <a
-                href="mailto:build@musicarepublica.com"
+              <a href="mailto:build@musicarepublica.com"
                 className="inline-flex items-center justify-center gap-2 font-medium py-4 px-9 rounded-xl text-sm text-mr-white transition-all duration-200"
                 style={{ border: '1px solid rgba(37,99,235,0.3)', background: 'rgba(37,99,235,0.06)' }}
                 onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(37,99,235,0.6)')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(37,99,235,0.3)')}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="1.75"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(37,99,235,0.3)')}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="1.75"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                 Build With Us
               </a>
             </div>

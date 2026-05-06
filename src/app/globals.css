@@ -207,6 +207,31 @@ body {
   }
 }
 
+/* ── Keyframe Animations ──────────────────────────────────────── */
+@keyframes mr-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-12px) rotate(0.4deg); }
+  66%       { transform: translateY(-6px) rotate(-0.3deg); }
+}
+@keyframes mr-glow-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%       { opacity: 0.9; transform: scale(1.2); }
+}
+@keyframes mr-wave-bar {
+  0%, 100% { transform: scaleY(0.2); }
+  50%       { transform: scaleY(1); }
+}
+@keyframes mr-spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes mr-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25%       { transform: translate(8px, -12px) scale(1.04); }
+  50%       { transform: translate(-4px, -20px) scale(0.96); }
+  75%       { transform: translate(-10px, -8px) scale(1.02); }
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar       { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #0e1229; }
