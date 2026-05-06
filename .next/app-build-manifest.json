@@ -21,10 +21,10 @@
       "static/chunks/main-app.js",
       "static/chunks/app/not-found.js"
     ],
-    "/signup/artist/page": [
+    "/login/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/signup/artist/page.js"
+      "static/chunks/app/login/page.js"
     ],
     "/signup/fan/page": [
       "static/chunks/webpack.js",
