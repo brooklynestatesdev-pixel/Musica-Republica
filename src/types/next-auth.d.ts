@@ -6,15 +6,18 @@ declare module 'next-auth' {
     role: string
     artistId?: string
     artistSlug?: string
+    needsProfileComplete?: boolean
   }
   interface Session {
     user: {
       id: string
       email: string
       name: string
+      image?: string | null
       role: string
       artistId?: string
       artistSlug?: string
+      needsProfileComplete?: boolean
     }
   }
 }
@@ -25,5 +28,7 @@ declare module 'next-auth/jwt' {
     role: string
     artistId?: string
     artistSlug?: string
+    needsProfileComplete?: boolean
+    image?: string | null
   }
 }
