@@ -629,7 +629,7 @@ export default function LandingPage() {
 
           {/* H1 */}
           <h1 className="font-display font-bold text-5xl sm:text-6xl md:text-8xl leading-[1.04] mb-6" style={{ letterSpacing: '-0.02em' }}>
-            Artists earn{' '}
+            Artists earn only{' '}
             <span className="relative inline-block">
               <span style={{ background: 'linear-gradient(135deg,#9d5cf7,#60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                 fractions
