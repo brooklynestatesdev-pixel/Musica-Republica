@@ -34,6 +34,147 @@ function FadeIn({ children, delay = 0, className = '' }: { children: React.React
   )
 }
 
+/* ── Cinematic Background ──────────────────────────────── */
+const CROWD_PATH = "M0,90 L0,62 Q12,44 24,58 Q30,26 40,50 Q46,20 56,46 Q62,30 72,54 Q78,18 88,44 Q96,34 108,56 Q112,22 124,46 Q132,30 144,56 Q150,18 162,46 Q170,32 182,56 Q188,22 200,46 Q208,34 220,56 Q226,20 238,44 Q246,30 258,56 Q264,16 276,42 Q282,28 294,54 Q302,20 314,46 Q320,34 332,56 Q340,18 352,44 Q360,28 372,54 Q380,20 392,46 Q400,34 412,56 Q416,18 428,44 Q436,28 448,54 Q456,20 468,46 Q476,32 488,56 Q494,18 506,44 Q514,28 526,54 Q534,20 546,46 Q554,34 566,56 Q572,18 584,44 Q592,28 604,54 Q610,20 622,46 Q630,34 642,56 Q648,18 660,44 Q668,28 680,54 Q688,20 700,46 Q708,34 720,56 Q726,18 738,44 Q746,28 758,54 Q764,20 776,46 Q784,34 796,56 Q800,18 812,44 Q820,28 832,54 Q840,20 852,46 Q860,34 872,56 Q878,18 890,44 Q898,28 910,54 Q918,20 930,46 Q938,34 950,56 Q956,18 968,44 Q976,28 988,54 Q996,20 1008,46 Q1016,34 1028,56 Q1034,18 1046,44 Q1054,28 1066,54 Q1072,20 1084,46 Q1092,34 1104,56 Q1108,18 1120,44 Q1128,28 1140,54 Q1148,20 1160,46 Q1168,34 1180,56 Q1186,18 1198,44 Q1206,28 1218,54 Q1226,20 1238,46 Q1246,34 1258,56 Q1264,18 1276,44 Q1284,28 1296,54 Q1304,20 1316,46 Q1324,34 1336,56 Q1342,18 1354,44 Q1362,28 1374,54 Q1382,20 1394,46 Q1402,34 1414,56 Q1422,26 1440,52 L1440,90 Z"
+
+const BEAM_DATA = [
+  { left: '12%',  angle: -18, color: 'rgba(37,99,235,0.9)',   dur: 9,  delay: 0   },
+  { left: '50%',  angle:   0, color: 'rgba(124,58,237,0.8)',  dur: 12, delay: 3   },
+  { left: '86%',  angle:  16, color: 'rgba(234,88,12,0.75)',  dur: 8,  delay: 1.5 },
+]
+
+const NOTE_DATA = [
+  { x: '5%',  y: '16%', char: '♪', color: '#9d5cf7', dur: 9,   delay: 0   },
+  { x: '91%', y: '22%', char: '♩', color: '#60a5fa', dur: 11,  delay: 1.8 },
+  { x: '10%', y: '58%', char: '♫', color: '#9d5cf7', dur: 8,   delay: 0.6 },
+  { x: '88%', y: '54%', char: '♪', color: '#60a5fa', dur: 10,  delay: 2.5 },
+  { x: '24%', y: '75%', char: '♩', color: '#fb923c', dur: 12,  delay: 3.2 },
+  { x: '73%', y: '72%', char: '♫', color: '#9d5cf7', dur: 9.5, delay: 1.2 },
+  { x: '42%', y: '86%', char: '♪', color: '#60a5fa', dur: 10,  delay: 4.1 },
+]
+
+const SMOKE_DATA = [
+  { left: '18%', dur: 13, delay: 0,  size: 310 },
+  { left: '52%', dur: 16, delay: 5,  size: 370 },
+  { left: '80%', dur: 11, delay: 9,  size: 270 },
+  { left: '35%', dur: 14, delay: 11, size: 230 },
+]
+
+function CinematicBg() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+
+      {/* Base gradient atmosphere */}
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 90% 65% at 50% -5%, rgba(124,58,237,0.28) 0%, rgba(26,42,108,0.16) 42%, transparent 72%)' }} />
+      <div className="absolute top-0 left-0 w-[700px] h-[500px]" style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(37,99,235,0.14) 0%, transparent 58%)', filter: 'blur(48px)' }} />
+      <div className="absolute top-0 right-0 w-[700px] h-[500px]" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(234,88,12,0.11) 0%, transparent 58%)', filter: 'blur(48px)' }} />
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[320px]" style={{ background: 'radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.12) 0%, transparent 65%)' }} />
+
+      {/* Stage light beams */}
+      {BEAM_DATA.map((b, i) => (
+        <div key={i} className="absolute top-0" style={{
+          left: b.left, width: 100, height: '80%',
+          transform: `translateX(-50%) rotate(${b.angle}deg)`,
+          transformOrigin: 'top center',
+          background: `linear-gradient(to bottom, ${b.color} 0%, transparent 90%)`,
+          opacity: 0.075, filter: 'blur(22px)',
+          animation: `mr-beam-sweep ${b.dur}s ease-in-out ${b.delay}s infinite`,
+        }} />
+      ))}
+
+      {/* Guitarist silhouette — left */}
+      <div className="absolute left-0 bottom-0 h-full" style={{ width: 185, opacity: 0.055 }}>
+        <svg width="100%" height="100%" viewBox="0 0 90 230" fill="white" preserveAspectRatio="xMidYMax meet">
+          <ellipse cx="45" cy="22" rx="11" ry="12"/>
+          <rect x="41" y="34" width="8" height="8" rx="2"/>
+          <path d="M30 43 Q45 41 60 43 L64 105 Q45 112 26 105 Z"/>
+          <path d="M60 58 Q77 68 73 90 L68 88 Q71 70 57 62 Z"/>
+          <path d="M30 58 Q13 53 10 33 L14 32 Q16 51 32 55 Z"/>
+          <path d="M12 72 Q1 78 0 97 Q-1 116 13 122 Q24 128 34 115 Q43 122 54 115 Q69 122 68 97 Q66 78 54 73 Q43 68 34 73 Q22 67 12 72 Z"/>
+          <path d="M49 70 L13 28 L17 24 L54 66 Z"/>
+          <path d="M32 108 L27 195 L35 195 L41 120 Z"/>
+          <path d="M58 108 L63 195 L55 195 L49 120 Z"/>
+        </svg>
+      </div>
+
+      {/* DJ silhouette — right */}
+      <div className="absolute right-0 bottom-0 h-full" style={{ width: 200, opacity: 0.05 }}>
+        <svg width="100%" height="100%" viewBox="0 0 110 230" fill="white" preserveAspectRatio="xMidYMax meet">
+          <ellipse cx="55" cy="22" rx="13" ry="14"/>
+          <path d="M42 14 Q55 3 68 14" stroke="white" strokeWidth="6" fill="none"/>
+          <rect x="36" y="13" width="10" height="16" rx="5"/>
+          <rect x="64" y="13" width="10" height="16" rx="5"/>
+          <path d="M38 38 Q55 36 72 38 L76 105 Q55 112 34 105 Z"/>
+          <path d="M38 52 Q20 62 19 82 L25 81 Q26 64 40 57 Z"/>
+          <path d="M72 52 Q90 62 91 82 L85 81 Q84 64 70 57 Z"/>
+          <ellipse cx="55" cy="150" rx="50" ry="20"/>
+          <circle cx="37" cy="145" r="25"/>
+          <circle cx="37" cy="145" r="17" fill="#07091a"/>
+          <circle cx="37" cy="145" r="5"/>
+          <circle cx="37" cy="145" r="2.5" fill="#07091a"/>
+          <rect x="67" y="130" width="32" height="20" rx="3"/>
+          <path d="M44 107 L40 195 L49 195 L53 117 Z"/>
+          <path d="M66 107 L70 195 L61 195 L57 117 Z"/>
+        </svg>
+      </div>
+
+      {/* Concert crowd silhouette — bottom */}
+      <div className="absolute inset-x-0 bottom-0" style={{ height: 90, opacity: 0.09 }}>
+        <svg width="100%" height="100%" viewBox="0 0 1440 90" preserveAspectRatio="none" fill="white">
+          <path d={CROWD_PATH}/>
+        </svg>
+      </div>
+
+      {/* Vinyl record — right, slowly spinning */}
+      <div className="absolute -right-28 top-1/2 -translate-y-1/2" style={{ opacity: 0.048, animation: 'mr-vinyl-spin 80s linear infinite' }}>
+        <svg width="370" height="370" viewBox="0 0 370 370" fill="none">
+          <circle cx="185" cy="185" r="183" stroke="white" strokeWidth="1.5"/>
+          <circle cx="185" cy="185" r="166" stroke="white" strokeWidth="0.5"/>
+          <circle cx="185" cy="185" r="148" stroke="white" strokeWidth="0.8"/>
+          <circle cx="185" cy="185" r="126" stroke="white" strokeWidth="0.5"/>
+          <circle cx="185" cy="185" r="102" stroke="white" strokeWidth="0.8"/>
+          <circle cx="185" cy="185" r="78"  stroke="white" strokeWidth="0.5"/>
+          <circle cx="185" cy="185" r="54"  stroke="white" strokeWidth="1"/>
+          <circle cx="185" cy="185" r="32"  stroke="white" strokeWidth="0.5"/>
+          <circle cx="185" cy="185" r="16"  fill="white"   fillOpacity="0.4"/>
+          <circle cx="185" cy="185" r="7"   fill="white"/>
+        </svg>
+      </div>
+
+      {/* Floating music notes */}
+      {NOTE_DATA.map((n, i) => (
+        <div key={i} className="absolute select-none"
+          style={{ left: n.x, top: n.y, fontSize: 20, color: n.color, opacity: 0,
+            filter: 'blur(0.3px)', animation: `mr-note-float ${n.dur}s ease-out ${n.delay}s infinite`,
+            fontFamily: 'serif' }}>
+          {n.char}
+        </div>
+      ))}
+
+      {/* Smoke / fog layers */}
+      <div className="absolute inset-x-0 bottom-0" style={{ height: '55%' }}>
+        {SMOKE_DATA.map((s, i) => (
+          <div key={i} className="absolute bottom-0 rounded-full" style={{
+            left: s.left, width: s.size, height: s.size, marginLeft: -s.size / 2,
+            background: `radial-gradient(circle, rgba(${i % 2 === 0 ? '124,58,237' : '37,99,235'},0.14) 0%, rgba(26,42,108,0.06) 40%, transparent 70%)`,
+            filter: 'blur(36px)',
+            animation: `mr-smoke-rise ${s.dur}s ease-in-out ${s.delay}s infinite`,
+          }} />
+        ))}
+      </div>
+
+      {/* Ambient neon hazes */}
+      <div className="absolute bottom-1/3 left-1/4 w-[520px] h-[250px] rounded-full"
+        style={{ background: 'radial-gradient(ellipse, rgba(124,58,237,0.1) 0%, transparent 70%)', filter: 'blur(64px)', animation: 'mr-haze-breathe 9s ease-in-out infinite' }}/>
+      <div className="absolute bottom-1/3 right-1/4 w-[420px] h-[200px] rounded-full"
+        style={{ background: 'radial-gradient(ellipse, rgba(37,99,235,0.08) 0%, transparent 70%)', filter: 'blur(64px)', animation: 'mr-haze-breathe 12s ease-in-out 5s infinite' }}/>
+
+      {/* Grid */}
+      <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px)', backgroundSize: '64px 64px' }} />
+    </div>
+  )
+}
+
 /* ── Data ──────────────────────────────────────────────── */
 const FEATURES = [
   {
@@ -366,48 +507,20 @@ export default function LandingPage() {
       {/* ── HERO ───────────────────────────────────────────── */}
       <section className="relative min-h-[94vh] flex flex-col items-center justify-center px-4 pt-20 pb-28 text-center overflow-hidden">
 
-        {/* Concert lighting gradients */}
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 90% 70% at 50% -10%, rgba(124,58,237,0.22) 0%, rgba(26,42,108,0.12) 45%, transparent 75%)' }} />
-        <div className="absolute top-0 left-0 w-[600px] h-[400px] pointer-events-none" style={{ background: 'radial-gradient(ellipse at 0% 0%, rgba(37,99,235,0.1) 0%, transparent 60%)', filter: 'blur(40px)' }} />
-        <div className="absolute top-0 right-0 w-[600px] h-[400px] pointer-events-none" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(234,88,12,0.08) 0%, transparent 60%)', filter: 'blur(40px)' }} />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 100%, rgba(124,58,237,0.1) 0%, transparent 65%)' }} />
+        {/* ── Cinematic atmosphere ── */}
+        <CinematicBg />
 
-        {/* Grid */}
-        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.022) 1px,transparent 1px)', backgroundSize: '64px 64px' }} />
-
-        {/* Floating music particles */}
-        {[
-          { x: '8%',  y: '20%', size: 3, dur: 5.2, delay: 0    },
-          { x: '92%', y: '30%', size: 2, dur: 6.8, delay: 1.2  },
-          { x: '15%', y: '65%', size: 4, dur: 4.6, delay: 0.6  },
-          { x: '85%', y: '60%', size: 2, dur: 7.2, delay: 2.1  },
-          { x: '50%', y: '80%', size: 3, dur: 5.8, delay: 1.8  },
-          { x: '30%', y: '15%', size: 2, dur: 6.4, delay: 0.3  },
-          { x: '70%', y: '18%', size: 3, dur: 4.9, delay: 1.5  },
-        ].map((p, i) => (
-          <div key={i} className="absolute rounded-full pointer-events-none"
-            style={{
-              left: p.x, top: p.y, width: p.size, height: p.size,
-              background: i % 2 === 0 ? '#7c3aed' : '#2563eb',
-              opacity: 0.35,
-              animation: `mr-drift ${p.dur}s ease-in-out ${p.delay}s infinite`,
-            }}
-          />
-        ))}
-
-        {/* Animated waveform bars */}
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-center gap-[2px] overflow-hidden pointer-events-none" style={{ height: 70, opacity: 0.08, paddingBottom: 0 }}>
-          {Array.from({ length: 72 }).map((_, i) => {
-            const h = Math.round(20 + Math.abs(Math.sin(i * 0.45 + 0.5) * 75))
-            const dur = 0.7 + (i % 7) * 0.12
-            const delay = (i * 0.055) % 1.4
+        {/* ── Waveform visualiser ── */}
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-center gap-[2px] overflow-hidden pointer-events-none" style={{ height: 80, opacity: 0.1, paddingBottom: 0 }}>
+          {Array.from({ length: 80 }).map((_, i) => {
+            const h = Math.round(18 + Math.abs(Math.sin(i * 0.42 + 0.5) * 78))
+            const dur = 0.65 + (i % 8) * 0.11
+            const delay = (i * 0.048) % 1.6
             return (
               <div key={i} style={{
-                width: 3, flexShrink: 0,
-                height: `${h}%`,
-                background: 'linear-gradient(to top,#7c3aed,#2563eb)',
-                borderRadius: '2px 2px 0 0',
-                transformOrigin: 'bottom',
+                width: 2.5, flexShrink: 0, height: `${h}%`,
+                background: i % 3 === 0 ? 'linear-gradient(to top,#7c3aed,#9d5cf7)' : i % 3 === 1 ? 'linear-gradient(to top,#2563eb,#60a5fa)' : 'linear-gradient(to top,#5b21b6,#7c3aed)',
+                borderRadius: '2px 2px 0 0', transformOrigin: 'bottom',
                 animation: `mr-wave-bar ${dur}s ease-in-out ${delay}s infinite`,
               }} />
             )
@@ -417,31 +530,92 @@ export default function LandingPage() {
         {/* Content */}
         <div className="relative z-10 max-w-4xl mx-auto">
 
-          {/* Glowing hero logo */}
-          <div className="flex justify-center mb-10" style={{ animation: 'mr-float 5s ease-in-out infinite' }}>
-            <div className="relative">
-              {/* Outer glow ring */}
-              <div className="absolute rounded-3xl pointer-events-none"
-                style={{
-                  inset: '-24px', background: 'linear-gradient(135deg,rgba(26,42,108,0.7),rgba(124,58,237,0.55))',
-                  filter: 'blur(36px)', animation: 'mr-glow-pulse 3.5s ease-in-out infinite',
-                }}
-              />
-              {/* Middle glow ring */}
-              <div className="absolute rounded-3xl pointer-events-none"
-                style={{
-                  inset: '-10px', background: 'linear-gradient(135deg,rgba(124,58,237,0.45),rgba(37,99,235,0.3))',
-                  filter: 'blur(18px)', animation: 'mr-glow-pulse 3.5s ease-in-out 0.8s infinite',
-                }}
-              />
+          {/* ── Cinematic hero logo emblem ── */}
+          <div className="flex justify-center mb-12" style={{ animation: 'mr-float 6s ease-in-out infinite' }}>
+            <div className="relative flex items-center justify-center">
+
+              {/* Outer spinning orbit ring with accent dots */}
+              <svg className="absolute" width="316" height="316"
+                style={{ animation: 'mr-vinyl-spin 24s linear infinite', opacity: 0.28 }}>
+                <defs>
+                  <linearGradient id="orbitGrad" x1="0" y1="0" x2="316" y2="316" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#7c3aed"/>
+                    <stop offset="50%" stopColor="#2563eb"/>
+                    <stop offset="100%" stopColor="#9d5cf7"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="158" cy="158" r="156" stroke="url(#orbitGrad)" strokeWidth="1" fill="none"/>
+                <circle cx="158" cy="2"   r="3.5" fill="#9d5cf7"/>
+                <circle cx="314" cy="158" r="2.5" fill="#60a5fa"/>
+                <circle cx="158" cy="314" r="3.5" fill="#9d5cf7"/>
+                <circle cx="2"   cy="158" r="2.5" fill="#60a5fa"/>
+              </svg>
+
+              {/* Counter-rotating inner orbit ring */}
+              <svg className="absolute" width="268" height="268"
+                style={{ animation: 'mr-vinyl-spin 38s linear infinite reverse', opacity: 0.18 }}>
+                <circle cx="134" cy="134" r="132" stroke="#9d5cf7" strokeWidth="0.6"
+                  fill="none" strokeDasharray="10 6"/>
+              </svg>
+
+              {/* Third subtle ring */}
+              <svg className="absolute" width="222" height="222"
+                style={{ animation: 'mr-vinyl-spin 55s linear infinite', opacity: 0.1 }}>
+                <circle cx="111" cy="111" r="109" stroke="#60a5fa" strokeWidth="0.4" fill="none"/>
+              </svg>
+
+              {/* Glow layer 1 — outermost */}
+              <div className="absolute rounded-3xl pointer-events-none" style={{
+                inset: -48,
+                background: 'linear-gradient(135deg,rgba(26,42,108,0.85),rgba(124,58,237,0.7))',
+                filter: 'blur(56px)',
+                animation: 'mr-glow-pulse 4.5s ease-in-out infinite',
+              }}/>
+
+              {/* Glow layer 2 — middle */}
+              <div className="absolute rounded-3xl pointer-events-none" style={{
+                inset: -22,
+                background: 'linear-gradient(135deg,rgba(124,58,237,0.6),rgba(37,99,235,0.45))',
+                filter: 'blur(26px)',
+                animation: 'mr-glow-pulse 4.5s ease-in-out 1s infinite',
+              }}/>
+
+              {/* Glow layer 3 — tight */}
+              <div className="absolute rounded-3xl pointer-events-none" style={{
+                inset: -8,
+                background: 'rgba(124,58,237,0.3)',
+                filter: 'blur(12px)',
+                animation: 'mr-glow-pulse 4.5s ease-in-out 2s infinite',
+              }}/>
+
+              {/* Light flare points — static, pulsing */}
+              {[
+                { top: -6,  left: '50%', tx: 'translateX(-50%)', color: '#9d5cf7', shadow: 'rgba(157,92,247,0.8)', d: 0 },
+                { bottom: -6, left: '50%', tx: 'translateX(-50%)', color: '#60a5fa', shadow: 'rgba(96,165,250,0.8)', d: 0.8 },
+                { left: -6, top: '50%', tx: 'translateY(-50%)', color: '#7c3aed', shadow: 'rgba(124,58,237,0.8)', d: 1.6 },
+                { right: -6, top: '50%', tx: 'translateY(-50%)', color: '#2563eb', shadow: 'rgba(37,99,235,0.8)', d: 2.4 },
+              ].map((f, i) => (
+                <div key={i} className="absolute w-2 h-2 rounded-full pointer-events-none" style={{
+                  top: f.top, bottom: (f as any).bottom, left: f.left, right: (f as any).right,
+                  transform: f.tx,
+                  background: f.color,
+                  boxShadow: `0 0 14px 5px ${f.shadow}, 0 0 28px 8px ${f.shadow}55`,
+                  animation: `mr-glow-pulse ${3.8 + i * 0.4}s ease-in-out ${f.d}s infinite`,
+                }} />
+              ))}
+
+              {/* Logo image */}
               <Image
                 src="/logo.jpg"
                 alt="Musica Republica"
-                width={168}
-                height={168}
+                width={232}
+                height={232}
                 priority
-                className="relative rounded-3xl object-contain bg-white p-3 shadow-2xl"
-                style={{ boxShadow: '0 12px 80px rgba(124,58,237,0.5), 0 4px 24px rgba(0,0,0,0.4)' }}
+                className="relative rounded-3xl object-contain bg-white"
+                style={{
+                  padding: '14px',
+                  boxShadow: '0 20px 110px rgba(124,58,237,0.7), 0 6px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,58,237,0.2)',
+                }}
               />
             </div>
           </div>
