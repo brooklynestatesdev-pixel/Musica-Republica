@@ -1,5 +1,7 @@
 import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
+import GoogleProvider from 'next-auth/providers/google'
+import FacebookProvider from 'next-auth/providers/facebook'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
 import { users, artists } from '@/lib/db/schema'
@@ -11,11 +13,34 @@ function getBaseUrl(): string {
   return 'http://localhost:5000'
 }
 
-// Ensure NEXTAUTH_URL is always set to the correct public origin at startup.
-// This prevents NextAuth from falling back to http://localhost:5000 which is
-// unreachable from the browser in the Replit proxied environment.
 if (!process.env.NEXTAUTH_URL && process.env.REPLIT_DEV_DOMAIN) {
   process.env.NEXTAUTH_URL = `https://${process.env.REPLIT_DEV_DOMAIN}`
+}
+
+async function getArtistInfo(userId: string) {
+  const [artist] = await db.select().from(artists).where(eq(artists.userId, userId)).limit(1)
+  return { artistId: artist?.id, artistSlug: artist?.slug }
+}
+
+const oauthProviders = []
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  oauthProviders.push(
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      authorization: { params: { prompt: 'select_account' } },
+    })
+  )
+}
+
+if (process.env.FACEBOOK_CLIENT_ID && process.env.FACEBOOK_CLIENT_SECRET) {
+  oauthProviders.push(
+    FacebookProvider({
+      clientId: process.env.FACEBOOK_CLIENT_ID,
+      clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
+    })
+  )
 }
 
 export const authOptions: NextAuthOptions = {
@@ -23,6 +48,7 @@ export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   pages: {
     signIn: '/login',
+    error: '/login',
   },
   providers: [
     CredentialsProvider({
@@ -40,52 +66,120 @@ export const authOptions: NextAuthOptions = {
           .where(eq(users.email, credentials.email.toLowerCase()))
           .limit(1)
 
-        if (!user) return null
+        if (!user || !user.passwordHash) return null
 
         const valid = await bcrypt.compare(credentials.password, user.passwordHash)
         if (!valid) return null
 
-        let artistId: string | undefined
-        let artistSlug: string | undefined
-        if (user.role === 'artist') {
-          const [artist] = await db
-            .select()
-            .from(artists)
-            .where(eq(artists.userId, user.id))
-            .limit(1)
-          artistId = artist?.id
-          artistSlug = artist?.slug
-        }
+        const { artistId, artistSlug } = user.role === 'artist'
+          ? await getArtistInfo(user.id)
+          : { artistId: undefined, artistSlug: undefined }
 
         return {
           id: user.id,
           email: user.email,
           name: user.fullName,
+          image: user.avatarUrl || null,
           role: user.role,
           artistId,
           artistSlug,
+          needsProfileComplete: false,
         }
       },
     }),
+    ...oauthProviders,
   ],
+
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.id = user.id
-        token.role = (user as any).role
-        token.artistId = (user as any).artistId
-        token.artistSlug = (user as any).artistSlug
+    async signIn({ user, account }) {
+      if (account?.provider === 'credentials') return true
+
+      const email = user.email?.toLowerCase()
+      if (!email) return false
+
+      try {
+        const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1)
+
+        if (!existing) {
+          await db.insert(users).values({
+            email,
+            passwordHash: '',
+            fullName: user.name || email.split('@')[0],
+            role: 'fan',
+            provider: account?.provider ?? 'oauth',
+            providerAccountId: user.id ?? '',
+            avatarUrl: user.image ?? '',
+            needsProfileComplete: true,
+          })
+        } else if (existing.provider === 'credentials') {
+          await db.update(users)
+            .set({ providerAccountId: user.id ?? '', avatarUrl: user.image ?? '' })
+            .where(eq(users.id, existing.id))
+        }
+
+        return true
+      } catch (err) {
+        console.error('[OAuth signIn error]', err)
+        return false
       }
+    },
+
+    async jwt({ token, user, account, trigger, session }) {
+      if (trigger === 'update' && session) {
+        if (session.role)                 token.role = session.role
+        if (session.artistId)             token.artistId = session.artistId
+        if (session.artistSlug)           token.artistSlug = session.artistSlug
+        if ('needsProfileComplete' in session) token.needsProfileComplete = session.needsProfileComplete
+        return token
+      }
+
+      if (user) {
+        if (account?.provider !== 'credentials') {
+          const [dbUser] = await db.select().from(users)
+            .where(eq(users.email, (user.email || '').toLowerCase()))
+            .limit(1)
+
+          if (dbUser) {
+            token.id = dbUser.id
+            token.role = dbUser.role
+            token.needsProfileComplete = dbUser.needsProfileComplete
+            token.image = dbUser.avatarUrl || user.image
+
+            if (dbUser.role === 'artist') {
+              const { artistId, artistSlug } = await getArtistInfo(dbUser.id)
+              token.artistId = artistId
+              token.artistSlug = artistSlug
+            }
+          }
+        } else {
+          token.id = user.id
+          token.role = (user as any).role
+          token.artistId = (user as any).artistId
+          token.artistSlug = (user as any).artistSlug
+          token.needsProfileComplete = false
+          token.image = user.image
+        }
+      }
+
       return token
     },
+
     async session({ session, token }) {
       if (session.user) {
         (session.user as any).id = token.id
         ;(session.user as any).role = token.role
         ;(session.user as any).artistId = token.artistId
         ;(session.user as any).artistSlug = token.artistSlug
+        ;(session.user as any).needsProfileComplete = token.needsProfileComplete
+        if (token.image) session.user.image = token.image as string
       }
       return session
+    },
+
+    async redirect({ url, baseUrl }) {
+      if (url.startsWith('/')) return `${baseUrl}${url}`
+      if (url.startsWith(baseUrl)) return url
+      return baseUrl
     },
   },
 }

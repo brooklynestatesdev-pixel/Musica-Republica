@@ -10,9 +10,13 @@ import {
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   email: text('email').notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
+  passwordHash: text('password_hash').notNull().default(''),
   fullName: text('full_name').notNull(),
   role: text('role').notNull().default('fan'),
+  provider: text('provider').notNull().default('credentials'),
+  providerAccountId: text('provider_account_id').notNull().default(''),
+  avatarUrl: text('avatar_url').notNull().default(''),
+  needsProfileComplete: boolean('needs_profile_complete').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 

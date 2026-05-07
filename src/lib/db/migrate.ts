@@ -12,11 +12,40 @@ async function migrate() {
       CREATE TABLE IF NOT EXISTS users (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         email TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL,
+        password_hash TEXT NOT NULL DEFAULT '',
         full_name TEXT NOT NULL,
         role TEXT NOT NULL DEFAULT 'fan',
+        provider TEXT NOT NULL DEFAULT 'credentials',
+        provider_account_id TEXT NOT NULL DEFAULT '',
+        avatar_url TEXT NOT NULL DEFAULT '',
+        needs_profile_complete BOOLEAN NOT NULL DEFAULT false,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
+
+      -- Idempotent column additions for existing deployments
+      ALTER TABLE users ALTER COLUMN password_hash SET DEFAULT '';
+      ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='provider') THEN
+          ALTER TABLE users ADD COLUMN provider TEXT NOT NULL DEFAULT 'credentials';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='provider_account_id') THEN
+          ALTER TABLE users ADD COLUMN provider_account_id TEXT NOT NULL DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='avatar_url') THEN
+          ALTER TABLE users ADD COLUMN avatar_url TEXT NOT NULL DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='needs_profile_complete') THEN
+          ALTER TABLE users ADD COLUMN needs_profile_complete BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
 
       CREATE TABLE IF NOT EXISTS artists (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -45,8 +74,21 @@ async function migrate() {
         play_count INTEGER NOT NULL DEFAULT 0,
         sales_count INTEGER NOT NULL DEFAULT 0,
         is_published BOOLEAN NOT NULL DEFAULT true,
+        downloads_enabled BOOLEAN NOT NULL DEFAULT true,
+        featured BOOLEAN NOT NULL DEFAULT false,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
+
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='downloads_enabled') THEN
+          ALTER TABLE tracks ADD COLUMN downloads_enabled BOOLEAN NOT NULL DEFAULT true;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='featured') THEN
+          ALTER TABLE tracks ADD COLUMN featured BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
 
       CREATE TABLE IF NOT EXISTS purchases (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -66,6 +108,15 @@ async function migrate() {
         referred_user_id UUID REFERENCES users(id),
         referral_code TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'pending',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token TEXT NOT NULL UNIQUE,
+        expires_at TIMESTAMP NOT NULL,
+        used BOOLEAN NOT NULL DEFAULT false,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
     `)
