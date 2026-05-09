@@ -731,6 +731,11 @@ export default function LandingPage() {
 
       {/* ── SOLUTION ─────────────────────────────────────────── */}
       <section className="py-28 px-4 relative overflow-hidden" style={{ background: '#0e1229', borderTop: '1px solid #1e2445', borderBottom: '1px solid #1e2445' }}>
+        {/* Stage performers backstage: artist on stage, crowd beneath */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+          <img src="/cinematic/stage-performers.jpg" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" style={{ opacity: 0.09, objectPosition: '60% center' }} />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(14,18,41,0.90) 0%, rgba(14,18,41,0.55) 55%, rgba(14,18,41,0.85) 100%)' }} />
+        </div>
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 60% 80% at 80% 50%, rgba(234,88,12,0.05) 0%, transparent 60%)' }} />
         <div className="max-w-5xl mx-auto relative z-10">
           <FadeIn>
@@ -827,6 +832,11 @@ export default function LandingPage() {
 
       {/* ── SUPPORT LOCAL ARTISTS ─────────────────────────────── */}
       <section className="py-28 px-4 border-t border-mr-border relative overflow-hidden">
+        {/* Concert crowd with heart hands + MR logo: fan-artist emotion, community */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+          <img src="/cinematic/concert-crowd-heart.jpg" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" style={{ opacity: 0.08, objectPosition: 'center 30%' }} />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.82) 0%, rgba(7,9,26,0.45) 40%, rgba(7,9,26,0.88) 100%)' }} />
+        </div>
         {/* Cinematic bg: warm blue stage light */}
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 55% 70% at 15% 50%, rgba(37,99,235,0.07) 0%, transparent 65%)' }} />
         {/* Vinyl ring watermark */}

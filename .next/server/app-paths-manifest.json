@@ -1,5 +1,10 @@
 {
   "/page": "app/page.js",
-  "/login/page": "app/login/page.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
+  "/browse/page": "app/browse/page.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/api/tracks/route": "app/api/tracks/route.js",
+  "/charts/page": "app/charts/page.js",
+  "/api/leaderboard/route": "app/api/leaderboard/route.js",
+  "/promoters/page": "app/promoters/page.js",
+  "/login/page": "app/login/page.js"
 }

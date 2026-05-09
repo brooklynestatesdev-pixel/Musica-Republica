@@ -49,7 +49,18 @@ export default function PromotersPage() {
     <div className="min-h-screen bg-mr-bg pb-24">
       {/* Hero */}
       <section className="relative overflow-hidden py-20 md:py-28 px-4">
-        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(26,42,108,0.5) 0%, transparent 60%)' }} />
+        {/* Concert crowd + MR branding: live music culture, fan-artist connection */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+          <img
+            src="/cinematic/concert-crowd-heart.jpg"
+            alt=""
+            aria-hidden
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ opacity: 0.11, objectPosition: 'center 35%' }}
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.72) 0%, rgba(7,9,26,0.28) 45%, rgba(7,9,26,0.88) 100%)' }} />
+        </div>
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(26,42,108,0.4) 0%, transparent 60%)' }} />
         <div className="max-w-4xl mx-auto text-center relative">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium mb-6" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)', color: '#9d5cf7' }}>
             For Brands, Labels & Promoters

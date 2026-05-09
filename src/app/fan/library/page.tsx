@@ -44,12 +44,26 @@ export default function FanLibraryPage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-        <div className="page-header">
+
+      {/* ── Cinematic page banner ── */}
+      <section className="relative overflow-hidden pt-14 pb-10 px-4">
+        {/* Concert crowd raised hands: fan identity, being in the moment */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+          <img
+            src="/cinematic/concert-crowd-raised.jpg"
+            alt=""
+            aria-hidden
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ opacity: 0.09, objectPosition: 'center 25%' }}
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.72) 0%, rgba(7,9,26,0.30) 50%, rgba(7,9,26,0.90) 100%)' }} />
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 55% 60% at 50% 20%, rgba(234,88,12,0.04) 0%, transparent 65%)' }} />
+        </div>
+        <div className="max-w-5xl mx-auto relative z-10">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="section-title">My Library</h1>
-              <p className="text-mr-muted mt-1 text-sm">
+              <h1 className="font-display font-bold text-4xl md:text-5xl mb-1" style={{ letterSpacing: '-0.02em' }}>My Library</h1>
+              <p className="text-mr-muted text-sm mt-1">
                 {library.length === 0 ? 'Your purchased music will appear here.' : `${library.length} track${library.length !== 1 ? 's' : ''} purchased`}
               </p>
             </div>
@@ -61,7 +75,9 @@ export default function FanLibraryPage() {
             )}
           </div>
         </div>
+      </section>
 
+      <main className="max-w-5xl mx-auto px-4 sm:px-6">
         {library.length === 0 ? (
           <div className="card p-16 text-center">
             <div className="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)' }}>

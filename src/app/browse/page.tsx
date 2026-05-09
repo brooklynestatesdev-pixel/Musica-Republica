@@ -32,12 +32,29 @@ export default function BrowsePage() {
 
   return (
     <div className="min-h-screen bg-mr-bg">
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="page-header">
-          <h1 className="section-title mb-4">Browse Music</h1>
+
+      {/* ── Cinematic page banner ── */}
+      <section className="relative overflow-hidden pt-16 pb-12 px-4">
+        {/* Soundwave image: sonic discovery atmosphere */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+          <img
+            src="/cinematic/soundwave.jpg"
+            alt=""
+            aria-hidden
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ opacity: 0.10, objectPosition: 'center 40%' }}
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.70) 0%, rgba(7,9,26,0.35) 40%, rgba(7,9,26,0.90) 100%)' }} />
+          {/* Extra purple haze */}
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 70% 60% at 50% 60%, rgba(124,58,237,0.06) 0%, transparent 70%)' }} />
+        </div>
+
+        <div className="max-w-7xl mx-auto relative z-10">
+          <h1 className="font-display font-bold text-4xl md:text-5xl mb-2" style={{ letterSpacing: '-0.02em' }}>Browse Music</h1>
+          <p className="text-mr-muted text-sm mb-7">Discover and support independent artists directly.</p>
 
           {/* Search */}
-          <div className="relative max-w-lg mb-6">
+          <div className="relative max-w-lg mb-5">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-mr-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
             </svg>
@@ -68,6 +85,9 @@ export default function BrowsePage() {
             ))}
           </div>
         </div>
+      </section>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
 
         {/* Featured artists */}
         {uniqueArtists.length > 0 && !q && genre === 'All' && (

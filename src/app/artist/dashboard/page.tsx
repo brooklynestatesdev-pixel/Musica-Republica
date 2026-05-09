@@ -40,9 +40,25 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="page-header">
-        <h1 className="section-title">Dashboard</h1>
-        <p className="text-mr-muted mt-1 text-sm">Welcome back, <span className="text-mr-white font-medium">{artist.artistName}</span></p>
+      {/* ── Cinematic dashboard header ── */}
+      <div className="relative overflow-hidden rounded-2xl mb-6 px-6 pt-8 pb-7"
+        style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+        {/* Studio mixing desk: the creator's workspace */}
+        <div className="absolute inset-0 pointer-events-none select-none rounded-2xl overflow-hidden" aria-hidden>
+          <img
+            src="/cinematic/studio-desk.jpg"
+            alt=""
+            aria-hidden
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ opacity: 0.10, objectPosition: 'center 40%' }}
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(7,9,26,0.78) 0%, rgba(7,9,26,0.42) 50%, rgba(7,9,26,0.70) 100%)' }} />
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 80% at 0% 50%, rgba(124,58,237,0.07) 0%, transparent 60%)' }} />
+        </div>
+        <div className="relative z-10">
+          <h1 className="font-display font-bold text-2xl md:text-3xl text-mr-white mb-0.5">Dashboard</h1>
+          <p className="text-mr-muted text-sm">Welcome back, <span className="text-mr-white font-medium">{artist.artistName}</span></p>
+        </div>
       </div>
 
       {/* Stats */}

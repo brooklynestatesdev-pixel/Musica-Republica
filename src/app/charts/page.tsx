@@ -24,10 +24,23 @@ export default function ChartsPage() {
 
   return (
     <div className="min-h-screen bg-mr-bg pb-24">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
 
-        {/* Header */}
-        <div className="text-center mb-12">
+      {/* ── Cinematic header banner ── */}
+      <section className="relative overflow-hidden pt-16 pb-14 px-4">
+        {/* Concert crowd: fan energy, top performers */}
+        <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+          <img
+            src="/cinematic/concert-crowd-raised.jpg"
+            alt=""
+            aria-hidden
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ opacity: 0.10, objectPosition: 'center 30%' }}
+          />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.68) 0%, rgba(7,9,26,0.32) 40%, rgba(7,9,26,0.92) 100%)' }} />
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 70%, rgba(124,58,237,0.07) 0%, transparent 65%)' }} />
+        </div>
+
+        <div className="max-w-5xl mx-auto text-center relative z-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-medium mb-4" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)', color: '#9d5cf7' }}>
             <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>
             Updated Live
@@ -39,7 +52,9 @@ export default function ChartsPage() {
           </h1>
           <p className="text-mr-muted text-sm max-w-lg mx-auto">Top-selling tracks, trending artists, and the latest releases from the Musica Republica community.</p>
         </div>
+      </section>
 
+      <main className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* Tabs */}
         <div className="flex gap-1 p-1 rounded-xl mb-8 w-fit" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
           {([['top', 'Top Selling'], ['new', 'New Releases'], ['artists', 'Top Artists']] as const).map(([key, label]) => (
@@ -96,10 +111,7 @@ export default function ChartsPage() {
                     <span className="font-display font-bold text-2xl w-10 text-center flex-shrink-0" style={{ color: i < 3 ? '#7c3aed' : '#6b7280' }}>
                       {i + 1}
                     </span>
-                    <div
-                      className="w-12 h-12 rounded-full flex-shrink-0 overflow-hidden"
-                      style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}
-                    >
+                    <div className="w-12 h-12 rounded-full flex-shrink-0 overflow-hidden" style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)' }}>
                       <AvatarImage src={artist.avatarUrl} alt={artist.artistName} initials={artist.artistName} />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -118,13 +130,20 @@ export default function ChartsPage() {
         )}
 
         {/* CTA */}
-        <div className="mt-16 rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.3),rgba(124,58,237,0.2))', border: '1px solid rgba(124,58,237,0.2)' }}>
-          <h2 className="font-display font-bold text-xl mb-2">Want to be on the charts?</h2>
-          <p className="text-mr-muted text-sm mb-6">Join Musica Republica as an independent artist and start selling your music today.</p>
-          <Link href="/signup/artist" className="btn-primary w-auto px-8 inline-flex items-center gap-2">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Join as Artist
-          </Link>
+        <div className="relative mt-16 rounded-2xl p-8 text-center overflow-hidden" style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.3),rgba(124,58,237,0.2))', border: '1px solid rgba(124,58,237,0.2)' }}>
+          {/* Stage lights behind CTA */}
+          <div className="absolute inset-0 pointer-events-none select-none rounded-2xl overflow-hidden" aria-hidden>
+            <img src="/cinematic/stage-lights-bokeh.jpg" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" style={{ opacity: 0.07, objectPosition: 'center' }} />
+            <div className="absolute inset-0 rounded-2xl" style={{ background: 'rgba(7,9,26,0.55)' }} />
+          </div>
+          <div className="relative z-10">
+            <h2 className="font-display font-bold text-xl mb-2">Want to be on the charts?</h2>
+            <p className="text-mr-muted text-sm mb-6">Join Musica Republica as an independent artist and start selling your music today.</p>
+            <Link href="/signup/artist" className="btn-primary w-auto px-8 inline-flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Join as Artist
+            </Link>
+          </div>
         </div>
       </main>
       <Footer />
@@ -148,7 +167,7 @@ function ChartRow({ track, rank, showSales, showNew }: { track: any; rank: numbe
       <span className="font-display font-bold text-xl w-9 text-center flex-shrink-0 tabular-nums" style={{ color: rank <= 3 ? '#7c3aed' : '#6b7280' }}>
         {rank}
       </span>
-      <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0 flex-shrink-0" style={{ background: '#1e2445' }}>
+      <div className="w-12 h-12 rounded-xl overflow-hidden flex-shrink-0" style={{ background: '#1e2445' }}>
         <CoverImage src={track.coverUrl} alt={track.title} rounded="rounded-xl" />
       </div>
       <div className="flex-1 min-w-0">

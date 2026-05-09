@@ -162,8 +162,20 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-16">
-      <div className="w-full max-w-md">
+    <div className="relative min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-16 overflow-hidden">
+      {/* Stage lights bokeh: portal, entry, anticipation */}
+      <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+        <img
+          src="/cinematic/stage-lights-bokeh.jpg"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ opacity: 0.07, objectPosition: 'center' }}
+        />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.80) 0%, rgba(7,9,26,0.55) 50%, rgba(7,9,26,0.80) 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 50% 60% at 50% 50%, rgba(124,58,237,0.06) 0%, transparent 70%)' }} />
+      </div>
+      <div className="w-full max-w-md relative z-10">
         <div className="card p-8 sm:p-10">
           <h1 className="font-display font-bold text-2xl mb-1.5">Welcome back</h1>
           <p className="text-sm text-mr-muted mb-8">Sign in to your account to continue.</p>

@@ -91,8 +91,20 @@ function TrackPageInner() {
   }
 
   return (
-    <div className="min-h-screen bg-mr-bg pb-24">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+    <div className="relative min-h-screen bg-mr-bg pb-24 overflow-hidden">
+      {/* Soundwave: sonic depth, audio immersion */}
+      <div className="absolute inset-0 pointer-events-none select-none" aria-hidden>
+        <img
+          src="/cinematic/soundwave.jpg"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ opacity: 0.07, objectPosition: 'center 45%' }}
+        />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(7,9,26,0.80) 0%, rgba(7,9,26,0.50) 30%, rgba(7,9,26,0.85) 80%)' }} />
+        <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 20%, rgba(124,58,237,0.06) 0%, transparent 65%)' }} />
+      </div>
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 relative z-10">
 
         {success && (
           <div className="mb-8 rounded-2xl px-5 py-4 flex items-center gap-3" style={{ background: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.2)' }}>
