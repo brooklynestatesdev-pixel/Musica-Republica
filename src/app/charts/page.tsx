@@ -115,12 +115,12 @@ export default function ChartsPage() {
                       <AvatarImage src={artist.avatarUrl} alt={artist.artistName} initials={artist.artistName} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-mr-white truncate">{artist.artistName}</p>
-                      <p className="text-xs text-mr-muted">{artist.genre || 'Independent'} · {artist.trackCount} track{artist.trackCount !== 1 ? 's' : ''}</p>
+                      <p className="font-semibold text-[0.9375rem] text-mr-white truncate leading-snug">{artist.artistName}</p>
+                      <p className="text-sm text-mr-muted leading-snug">{artist.genre || 'Independent'} · {artist.trackCount} track{artist.trackCount !== 1 ? 's' : ''}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(artist.totalEarnings)}</p>
-                      <p className="text-xs text-mr-muted">{artist.totalSales} sales</p>
+                      <p className="text-[0.9375rem] font-semibold leading-snug" style={{ color: '#ea580c' }}>{formatCurrency(artist.totalEarnings)}</p>
+                      <p className="text-sm text-mr-muted leading-snug">{artist.totalSales} sales</p>
                     </div>
                   </Link>
                 ))}
@@ -171,12 +171,12 @@ function ChartRow({ track, rank, showSales, showNew }: { track: any; rank: numbe
         <CoverImage src={track.coverUrl} alt={track.title} rounded="rounded-xl" />
       </div>
       <div className="flex-1 min-w-0">
-        <Link href={`/track/${track.id}`} className="font-semibold text-sm text-mr-white hover:text-mr-purple-lt transition-colors truncate block">{track.title}</Link>
-        <Link href={`/artist/${track.artist.slug}`} className="text-xs text-mr-muted hover:text-mr-white transition-colors truncate block">{track.artist.artistName}</Link>
+        <Link href={`/track/${track.id}`} className="font-semibold text-[0.9375rem] text-mr-white hover:text-mr-purple-lt transition-colors truncate block leading-snug">{track.title}</Link>
+        <Link href={`/artist/${track.artist.slug}`} className="text-sm text-mr-muted hover:text-mr-white transition-colors truncate block leading-snug">{track.artist.artistName}</Link>
       </div>
       <div className="hidden sm:flex items-center gap-4 text-right flex-shrink-0">
-        {showSales && <div><p className="text-xs text-mr-muted">Sales</p><p className="text-sm font-semibold text-mr-white">{track.salesCount}</p></div>}
-        {showNew && <div><p className="text-xs text-mr-muted">Plays</p><p className="text-sm font-semibold text-mr-white">{track.playCount}</p></div>}
+        {showSales && <div><p className="text-sm text-mr-muted leading-snug">Sales</p><p className="text-[0.9375rem] font-semibold text-mr-white">{track.salesCount}</p></div>}
+        {showNew && <div><p className="text-sm text-mr-muted leading-snug">Plays</p><p className="text-[0.9375rem] font-semibold text-mr-white">{track.playCount}</p></div>}
         <div><p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p></div>
       </div>
       <PlayButton track={playerTrack} size="sm" />

@@ -48,17 +48,17 @@ export default function TrackCard({ track }: TrackCardProps) {
       </div>
 
       {/* Info */}
-      <div className="p-3.5">
-        <h3 className="font-semibold text-sm truncate mb-0.5 text-mr-white">{track.title}</h3>
+      <div className="p-4">
+        <h3 className="font-semibold text-[0.9375rem] leading-snug truncate mb-1 text-mr-white">{track.title}</h3>
         <p
-          className="text-xs text-mr-muted hover:text-mr-purple-lt truncate transition-colors"
+          className="text-sm text-mr-muted hover:text-mr-purple-lt truncate transition-colors leading-snug"
           onClick={e => { e.preventDefault(); window.location.href = `/artist/${track.artist.slug}` }}
         >
           {track.artist.artistName}
         </p>
         <div className="flex items-center justify-between mt-3">
-          <span className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</span>
-          {track.genre && <span className="text-xs text-mr-muted">{track.genre}</span>}
+          <span className="text-[0.9375rem] font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</span>
+          {track.genre && <span className="text-sm text-mr-muted">{track.genre}</span>}
         </div>
       </div>
     </Link>

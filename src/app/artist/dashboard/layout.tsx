@@ -39,7 +39,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
 function DashNav({ href, label, icon }: { href: string; label: string; icon: React.ReactNode }) {
   return (
-    <Link href={href} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-pm-muted hover:text-white hover:bg-white/5 transition-colors">
+    <Link href={href} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[0.9375rem] text-pm-muted hover:text-white hover:bg-white/5 transition-colors">
       <span className="w-4 h-4 flex-shrink-0">{icon}</span>
       {label}
     </Link>
@@ -50,7 +50,7 @@ function MobileNav({ href, label, icon }: { href: string; label: string; icon: R
   return (
     <Link href={href} className="flex-1 flex flex-col items-center gap-1 py-3 text-pm-muted hover:text-white transition-colors">
       <span className="w-5 h-5">{icon}</span>
-      <span className="text-[10px]">{label}</span>
+      <span className="text-xs font-medium">{label}</span>
     </Link>
   )
 }

@@ -122,7 +122,7 @@ export default function CompleteProfilePage() {
                 </div>
                 <div>
                   <div className="font-semibold text-white mb-0.5">I'm an Artist</div>
-                  <div className="text-xs text-mr-muted leading-relaxed">Upload tracks, set your own prices, and get paid directly by your fans. Keep 90% of every sale.</div>
+                  <div className="text-sm text-mr-muted leading-relaxed">Upload tracks, set your own prices, and get paid directly by your fans. Keep 90% of every sale.</div>
                 </div>
               </button>
 
@@ -138,7 +138,7 @@ export default function CompleteProfilePage() {
                 </div>
                 <div>
                   <div className="font-semibold text-white mb-0.5">I'm a Fan</div>
-                  <div className="text-xs text-mr-muted leading-relaxed">Discover and purchase music directly from independent artists. Support the artists you love.</div>
+                  <div className="text-sm text-mr-muted leading-relaxed">Discover and purchase music directly from independent artists. Support the artists you love.</div>
                 </div>
               </button>
             </div>
@@ -197,7 +197,7 @@ export default function CompleteProfilePage() {
           )}
 
           <button type="button" onClick={() => signOut({ callbackUrl: '/' })}
-            className="mt-6 w-full text-center text-xs text-mr-muted hover:text-white transition-colors">
+            className="mt-6 w-full text-center text-sm text-mr-muted hover:text-white transition-colors">
             Sign out and use a different account
           </button>
         </div>

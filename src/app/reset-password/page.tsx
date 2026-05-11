@@ -71,7 +71,7 @@ function ResetPasswordForm() {
         </div>
         <h2 className="font-display font-bold text-xl mb-2">Password updated!</h2>
         <p className="text-sm text-mr-muted mb-1">Your password has been changed successfully.</p>
-        <p className="text-xs text-mr-muted">Redirecting to login…</p>
+        <p className="text-sm text-mr-muted">Redirecting to login…</p>
       </div>
     )
   }
@@ -107,10 +107,10 @@ function ResetPasswordForm() {
             placeholder="Repeat your new password"
           />
           {confirm && password !== confirm && (
-            <p className="mt-1.5 text-xs" style={{ color: '#ef4444' }}>Passwords do not match</p>
+            <p className="mt-1.5 text-sm" style={{ color: '#ef4444' }}>Passwords do not match</p>
           )}
           {confirm && password === confirm && confirm.length >= 8 && (
-            <p className="mt-1.5 text-xs" style={{ color: '#22c55e' }}>Passwords match ✓</p>
+            <p className="mt-1.5 text-sm" style={{ color: '#22c55e' }}>Passwords match ✓</p>
           )}
         </div>
         <button type="submit" disabled={loading} className="btn-primary mt-1">

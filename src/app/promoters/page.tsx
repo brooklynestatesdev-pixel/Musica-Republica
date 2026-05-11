@@ -134,8 +134,8 @@ export default function PromotersPage() {
                     <span className="font-bold text-white text-xl">{artist.artistName[0]}</span>
                   )}
                 </div>
-                <p className="font-semibold text-sm text-mr-white truncate group-hover:text-mr-purple-lt transition-colors">{artist.artistName}</p>
-                <p className="text-xs text-mr-muted mt-0.5">{artist.genre || 'Independent'}</p>
+                <p className="font-semibold text-[0.9375rem] text-mr-white truncate group-hover:text-mr-purple-lt transition-colors leading-snug">{artist.artistName}</p>
+                <p className="text-sm text-mr-muted mt-0.5 leading-snug">{artist.genre || 'Independent'}</p>
               </Link>
             ))}
           </div>
@@ -165,8 +165,8 @@ export default function PromotersPage() {
                   )}
                 </div>
                 <div className="p-3">
-                  <p className="font-semibold text-xs text-mr-white truncate">{track.title}</p>
-                  <p className="text-xs text-mr-muted truncate mt-0.5">{track.artist.artistName}</p>
+                  <p className="font-semibold text-sm text-mr-white truncate leading-snug">{track.title}</p>
+                  <p className="text-sm text-mr-muted truncate mt-0.5 leading-snug">{track.artist.artistName}</p>
                 </div>
               </Link>
             ))}

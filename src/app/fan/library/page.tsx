@@ -63,7 +63,7 @@ export default function FanLibraryPage() {
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
               <h1 className="font-display font-bold text-4xl md:text-5xl mb-1" style={{ letterSpacing: '-0.02em' }}>My Library</h1>
-              <p className="text-mr-muted text-sm mt-1">
+              <p className="text-mr-muted text-[0.9375rem] mt-1 leading-relaxed">
                 {library.length === 0 ? 'Your purchased music will appear here.' : `${library.length} track${library.length !== 1 ? 's' : ''} purchased`}
               </p>
             </div>
@@ -114,15 +114,15 @@ export default function FanLibraryPage() {
                   </div>
 
                   <div className="flex-1 min-w-0">
-                    <Link href={`/track/${item.track.id}`} className="font-semibold text-sm text-mr-white hover:text-mr-purple-lt transition-colors truncate block">
+                    <Link href={`/track/${item.track.id}`} className="font-semibold text-[0.9375rem] text-mr-white hover:text-mr-purple-lt transition-colors truncate block leading-snug">
                       {item.track.title}
                     </Link>
-                    <Link href={`/artist/${item.artist.slug}`} className="text-xs text-mr-muted hover:text-mr-white transition-colors truncate block">
+                    <Link href={`/artist/${item.artist.slug}`} className="text-sm text-mr-muted hover:text-mr-white transition-colors truncate block leading-snug">
                       {item.artist.artistName}
                     </Link>
                     <div className="flex items-center gap-3 mt-1.5 flex-wrap">
-                      {item.track.genre && <span className="text-xs text-mr-muted">{item.track.genre}</span>}
-                      <span className="text-xs text-mr-muted">Purchased {formatDate(item.purchasedAt)}</span>
+                      {item.track.genre && <span className="text-sm text-mr-muted">{item.track.genre}</span>}
+                      <span className="text-sm text-mr-muted">Purchased {formatDate(item.purchasedAt)}</span>
                       {item.demo === 'demo' && (
                         <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(22,163,74,0.15)', color: '#4ade80' }}>Demo purchase</span>
                       )}

@@ -70,9 +70,9 @@ export default function DashboardPage() {
           { label: 'Total Sales', value: stats.totalSales.toLocaleString(), sub: 'Completed orders', color: '#16a34a' },
         ].map(s => (
           <div key={s.label} className="card p-5 hover:border-mr-purple/20 transition-all">
-            <p className="text-xs text-mr-muted mb-2">{s.label}</p>
+            <p className="text-sm text-mr-muted mb-2 font-medium">{s.label}</p>
             <p className="font-display font-bold text-2xl" style={{ color: s.color }}>{s.value}</p>
-            <p className="text-xs text-mr-muted mt-1.5">{s.sub}</p>
+            <p className="text-sm text-mr-muted mt-1.5">{s.sub}</p>
           </div>
         ))}
       </div>
@@ -86,14 +86,14 @@ export default function DashboardPage() {
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
               </svg>
-              <h3 className="font-semibold text-sm text-mr-purple-lt">Your Referral Link</h3>
+              <h3 className="font-semibold text-[0.9375rem] text-mr-purple-lt">Your Referral Link</h3>
             </div>
-            <p className="text-xs text-mr-muted mb-3">Invite artists to join. You earn credit for every signup and future platform rewards.</p>
+            <p className="text-sm text-mr-muted mb-3 leading-relaxed">Invite artists to join. You earn credit for every signup and future platform rewards.</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 text-xs px-3 py-2 rounded-lg break-all min-w-0 text-mr-light" style={{ background: '#07091a', border: '1px solid #1e2445' }}>
+              <code className="flex-1 text-sm px-3 py-2 rounded-lg break-all min-w-0 text-mr-light leading-relaxed" style={{ background: '#07091a', border: '1px solid #1e2445' }}>
                 {referralUrl}
               </code>
-              <button onClick={copyLink} className={`flex-shrink-0 text-xs font-medium py-2 px-4 rounded-lg transition-all ${copied ? 'text-mr-green-lt' : 'text-mr-white'}`}
+              <button onClick={copyLink} className={`flex-shrink-0 text-sm font-medium py-2 px-4 rounded-lg transition-all ${copied ? 'text-mr-green-lt' : 'text-mr-white'}`}
                 style={{ background: copied ? 'rgba(22,163,74,0.15)' : 'rgba(124,58,237,0.15)', border: '1px solid', borderColor: copied ? 'rgba(22,163,74,0.3)' : 'rgba(124,58,237,0.3)' }}>
                 {copied ? '✓ Copied!' : 'Copy'}
               </button>
@@ -101,7 +101,7 @@ export default function DashboardPage() {
           </div>
           <div className="text-right flex-shrink-0">
             <p className="font-display font-bold text-2xl text-mr-purple-lt">{stats.referralCount}</p>
-            <p className="text-xs text-mr-muted">referral{stats.referralCount !== 1 ? 's' : ''}</p>
+            <p className="text-sm text-mr-muted">referral{stats.referralCount !== 1 ? 's' : ''}</p>
           </div>
         </div>
       </div>
@@ -115,8 +115,8 @@ export default function DashboardPage() {
             </svg>
           </div>
           <div>
-            <p className="font-medium text-sm text-mr-white">Upload Track</p>
-            <p className="text-xs text-mr-muted">Add new music</p>
+            <p className="font-medium text-[0.9375rem] text-mr-white leading-snug">Upload Track</p>
+            <p className="text-sm text-mr-muted leading-snug">Add new music</p>
           </div>
         </Link>
         <Link href={`/artist/${artist.slug}`} className="card p-4 flex items-center gap-3 hover:border-mr-blue/30 hover:-translate-y-0.5 transition-all group" target="_blank">
@@ -126,8 +126,8 @@ export default function DashboardPage() {
             </svg>
           </div>
           <div>
-            <p className="font-medium text-sm text-mr-white">View Profile</p>
-            <p className="text-xs text-mr-muted">Public artist page</p>
+            <p className="font-medium text-[0.9375rem] text-mr-white leading-snug">View Profile</p>
+            <p className="text-sm text-mr-muted leading-snug">Public artist page</p>
           </div>
         </Link>
       </div>
@@ -136,7 +136,7 @@ export default function DashboardPage() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display font-bold text-lg">Your Tracks</h2>
-          <Link href="/artist/dashboard/upload" className="btn-primary py-2 px-4 w-auto text-xs inline-flex items-center gap-1.5">
+          <Link href="/artist/dashboard/upload" className="btn-primary py-2 px-4 w-auto text-sm inline-flex items-center gap-1.5">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             Upload
           </Link>
@@ -150,7 +150,7 @@ export default function DashboardPage() {
               </svg>
             </div>
             <p className="text-mr-white font-medium mb-1">No tracks yet</p>
-            <p className="text-mr-muted text-sm mb-6">Upload your first track and start earning 80% of every sale.</p>
+            <p className="text-mr-muted text-[0.9375rem] mb-6 leading-relaxed">Upload your first track and start earning 80% of every sale.</p>
             <Link href="/artist/dashboard/upload" className="btn-primary w-auto px-6 inline-flex items-center gap-2">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               Upload your first track
@@ -167,12 +167,12 @@ export default function DashboardPage() {
                   <CoverImage src={track.coverUrl} alt={track.title} rounded="rounded-xl" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate text-mr-white">{track.title}</p>
-                  <p className="text-xs text-mr-muted">{track.genre || 'No genre'} · {formatDate(track.createdAt)}</p>
+                  <p className="font-semibold text-[0.9375rem] truncate text-mr-white leading-snug">{track.title}</p>
+                  <p className="text-sm text-mr-muted leading-snug">{track.genre || 'No genre'} · {formatDate(track.createdAt)}</p>
                 </div>
                 <div className="text-right flex-shrink-0 hidden sm:block">
                   <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
-                  <p className="text-xs text-mr-muted">{track.salesCount} sold · {track.playCount} plays</p>
+                  <p className="text-sm text-mr-muted">{track.salesCount} sold · {track.playCount} plays</p>
                 </div>
                 <Link href={`/track/${track.id}`} className="text-mr-muted hover:text-mr-white transition-colors flex-shrink-0 p-1" title="View track page">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

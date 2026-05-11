@@ -73,7 +73,7 @@ export default function BrowsePage() {
               <button
                 key={g}
                 onClick={() => setGenre(g)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                   genre === g
                     ? 'text-white'
                     : 'bg-mr-surface border border-mr-border text-mr-muted hover:border-mr-purple/40 hover:text-white'

@@ -80,15 +80,15 @@ export default function ArtistProfilePage() {
               <h1 className="font-display font-bold text-3xl md:text-4xl mb-1 text-mr-white">{artist.artistName}</h1>
               <div className="flex flex-wrap gap-2 items-center mb-3">
                 {artist.genre && (
-                  <span className="px-3 py-1 rounded-full text-xs font-medium" style={{ background: 'rgba(124,58,237,0.15)', color: '#9d5cf7', border: '1px solid rgba(124,58,237,0.2)' }}>
+                  <span className="px-3 py-1 rounded-full text-sm font-medium" style={{ background: 'rgba(124,58,237,0.15)', color: '#9d5cf7', border: '1px solid rgba(124,58,237,0.2)' }}>
                     {artist.genre}
                   </span>
                 )}
-                <span className="text-xs text-mr-muted">Joined {formatDate(artist.createdAt)}</span>
-                <span className="text-xs text-mr-muted">·</span>
-                <span className="text-xs text-mr-muted">{tracks.length} track{tracks.length !== 1 ? 's' : ''}</span>
+                <span className="text-sm text-mr-muted">Joined {formatDate(artist.createdAt)}</span>
+                <span className="text-sm text-mr-muted">·</span>
+                <span className="text-sm text-mr-muted">{tracks.length} track{tracks.length !== 1 ? 's' : ''}</span>
               </div>
-              {artist.bio && <p className="text-sm text-mr-muted leading-relaxed max-w-xl">{artist.bio}</p>}
+              {artist.bio && <p className="text-[0.9375rem] text-mr-muted leading-relaxed max-w-xl">{artist.bio}</p>}
             </div>
           </div>
         </div>

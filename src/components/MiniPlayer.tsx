@@ -40,6 +40,7 @@ export default function MiniPlayer() {
       style={{
         background: 'rgba(7,9,26,0.97)',
         backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
         borderTop: '1px solid #1e2445',
         boxShadow: '0 -8px 40px rgba(0,0,0,0.6)',
       }}
@@ -72,7 +73,7 @@ export default function MiniPlayer() {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 flex items-center gap-4 h-16">
+      <div className="max-w-7xl mx-auto px-4 flex items-center gap-4 h-[4.25rem]">
         {/* Track info */}
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0" style={{ background: '#1e2445' }}>
@@ -87,10 +88,10 @@ export default function MiniPlayer() {
             )}
           </div>
           <div className="min-w-0">
-            <Link href={`/track/${currentTrack.id}`} className="text-sm font-semibold text-mr-white hover:text-mr-purple-lt truncate block transition-colors">
+            <Link href={`/track/${currentTrack.id}`} className="text-[0.9375rem] font-semibold text-mr-white hover:text-mr-purple-lt truncate block transition-colors leading-snug">
               {currentTrack.title}
             </Link>
-            <Link href={`/artist/${currentTrack.artistSlug}`} className="text-xs text-mr-muted hover:text-mr-white truncate block transition-colors">
+            <Link href={`/artist/${currentTrack.artistSlug}`} className="text-sm text-mr-muted hover:text-mr-white truncate block transition-colors leading-snug">
               {currentTrack.artistName}
             </Link>
           </div>
@@ -99,7 +100,7 @@ export default function MiniPlayer() {
         {/* Controls */}
         <div className="flex items-center gap-3 flex-shrink-0">
           {/* Time */}
-          <span className="text-xs tabular-nums hidden sm:block" style={{ color: '#6b7280' }}>
+          <span className="text-sm tabular-nums hidden sm:block" style={{ color: '#6b7280' }}>
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
 

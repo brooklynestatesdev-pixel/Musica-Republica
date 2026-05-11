@@ -41,7 +41,7 @@ export default function LegalPage() {
             <P>We take your privacy seriously. This policy explains what data we collect and how it is used.</P>
 
             <H3>Data We Collect</H3>
-            <ul className="list-disc list-inside text-mr-light text-sm space-y-1 leading-relaxed">
+            <ul className="list-disc list-inside text-mr-light text-[0.9375rem] space-y-1.5 leading-relaxed">
               <li>Account information (name, email, password hash)</li>
               <li>Artist profile data (artist name, bio, genre)</li>
               <li>Uploaded music files and cover art</li>
@@ -73,7 +73,7 @@ export default function LegalPage() {
 
           <Section title="Contact">
             <P>For legal enquiries, DMCA takedown notices, or privacy requests:</P>
-            <ul className="list-none space-y-1 text-sm text-mr-light">
+            <ul className="list-none space-y-2 text-[0.9375rem] text-mr-light">
               <li>📧 legal@musicarepublica.com</li>
               <li>📧 privacy@musicarepublica.com</li>
               <li>
@@ -98,9 +98,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function H3({ children }: { children: React.ReactNode }) {
-  return <h3 className="font-semibold text-mr-white text-base mt-5 mb-2">{children}</h3>
+  return <h3 className="font-semibold text-mr-white text-[1.0625rem] mt-6 mb-2.5">{children}</h3>
 }
 
 function P({ children }: { children: React.ReactNode }) {
-  return <p className="text-mr-light text-sm leading-relaxed">{children}</p>
+  return <p className="text-mr-light text-[0.9375rem] leading-relaxed">{children}</p>
 }

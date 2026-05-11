@@ -93,9 +93,9 @@ export default function AdminPage() {
                 { label: 'Total Sales', value: stats.totalSales, sub: 'Completed purchases', color: '#16a34a' },
               ].map(k => (
                 <div key={k.label} className="card p-5">
-                  <p className="text-xs text-mr-muted mb-1.5">{k.label}</p>
+                  <p className="text-sm text-mr-muted mb-1.5 font-medium">{k.label}</p>
                   <p className="font-display font-bold text-2xl" style={{ color: k.color }}>{k.value}</p>
-                  <p className="text-xs text-mr-muted mt-1">{k.sub}</p>
+                  <p className="text-sm text-mr-muted mt-1">{k.sub}</p>
                 </div>
               ))}
             </div>
@@ -108,8 +108,8 @@ export default function AdminPage() {
                   {purchases.filter((p: any) => p.status === 'completed').slice(0, 8).map((p: any) => (
                     <div key={p.id} className="card p-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs text-mr-white truncate">{p.buyerEmail}</p>
-                        <p className="text-xs text-mr-muted">{formatDate(p.createdAt)}</p>
+                        <p className="text-sm text-mr-white truncate">{p.buyerEmail}</p>
+                        <p className="text-sm text-mr-muted">{formatDate(p.createdAt)}</p>
                       </div>
                       <span className="font-semibold text-sm flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents)}</span>
                     </div>
@@ -123,8 +123,8 @@ export default function AdminPage() {
                   {users.slice(0, 8).map((u: any) => (
                     <div key={u.id} className="card p-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs text-mr-white truncate">{u.fullName}</p>
-                        <p className="text-xs text-mr-muted">{u.email}</p>
+                        <p className="text-sm text-mr-white truncate">{u.fullName}</p>
+                        <p className="text-sm text-mr-muted">{u.email}</p>
                       </div>
                       <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${u.role === 'artist' ? 'badge-purple' : u.role === 'admin' ? 'badge' : 'badge-blue'}`}
                         style={u.role === 'admin' ? { background: 'rgba(225,29,72,0.15)', color: '#fb7185' } : {}}>
@@ -144,12 +144,12 @@ export default function AdminPage() {
               <div key={a.id} className="card p-4 flex items-center gap-4">
                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-mr-navy to-mr-purple flex items-center justify-center text-white text-sm font-bold flex-shrink-0">{a.artistName[0]}</div>
                 <div className="flex-1 min-w-0">
-                  <Link href={`/artist/${a.slug}`} className="font-medium text-sm text-mr-white hover:text-mr-purple-lt transition-colors">{a.artistName}</Link>
-                  <p className="text-xs text-mr-muted">{a.genre || 'No genre'} · Joined {formatDate(a.createdAt)}</p>
+                  <Link href={`/artist/${a.slug}`} className="font-semibold text-[0.9375rem] text-mr-white hover:text-mr-purple-lt transition-colors leading-snug">{a.artistName}</Link>
+                  <p className="text-sm text-mr-muted leading-snug">{a.genre || 'No genre'} · Joined {formatDate(a.createdAt)}</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(a.totalEarnings)}</p>
-                  <p className="text-xs text-mr-muted">earned</p>
+                  <p className="text-[0.9375rem] font-semibold leading-snug" style={{ color: '#ea580c' }}>{formatCurrency(a.totalEarnings)}</p>
+                  <p className="text-sm text-mr-muted leading-snug">earned</p>
                 </div>
               </div>
             ))}
@@ -163,10 +163,10 @@ export default function AdminPage() {
               <div key={u.id} className="card p-4 flex items-center gap-4">
                 <div className="w-9 h-9 rounded-full bg-mr-surface border border-mr-border flex items-center justify-center text-mr-blue font-bold text-sm flex-shrink-0">{u.fullName[0]}</div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-mr-white">{u.fullName}</p>
-                  <p className="text-xs text-mr-muted">{u.email}</p>
+                  <p className="font-semibold text-[0.9375rem] text-mr-white leading-snug">{u.fullName}</p>
+                  <p className="text-sm text-mr-muted leading-snug">{u.email}</p>
                 </div>
-                <p className="text-xs text-mr-muted flex-shrink-0">{formatDate(u.createdAt)}</p>
+                <p className="text-sm text-mr-muted flex-shrink-0">{formatDate(u.createdAt)}</p>
               </div>
             ))}
             {users.filter((u: any) => u.role === 'fan').length === 0 && <p className="card p-8 text-center text-mr-muted text-sm">No fans yet.</p>}
@@ -181,16 +181,16 @@ export default function AdminPage() {
                   {t.coverUrl ? <img src={t.coverUrl} alt={t.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xs text-mr-muted">♪</div>}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <Link href={`/track/${t.id}`} className="font-medium text-sm text-mr-white hover:text-mr-purple-lt transition-colors truncate block">{t.title}</Link>
-                  <p className="text-xs text-mr-muted">{t.genre} · {formatDate(t.createdAt)}</p>
+                  <Link href={`/track/${t.id}`} className="font-semibold text-[0.9375rem] text-mr-white hover:text-mr-purple-lt transition-colors truncate block leading-snug">{t.title}</Link>
+                  <p className="text-sm text-mr-muted leading-snug">{t.genre} · {formatDate(t.createdAt)}</p>
                 </div>
-                <div className="hidden sm:flex items-center gap-4 text-right flex-shrink-0 text-xs text-mr-muted">
+                <div className="hidden sm:flex items-center gap-4 text-right flex-shrink-0 text-sm text-mr-muted">
                   <span>{t.salesCount} sales</span>
                   <span>{t.playCount} plays</span>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(t.priceCents)}</p>
-                  <span className={`text-xs ${t.isPublished ? 'text-mr-green-lt' : 'text-mr-muted'}`}>{t.isPublished ? 'Live' : 'Draft'}</span>
+                  <p className="text-[0.9375rem] font-semibold leading-snug" style={{ color: '#ea580c' }}>{formatCurrency(t.priceCents)}</p>
+                  <span className={`text-sm ${t.isPublished ? 'text-mr-green-lt' : 'text-mr-muted'}`}>{t.isPublished ? 'Live' : 'Draft'}</span>
                 </div>
               </div>
             ))}
@@ -205,10 +205,10 @@ export default function AdminPage() {
                 <div className={`w-2 h-2 rounded-full flex-shrink-0 ${p.status === 'completed' ? 'bg-mr-green' : 'bg-mr-orange'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-mr-white truncate">{p.buyerEmail}</p>
-                  <p className="text-xs text-mr-muted">{formatDate(p.createdAt)}</p>
+                  <p className="text-sm text-mr-muted leading-snug">{formatDate(p.createdAt)}</p>
                 </div>
-                <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${p.status === 'completed' ? 'badge-green' : 'badge-gold'}`}>{p.status}</span>
-                <p className="text-sm font-semibold flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents)}</p>
+                <span className={`badge flex-shrink-0 ${p.status === 'completed' ? 'badge-green' : 'badge-gold'}`}>{p.status}</span>
+                <p className="text-[0.9375rem] font-semibold flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents)}</p>
               </div>
             ))}
             {purchases.length === 0 && <p className="card p-8 text-center text-mr-muted text-sm">No sales yet.</p>}
@@ -220,8 +220,8 @@ export default function AdminPage() {
             {referrals.map((r: any) => (
               <div key={r.id} className="card p-4 flex items-center gap-4">
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-mr-white font-mono">{r.referralCode}</p>
-                  <p className="text-xs text-mr-muted">{formatDate(r.createdAt)}</p>
+                  <p className="text-sm text-mr-white font-mono leading-snug">{r.referralCode}</p>
+                  <p className="text-sm text-mr-muted leading-snug">{formatDate(r.createdAt)}</p>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${r.status === 'completed' ? 'badge-green' : 'badge'}`} style={r.status !== 'completed' ? { background: '#1e2445', color: '#6b7280' } : {}}>
                   {r.status}

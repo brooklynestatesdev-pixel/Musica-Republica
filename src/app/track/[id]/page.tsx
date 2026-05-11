@@ -144,8 +144,8 @@ function TrackPageInner() {
                 <AvatarImage src={track.artist.avatarUrl} alt={track.artist.artistName} initials={track.artist.artistName} />
               </div>
               <div className="min-w-0">
-                <p className="font-medium text-sm text-mr-white truncate">{track.artist.artistName}</p>
-                <p className="text-xs text-mr-muted">View artist →</p>
+                <p className="font-semibold text-[0.9375rem] text-mr-white truncate leading-snug">{track.artist.artistName}</p>
+                <p className="text-sm text-mr-muted leading-snug">View artist →</p>
               </div>
             </Link>
           </div>
@@ -155,39 +155,39 @@ function TrackPageInner() {
             {/* Genre + date */}
             <div className="flex flex-wrap gap-2 items-center mb-3">
               {track.genre && (
-                <span className="badge-purple px-3 py-1 text-xs">{track.genre}</span>
+                <span className="badge-purple px-3 py-1">{track.genre}</span>
               )}
-              <span className="text-xs text-mr-muted">{formatDate(track.createdAt)}</span>
+              <span className="text-sm text-mr-muted">{formatDate(track.createdAt)}</span>
             </div>
 
             <h1 className="font-display font-bold text-3xl md:text-4xl mb-1 text-mr-white" style={{ letterSpacing: '-0.02em' }}>{track.title}</h1>
-            <Link href={`/artist/${track.artist.slug}`} className="text-mr-muted hover:text-mr-purple-lt transition-colors text-sm mb-5 inline-block">
+            <Link href={`/artist/${track.artist.slug}`} className="text-mr-muted hover:text-mr-purple-lt transition-colors text-[0.9375rem] mb-5 inline-block">
               {track.artist.artistName}
             </Link>
 
             {track.description && (
-              <p className="text-mr-muted text-sm leading-relaxed mb-6">{track.description}</p>
+              <p className="text-mr-muted text-[0.9375rem] leading-relaxed mb-6">{track.description}</p>
             )}
 
             {/* Audio Player */}
             <div className="mb-6 p-5 rounded-2xl" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
-              <p className="text-xs text-mr-muted uppercase tracking-wider mb-4 font-medium">Preview</p>
+              <p className="text-sm text-mr-muted uppercase tracking-wider mb-4 font-medium">Preview</p>
               <AudioPlayer track={playerTrack} large />
             </div>
 
             {/* Stats */}
-            <div className="flex gap-6 mb-6 text-sm">
+            <div className="flex gap-6 mb-6">
               <div>
-                <p className="text-xs text-mr-muted mb-0.5">Plays</p>
-                <p className="font-semibold text-mr-white">{(track.playCount || 0).toLocaleString()}</p>
+                <p className="text-sm text-mr-muted mb-0.5">Plays</p>
+                <p className="font-semibold text-[0.9375rem] text-mr-white">{(track.playCount || 0).toLocaleString()}</p>
               </div>
               <div>
-                <p className="text-xs text-mr-muted mb-0.5">Sales</p>
-                <p className="font-semibold text-mr-white">{track.salesCount || 0}</p>
+                <p className="text-sm text-mr-muted mb-0.5">Sales</p>
+                <p className="font-semibold text-[0.9375rem] text-mr-white">{track.salesCount || 0}</p>
               </div>
               <div>
-                <p className="text-xs text-mr-muted mb-0.5">Artist keeps</p>
-                <p className="font-semibold text-mr-green-lt">80%</p>
+                <p className="text-sm text-mr-muted mb-0.5">Artist keeps</p>
+                <p className="font-semibold text-[0.9375rem] text-mr-green-lt">80%</p>
               </div>
             </div>
 
@@ -195,10 +195,10 @@ function TrackPageInner() {
             <div className="rounded-2xl p-5" style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.15)' }}>
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="text-xs text-mr-muted mb-0.5">Price</p>
+                  <p className="text-sm text-mr-muted mb-0.5">Price</p>
                   <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
                 </div>
-                <div className="text-right text-xs text-mr-muted">
+                <div className="text-right text-sm text-mr-muted">
                   <p>One-time purchase</p>
                   <p className="text-mr-green-lt">Instant access</p>
                 </div>
@@ -219,7 +219,7 @@ function TrackPageInner() {
               </button>
 
               {!session && (
-                <p className="text-center text-xs text-mr-muted mt-3">
+                <p className="text-center text-sm text-mr-muted mt-3">
                   <Link href={`/login?callbackUrl=/track/${id}`} className="text-mr-purple-lt hover:underline">Sign in</Link>
                   {' '}or{' '}
                   <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">create a free account</Link>

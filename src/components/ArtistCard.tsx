@@ -22,12 +22,12 @@ export default function ArtistCard({ artist }: ArtistCardProps) {
         <AvatarImage src={artist.avatarUrl} alt={artist.artistName} initials={artist.artistName} />
       </div>
       <div className="min-w-0">
-        <h3 className="font-semibold text-sm text-mr-white group-hover:text-mr-purple-lt transition-colors truncate">
+        <h3 className="font-semibold text-[0.9375rem] text-mr-white group-hover:text-mr-purple-lt transition-colors truncate leading-snug">
           {artist.artistName}
         </h3>
-        {artist.genre && <p className="text-xs text-mr-muted mt-0.5">{artist.genre}</p>}
+        {artist.genre && <p className="text-sm text-mr-muted mt-0.5 leading-snug">{artist.genre}</p>}
         {artist.trackCount !== undefined && (
-          <p className="text-xs text-mr-muted mt-0.5">
+          <p className="text-sm text-mr-muted mt-0.5 leading-snug">
             {artist.trackCount} track{artist.trackCount !== 1 ? 's' : ''}
           </p>
         )}

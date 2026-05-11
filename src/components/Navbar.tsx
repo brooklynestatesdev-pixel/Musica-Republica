@@ -70,7 +70,7 @@ export default function Navbar() {
             height={36}
             className="rounded-lg object-contain bg-white p-0.5 transition-transform duration-200 group-hover:scale-105"
           />
-          <span className="font-display font-bold text-sm hidden sm:block text-white tracking-wide">
+          <span className="font-display font-bold text-[0.9375rem] hidden sm:block text-white tracking-wide">
             Musica Republica
           </span>
         </Link>
@@ -81,7 +81,7 @@ export default function Navbar() {
             <Link
               key={l.href}
               href={l.href}
-              className={`relative px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+              className={`relative px-4 py-2 rounded-lg text-[0.9375rem] font-medium transition-all duration-200 ${
                 isActive(l.href)
                   ? 'text-white'
                   : 'text-[#7e8fad] hover:text-white hover:bg-white/5'
@@ -105,7 +105,7 @@ export default function Navbar() {
               {session.user.role === 'artist' && (
                 <Link
                   href="/artist/dashboard"
-                  className={`text-sm transition-colors ${
+                  className={`text-[0.9375rem] transition-colors ${
                     isActive('/artist/dashboard') ? 'text-white' : 'text-[#7e8fad] hover:text-white'
                   }`}
                 >
@@ -115,7 +115,7 @@ export default function Navbar() {
               {session.user.role === 'fan' && (
                 <Link
                   href="/fan/library"
-                  className={`text-sm transition-colors inline-flex items-center gap-1.5 ${
+                  className={`text-[0.9375rem] transition-colors inline-flex items-center gap-1.5 ${
                     isActive('/fan/library') ? 'text-white' : 'text-[#7e8fad] hover:text-white'
                   }`}
                 >
@@ -126,7 +126,7 @@ export default function Navbar() {
                 </Link>
               )}
               {session.user.role === 'admin' && (
-                <Link href="/admin" className="text-sm text-mr-red-lt hover:text-mr-red transition-colors">
+                <Link href="/admin" className="text-[0.9375rem] text-mr-red-lt hover:text-mr-red transition-colors">
                   Admin
                 </Link>
               )}
@@ -145,32 +145,32 @@ export default function Navbar() {
 
                 {profileOpen && (
                   <div className="absolute right-0 top-full mt-2 w-56 bg-mr-surface rounded-2xl py-1 shadow-2xl z-50 border border-mr-border">
-                    <p className="px-4 py-2.5 text-xs text-mr-muted truncate border-b border-mr-border">
+                    <p className="px-4 py-2.5 text-sm text-mr-muted truncate border-b border-mr-border">
                       {session.user.email}
                     </p>
                     {session.user.role === 'artist' && (
                       <>
-                        <Link href="/artist/dashboard"          className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Dashboard</Link>
-                        <Link href="/artist/dashboard/upload"   className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Upload Track</Link>
-                        <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Referrals</Link>
+                        <Link href="/artist/dashboard"          className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Dashboard</Link>
+                        <Link href="/artist/dashboard/upload"   className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Upload Track</Link>
+                        <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Referrals</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     {session.user.role === 'fan' && (
                       <>
-                        <Link href="/fan/library" className="block px-4 py-2.5 text-sm text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>My Library</Link>
+                        <Link href="/fan/library" className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>My Library</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     {session.user.role === 'admin' && (
                       <>
-                        <Link href="/admin" className="block px-4 py-2.5 text-sm text-mr-red-lt hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Admin Panel</Link>
+                        <Link href="/admin" className="block px-4 py-2.5 text-[0.9375rem] text-mr-red-lt hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Admin Panel</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     <button
                       onClick={() => { signOut({ callbackUrl: window.location.origin + '/' }); setProfileOpen(false) }}
-                      className="block w-full text-left px-4 py-2.5 text-sm text-mr-muted hover:text-white hover:bg-white/5 transition-colors"
+                      className="block w-full text-left px-4 py-2.5 text-[0.9375rem] text-mr-muted hover:text-white hover:bg-white/5 transition-colors"
                     >
                       Sign out
                     </button>
@@ -182,7 +182,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="text-sm text-[#7e8fad] hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5"
+                className="text-[0.9375rem] text-[#7e8fad] hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5"
               >
                 Login
               </Link>
@@ -231,7 +231,7 @@ export default function Navbar() {
               key={l.href}
               href={l.href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center justify-between px-4 py-3 rounded-xl text-[0.9375rem] font-medium transition-all ${
                 isActive(l.href)
                   ? 'text-white bg-mr-purple/10 border border-mr-purple/20'
                   : 'text-[#8896b8] hover:text-white hover:bg-white/5'
@@ -247,26 +247,26 @@ export default function Navbar() {
           <div className="border-t border-mr-border mt-2 pt-3 flex flex-col gap-1">
             {session ? (
               <>
-                <p className="px-4 py-1.5 text-xs text-mr-muted">
+                <p className="px-4 py-1.5 text-sm text-mr-muted">
                   Signed in as{' '}
                   <span className="text-mr-light">{session.user.name}</span>
                 </p>
                 {session.user.role === 'artist' && (
                   <>
-                    <Link href="/artist/dashboard"           className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Dashboard</Link>
-                    <Link href="/artist/dashboard/upload"    className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Upload Track</Link>
-                    <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Referrals</Link>
+                    <Link href="/artist/dashboard"           className="block px-4 py-2.5 text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Dashboard</Link>
+                    <Link href="/artist/dashboard/upload"    className="block px-4 py-2.5 text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Upload Track</Link>
+                    <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Referrals</Link>
                   </>
                 )}
                 {session.user.role === 'fan' && (
-                  <Link href="/fan/library" className="block px-4 py-2.5 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>My Library</Link>
+                  <Link href="/fan/library" className="block px-4 py-2.5 text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>My Library</Link>
                 )}
                 {session.user.role === 'admin' && (
-                  <Link href="/admin" className="block px-4 py-2.5 text-sm text-mr-red-lt hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Admin Panel</Link>
+                  <Link href="/admin" className="block px-4 py-2.5 text-[0.9375rem] text-mr-red-lt hover:bg-white/5 rounded-xl transition-all" onClick={() => setMobileOpen(false)}>Admin Panel</Link>
                 )}
                 <button
                   onClick={() => { signOut({ callbackUrl: window.location.origin + '/' }); setMobileOpen(false) }}
-                  className="mt-1 text-left px-4 py-2.5 text-sm text-mr-muted hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                  className="mt-1 text-left px-4 py-2.5 text-[0.9375rem] text-mr-muted hover:text-white hover:bg-white/5 rounded-xl transition-all"
                 >
                   Sign out
                 </button>
@@ -275,7 +275,7 @@ export default function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="px-4 py-3 text-sm text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all"
+                  className="px-4 py-3 text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5 rounded-xl transition-all"
                   onClick={() => setMobileOpen(false)}
                 >
                   Login
