@@ -78,6 +78,61 @@ export default function HomePage() {
             opacity: heroLoaded ? 1 : 0, transform: heroLoaded ? 'translateY(0)' : 'translateY(20px)',
             transition: 'opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s',
           }}>
+
+            {/* ── Hero Logo ── */}
+            <div style={{
+              position: 'relative', width: 220, height: 220, margin: '0 auto 40px',
+              animation: 'heroLogoFloat 5.5s ease-in-out infinite',
+            }}>
+              {/* Far outer wide bloom */}
+              <div style={{
+                position: 'absolute', inset: -80,
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(99,102,241,0.35) 0%, rgba(168,85,247,0.2) 35%, rgba(236,72,153,0.1) 60%, transparent 80%)',
+                animation: 'heroGlowPulse 4.5s ease-in-out infinite',
+              }} />
+              {/* Outer slow-rotating conic colour ring */}
+              <div style={{
+                position: 'absolute', inset: -6,
+                borderRadius: '50%',
+                border: '2px solid transparent',
+                background: 'linear-gradient(rgba(10,5,20,0) 0 0) padding-box, conic-gradient(from 0deg, #e91e8c, #a855f7, #3b82f6, #22c55e, #f59e0b, #e91e8c) border-box',
+                animation: 'heroRingRotate 7s linear infinite',
+                opacity: 0.8,
+              }} />
+              {/* Inner tight glow disc */}
+              <div style={{
+                position: 'absolute', inset: -24,
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(139,92,246,0.45) 0%, rgba(236,72,153,0.25) 45%, transparent 72%)',
+                animation: 'heroGlowPulse 3.8s ease-in-out infinite 0.9s',
+              }} />
+              {/* Logo container — circular crop so navy background is invisible */}
+              <div style={{
+                position: 'relative', zIndex: 2,
+                width: 220, height: 220,
+                borderRadius: '50%',
+                overflow: 'hidden',
+                boxShadow: '0 0 40px 12px rgba(139,92,246,0.4), 0 0 80px 24px rgba(236,72,153,0.2)',
+                animation: 'heroLogoShimmer 5s ease-in-out infinite',
+              }}>
+                <Image
+                  src="/logo.png"
+                  alt="Musica Republica"
+                  width={220}
+                  height={220}
+                  quality={100}
+                  priority
+                  style={{
+                    objectFit: 'cover',
+                    objectPosition: 'center',
+                    width: '100%', height: '100%',
+                    transform: 'scale(1.05)',
+                  }}
+                />
+              </div>
+            </div>
+
             {/* Eyebrow */}
             <p style={{
               fontSize: 15, letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 700,
