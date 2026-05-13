@@ -81,47 +81,48 @@ export default function HomePage() {
 
             {/* ── Hero Logo ── */}
             <div style={{
-              position: 'relative', width: 220, height: 220, margin: '0 auto 40px',
+              position: 'relative', width: 240, height: 240, margin: '0 auto 40px',
               animation: 'heroLogoFloat 5.5s ease-in-out infinite',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              {/* Far outer wide bloom */}
+              {/* Outer wide bloom — logo's own blue */}
               <div style={{
-                position: 'absolute', inset: -80,
+                position: 'absolute', inset: -70,
                 borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(99,102,241,0.35) 0%, rgba(168,85,247,0.2) 35%, rgba(236,72,153,0.1) 60%, transparent 80%)',
+                background: 'radial-gradient(circle, rgba(26,80,180,0.38) 0%, rgba(26,80,180,0.15) 45%, transparent 72%)',
                 animation: 'heroGlowPulse 4.5s ease-in-out infinite',
               }} />
-              {/* Outer slow-rotating conic colour ring */}
+              {/* Rotating ring — exact logo people colours */}
               <div style={{
-                position: 'absolute', inset: -6,
-                borderRadius: '50%',
+                position: 'absolute', inset: -5,
+                borderRadius: 20,
                 border: '2px solid transparent',
-                background: 'linear-gradient(rgba(10,5,20,0) 0 0) padding-box, conic-gradient(from 0deg, #e91e8c, #a855f7, #3b82f6, #22c55e, #f59e0b, #e91e8c) border-box',
-                animation: 'heroRingRotate 7s linear infinite',
-                opacity: 0.8,
+                background: 'linear-gradient(rgba(0,0,0,0) 0 0) padding-box, conic-gradient(from 0deg, #9b30d9, #1e5fbb, #00afc8, #28a745, #f07800, #e63a2f, #9b30d9) border-box',
+                animation: 'heroRingRotate 8s linear infinite',
+                opacity: 0.75,
               }} />
-              {/* Inner tight glow disc */}
+              {/* Inner tight glow — logo blue */}
               <div style={{
-                position: 'absolute', inset: -24,
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(139,92,246,0.45) 0%, rgba(236,72,153,0.25) 45%, transparent 72%)',
-                animation: 'heroGlowPulse 3.8s ease-in-out infinite 0.9s',
+                position: 'absolute', inset: -18,
+                borderRadius: 18,
+                background: 'radial-gradient(circle, rgba(26,80,180,0.32) 0%, rgba(0,160,200,0.14) 55%, transparent 78%)',
+                animation: 'heroGlowPulse 3.8s ease-in-out infinite 1.2s',
               }} />
-              {/* Logo — full, uncropped, blend-mode dissolves dark navy bg */}
+              {/* Logo — exact colours, no filter distortion */}
               <Image
                 src="/logo.png"
                 alt="Musica Republica"
-                width={220}
-                height={207}
+                width={240}
+                height={225}
                 quality={100}
                 priority
                 style={{
                   objectFit: 'contain',
-                  width: 220, height: 207,
+                  width: 240, height: 225,
                   position: 'relative', zIndex: 2,
-                  mixBlendMode: 'screen',
-                  animation: 'heroLogoShimmer 5s ease-in-out infinite',
-                  filter: 'brightness(1.4) saturate(1.3) drop-shadow(0 0 22px rgba(139,92,246,0.7))',
+                  borderRadius: 16,
+                  boxShadow: '0 0 32px 8px rgba(26,80,180,0.45), 0 0 64px 20px rgba(26,80,180,0.18)',
+                  animation: 'heroLogoFloat 5.5s ease-in-out infinite',
                 }}
               />
             </div>
