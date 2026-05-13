@@ -64,7 +64,7 @@ export default function Navbar() {
         {/* ── Logo ── */}
         <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
           <Image
-            src="/logo.jpeg"
+            src="/logo.png"
             alt="Musica Republica"
             width={40}
             height={40}

@@ -580,14 +580,6 @@ export default function LandingPage() {
                 animation: 'mr-glow-pulse 4.5s ease-in-out 1s infinite',
               }}/>
 
-              {/* Glow layer 3 — tight */}
-              <div className="absolute rounded-3xl pointer-events-none" style={{
-                inset: -8,
-                background: 'rgba(124,58,237,0.3)',
-                filter: 'blur(12px)',
-                animation: 'mr-glow-pulse 4.5s ease-in-out 2s infinite',
-              }}/>
-
               {/* Light flare points — static, pulsing */}
               {[
                 { top: -6,  left: '50%', tx: 'translateX(-50%)', color: '#9d5cf7', shadow: 'rgba(157,92,247,0.8)', d: 0 },
@@ -604,16 +596,18 @@ export default function LandingPage() {
                 }} />
               ))}
 
-              {/* Logo image */}
+              {/* Logo image — PNG for lossless sharpness, contain to preserve full logo + tagline */}
               <Image
-                src="/logo.jpeg"
+                src="/logo.png"
                 alt="Musica Republica"
-                width={232}
-                height={232}
+                width={280}
+                height={263}
                 priority
-                className="relative rounded-3xl object-cover"
+                quality={100}
+                className="relative rounded-3xl object-contain"
                 style={{
-                  boxShadow: '0 20px 110px rgba(124,58,237,0.75), 0 6px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,58,237,0.3)',
+                  imageRendering: 'auto',
+                  boxShadow: '0 16px 80px rgba(124,58,237,0.55), 0 4px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,58,237,0.25)',
                 }}
               />
             </div>
@@ -1084,7 +1078,7 @@ export default function LandingPage() {
           </FadeIn>
           <FadeIn delay={60}>
             <div className="flex justify-center mb-8 opacity-[0.18]">
-              <Image src="/logo.jpeg" alt="" width={64} height={64} className="rounded-xl object-cover" />
+              <Image src="/logo.png" alt="" width={64} height={60} quality={100} className="rounded-xl object-contain" />
             </div>
           </FadeIn>
           <FadeIn delay={120}>

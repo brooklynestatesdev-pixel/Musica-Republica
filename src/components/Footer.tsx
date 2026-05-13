@@ -12,7 +12,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-4">
               <Image
-                src="/logo.jpeg"
+                src="/logo.png"
                 alt="Musica Republica"
                 width={38}
                 height={38}
