@@ -12,11 +12,11 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5 mb-4">
               <Image
-                src="/logo.jpg"
+                src="/logo.jpeg"
                 alt="Musica Republica"
-                width={34}
-                height={34}
-                className="rounded-lg object-contain bg-white p-0.5"
+                width={38}
+                height={38}
+                style={{ width: 38, height: 38, borderRadius: 12, objectFit: 'cover', boxShadow: '0 0 10px rgba(124,58,237,0.3)' }}
               />
               <span className="font-display font-bold text-[0.9375rem] text-mr-white">Musica Republica</span>
             </Link>

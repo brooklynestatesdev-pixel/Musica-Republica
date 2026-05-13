@@ -64,11 +64,12 @@ export default function Navbar() {
         {/* ── Logo ── */}
         <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
           <Image
-            src="/logo.jpg"
+            src="/logo.jpeg"
             alt="Musica Republica"
-            width={36}
-            height={36}
-            className="rounded-lg object-contain bg-white p-0.5 transition-transform duration-200 group-hover:scale-105"
+            width={40}
+            height={40}
+            style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover', boxShadow: '0 0 12px rgba(124,58,237,0.35)' }}
+            className="transition-transform duration-200 group-hover:scale-105"
           />
           <span className="font-display font-bold text-[0.9375rem] hidden sm:block text-white tracking-wide">
             Musica Republica

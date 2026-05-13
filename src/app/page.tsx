@@ -606,15 +606,14 @@ export default function LandingPage() {
 
               {/* Logo image */}
               <Image
-                src="/logo.jpg"
+                src="/logo.jpeg"
                 alt="Musica Republica"
                 width={232}
                 height={232}
                 priority
-                className="relative rounded-3xl object-contain bg-white"
+                className="relative rounded-3xl object-cover"
                 style={{
-                  padding: '14px',
-                  boxShadow: '0 20px 110px rgba(124,58,237,0.7), 0 6px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,58,237,0.2)',
+                  boxShadow: '0 20px 110px rgba(124,58,237,0.75), 0 6px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,58,237,0.3)',
                 }}
               />
             </div>
@@ -1085,7 +1084,7 @@ export default function LandingPage() {
           </FadeIn>
           <FadeIn delay={60}>
             <div className="flex justify-center mb-8 opacity-[0.18]">
-              <Image src="/logo.jpg" alt="" width={64} height={64} className="rounded-xl object-contain bg-white p-1" />
+              <Image src="/logo.jpeg" alt="" width={64} height={64} className="rounded-xl object-cover" />
             </div>
           </FadeIn>
           <FadeIn delay={120}>
