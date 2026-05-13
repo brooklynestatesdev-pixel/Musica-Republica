@@ -1,0 +1,292 @@
+# MUSICA REPUBLICA — WEBSITE IMPLEMENTATION PROMPT
+# Role: Full-stack developer + visual designer
+# Stack: React + Tailwind CSS (or plain HTML/CSS if preferred)
+# Goal: Build a premium, cinematic music platform landing page
+
+---
+
+## BRAND IDENTITY
+- Brand: Musica Republica
+- Tagline: "United by Passion" / "Independent Music United by Passion"
+- Mission copy: "Empower the Artist. Elevate the World."
+- Color palette: Deep purples (#1a0533, #2d0a5e), warm gold/amber (#f59e0b, #d97706),
+  hot magenta/pink (#e91e8c), near-black backgrounds (#0a0a0f)
+- Typography: Bold modern sans-serif for headlines (e.g. Inter, Space Grotesk, or Neue Haas)
+  — clean, confident, not decorative
+- Tone: Premium, artist-first, emotionally charged, not corporate
+
+---
+
+## CRITICAL IMAGE RULES — READ CAREFULLY
+
+All background images must be:
+- CLEARLY VISIBLE — target 50–70% opacity feel, never washed out
+- CINEMATIC — preserve original lighting, color grading, and mood
+- NOT BLURRED — do not apply blur filters to background images
+- EMOTIONALLY PRESENT — they are storytelling, not decoration
+
+For text readability, use ONLY:
+- Localized dark gradient overlays behind text blocks
+  (e.g. linear-gradient from rgba(0,0,0,0.65) to transparent)
+- NOT full-image blur
+- NOT a heavy black tint across the whole image
+- Text itself should use white or near-white with subtle text-shadow
+  if needed: text-shadow: 0 2px 12px rgba(0,0,0,0.8)
+
+CSS pattern for every background section:
+  .section-bg {
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-attachment: scroll; /* or fixed for parallax */
+  }
+  .section-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(10, 5, 20, 0.25) 0%,
+      rgba(10, 5, 20, 0.55) 60%,
+      rgba(10, 5, 20, 0.75) 100%
+    );
+    z-index: 1;
+  }
+  .section-content {
+    position: relative;
+    z-index: 2;
+  }
+
+Adjust gradient opacity per section based on content density.
+
+---
+
+## IMAGE FILE MAPPING
+Store all images in /public/images/ with these filenames:
+- image_hero.jpg        → Image 8 (branded concert crowd, Musica Republica logo on stage)
+- image_waveform.jpg    → Image 6 (digital audio waveform visualizer)
+- image_studio.jpg      → Image 4 (mixing desk / studio setup)
+- image_guitarist.jpg   → Image 1 (silhouetted guitarist at mic)
+- image_vinyl.jpg       → Image 5 (vinyl record close-up)
+- image_stage.jpg       → Image 7 (smoky stage with band silhouettes)
+- image_crowd.jpg       → Image 3 (crowd with raised hands)
+- image_lights.jpg      → Image 2 (blurred bokeh concert lights)
+
+---
+
+## PAGE SECTIONS — IN ORDER
+
+### 1. NAVIGATION
+- Fixed top nav, transparent background on scroll start
+- Becomes rgba(10,5,20,0.92) with backdrop-blur(8px) on scroll
+- Logo: "Musica Republica" wordmark + MR triangle logo mark
+- Nav links: For Artists | For Fans | Live Events | About | Sign Up
+- CTA button: "Join the Republic" — hot pink/magenta fill, white text
+
+---
+
+### 2. HERO SECTION
+Background: image_hero.jpg (Image 8 — MR branded concert stage with crowd)
+
+CRITICAL RULES FOR HERO:
+- The image must feel DOMINANT and CINEMATIC
+- The Musica Republica logo visible on stage in the photo should remain recognizable
+- The heart-hands silhouette in the crowd should be visible
+- Use a gradient overlay: rgba(0,0,0,0.0) at top-center,
+  darkening to rgba(10,5,20,0.6) at bottom
+- The overlay should be subtle — image brightness must stay high
+- Do NOT apply any CSS filter: blur() to this image
+
+Hero content (centered, vertically centered in viewport):
+  - Small eyebrow label: "INDEPENDENT MUSIC UNITED BY PASSION"
+    (uppercase, letter-spacing: 0.2em, gold color, 13px)
+  - H1 headline: "Empower the Artist." (line break) "Elevate the World."
+    (font-size: clamp(48px, 8vw, 96px), bold, white, max-width 800px)
+  - Subheading: "The platform where independent artists own their sound,
+    build their fanbase, and get paid fairly."
+    (font-size: 20px, rgba(255,255,255,0.85), max-width 560px)
+  - Two CTA buttons:
+    • "Start as an Artist" — solid magenta (#e91e8c), white text, 52px height
+    • "Explore Music" — transparent, white border, white text, same height
+  - Subtle scroll indicator arrow at bottom center
+
+Section height: 100vh minimum
+
+---
+
+### 3. MARQUEE / STATS BAR
+- Thin full-width bar below hero
+- Dark background: rgba(10,5,20,0.95)
+- Scrolling marquee: "10,000+ Artists  ·  Direct-to-Fan  ·  Fair Royalties
+  ·  Live Events  ·  Independent  ·  United by Passion  ·"
+- Gold/amber text color
+
+---
+
+### 4. "DIRECT-TO-FAN" SECTION
+Background: image_waveform.jpg (Image 6 — digital audio waveform)
+
+Layout: Two-column — left side has text content, right side is open image area
+Overlay: Gradient from left rgba(10,5,20,0.85) fading to rgba(10,5,20,0.2) on right
+Image should glow through strongly on the right half of the section.
+
+Content (left column):
+  - Section label: "DISTRIBUTION"
+  - H2: "Your Music. Direct to Every Ear."
+  - Body: "No gatekeepers. No middlemen. Musica Republica distributes
+    your tracks directly to fans and platforms worldwide while you
+    keep what you've earned."
+  - Feature list with checkmarks: Instant uploads · Global reach ·
+    Real-time analytics · Fair splits
+  - CTA: "Start Distributing" (outlined magenta button)
+
+---
+
+### 5. "BUILT FOR ARTISTS" SECTION
+Background: image_studio.jpg (Image 4 — mixing desk / studio)
+
+Layout: Right-aligned text block, image dominates left/center
+Overlay: Gradient from right rgba(10,5,20,0.88) fading left to rgba(10,5,20,0.15)
+The mixing desk, monitors, and purple studio glow must be visible.
+
+Content (right-aligned column, max-width 480px):
+  - Section label: "FOR CREATORS"
+  - H2: "Professional Tools. Artist Prices."
+  - Body: "Everything you need to record, release, and promote — built
+    for independent musicians who refuse to compromise."
+  - Feature pills: Mixing Tools · Mastering Suite · Collaboration Hub ·
+    Release Scheduler
+  - CTA: "Explore the Platform"
+
+---
+
+### 6. "OWN YOUR MUSIC" SECTION
+Background: image_guitarist.jpg (Image 1 — silhouetted guitarist at mic)
+
+Layout: Full-width centered content, text centered over image
+Overlay: Radial gradient — darker at edges, lighter toward center where guitarist is
+rgba(10,5,20,0.0) at center fading to rgba(10,5,20,0.7) at edges
+Guitarist silhouette and warm stage lights must stay visible and dramatic.
+
+Content (centered, max-width 640px):
+  - H2: "Your Art. Your Rights. Always."
+  - Body: "Every track you upload stays yours. Musica Republica is built
+    on the principle that artists own what they create — and get paid
+    every time someone listens."
+  - Stat callouts (3 columns): "100% Ownership" · "Fair Royalties" · "Transparent Splits"
+  - CTA: "Learn About Ownership"
+
+---
+
+### 7. "CATALOG & LEGACY" SECTION
+Background: image_vinyl.jpg (Image 5 — vinyl record close-up)
+
+Layout: Split — vinyl image fills right 55% of section, text left 45%
+Overlay on text side only: rgba(10,5,20,0.90) solid behind text block
+The vinyl record grooves, warm light reflection, and "Musica Republica"
+label text on the record must be clearly visible on the right side.
+
+Content (left column):
+  - Section label: "YOUR CATALOG"
+  - H2: "Music That Lasts Forever."
+  - Body: "Build a catalog that grows with you. Every release is preserved,
+    promoted, and monetized — so your legacy outlives the algorithm."
+  - CTA: "Build Your Catalog"
+
+---
+
+### 8. "SUPPORT LOCAL ARTISTS / COMMUNITY" SECTION
+Background: image_crowd.jpg (Image 3 — crowd with raised hands, orange/purple)
+
+Layout: Full-width, centered content
+The crowd, raised hands, and warm stage glow should feel electric and present.
+Overlay: Linear gradient — rgba(10,5,20,0.3) top, rgba(10,5,20,0.65) bottom
+Content sits in lower 40% of section with bottom-weighted gradient.
+
+Content (centered):
+  - H2: "A Movement, Not Just a Platform."
+  - Body: "Join thousands of artists and fans building something real.
+    Musica Republica is where passion turns into community."
+  - Social proof: avatars + "12,000+ artists already in the Republic"
+  - CTA: "Join the Community"
+
+---
+
+### 9. "LIVE EVENTS / PROMOTERS" SECTION
+Background: image_stage.jpg (Image 7 — smoky stage with band silhouettes)
+
+Layout: Two-column — left is image-dominant, right has text
+The smoky stage atmosphere and band silhouettes must be clearly visible.
+Overlay: Gradient from right rgba(10,5,20,0.85) to rgba(10,5,20,0.1) left
+
+Content (right column):
+  - Section label: "LIVE & EVENTS"
+  - H2: "From Studio to Stage."
+  - Body: "Musica Republica connects artists with promoters, venues,
+    and fans for live experiences that convert listeners into lifelong supporters."
+  - Partner logos row (placeholder)
+  - CTA: "Partner With Us"
+
+---
+
+### 10. TESTIMONIALS / ATMOSPHERE SECTION
+Background: image_lights.jpg (Image 2 — bokeh concert lights)
+
+This is the ONE section where the image is intentionally more ambient.
+Use overlay: rgba(10,5,20,0.70) — image still visible as a soft glowing backdrop.
+The bokeh circles and colored light beams should bleed through warmly.
+
+Layout: 3-column testimonial cards
+Cards: semi-transparent dark surface rgba(255,255,255,0.06),
+       1px border rgba(255,255,255,0.1), border-radius 16px, backdrop-blur(4px)
+
+Content: 3 artist testimonial quotes with name, genre, avatar placeholder
+
+---
+
+### 11. FINAL CTA / FOOTER HERO
+Background: Solid deep purple/black gradient — no image needed here
+(#0a0510 to #1a0533)
+Large centered headline: "Ready to Own Your Sound?"
+Two buttons + email capture input
+Tagline: "Independent Music. United by Passion."
+
+---
+
+### 12. FOOTER
+- Dark solid background #080510
+- Four columns: Company · Artists · Fans · Legal
+- Bottom bar: © 2025 Musica Republica · Social icons · "Independent Music United by Passion"
+
+---
+
+## RESPONSIVE BEHAVIOR
+- Mobile: all two-column sections stack vertically
+- On mobile, background images use background-position: center center
+- Gradient overlays slightly heavier on mobile (text must read over smaller viewport)
+- Hero headline scales down gracefully with clamp()
+- Navigation collapses to hamburger menu
+
+---
+
+## ANIMATION (optional but recommended)
+- Hero: fade-in + slight upward translate on headline/CTA (0.6s ease-out)
+- Section backgrounds: subtle scale(1.03) on scroll-into-view (Ken Burns feel)
+  Use: transition: transform 8s ease-out on .section-bg img
+- Marquee bar: CSS animation scroll loop
+- Testimonial cards: staggered fade-in on scroll
+
+---
+
+## FINAL QUALITY CHECKLIST
+Before finishing, verify:
+[ ] Hero image is clearly visible and emotionally dominant
+[ ] MR logo on stage in hero image is recognizable
+[ ] No section image looks blurred, washed out, or hidden
+[ ] All text is readable without destroying the image behind it
+[ ] Vinyl record details are visible in catalog section
+[ ] Studio mixing desk is clearly lit in artist tools section
+[ ] Crowd energy is felt in community section
+[ ] Page feels premium, cinematic, and music-first — not like a SaaS template
+[ ] Color palette stays consistent: deep purple, gold, magenta, near-black
+[ ] Typography is bold, confident, and clean throughout
