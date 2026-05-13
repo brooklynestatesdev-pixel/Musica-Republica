@@ -107,30 +107,23 @@ export default function HomePage() {
                 background: 'radial-gradient(circle, rgba(139,92,246,0.45) 0%, rgba(236,72,153,0.25) 45%, transparent 72%)',
                 animation: 'heroGlowPulse 3.8s ease-in-out infinite 0.9s',
               }} />
-              {/* Logo container — circular crop so navy background is invisible */}
-              <div style={{
-                position: 'relative', zIndex: 2,
-                width: 220, height: 220,
-                borderRadius: '50%',
-                overflow: 'hidden',
-                boxShadow: '0 0 40px 12px rgba(139,92,246,0.4), 0 0 80px 24px rgba(236,72,153,0.2)',
-                animation: 'heroLogoShimmer 5s ease-in-out infinite',
-              }}>
-                <Image
-                  src="/logo.png"
-                  alt="Musica Republica"
-                  width={220}
-                  height={220}
-                  quality={100}
-                  priority
-                  style={{
-                    objectFit: 'cover',
-                    objectPosition: 'center',
-                    width: '100%', height: '100%',
-                    transform: 'scale(1.05)',
-                  }}
-                />
-              </div>
+              {/* Logo — full, uncropped, blend-mode dissolves dark navy bg */}
+              <Image
+                src="/logo.png"
+                alt="Musica Republica"
+                width={220}
+                height={207}
+                quality={100}
+                priority
+                style={{
+                  objectFit: 'contain',
+                  width: 220, height: 207,
+                  position: 'relative', zIndex: 2,
+                  mixBlendMode: 'screen',
+                  animation: 'heroLogoShimmer 5s ease-in-out infinite',
+                  filter: 'brightness(1.4) saturate(1.3) drop-shadow(0 0 22px rgba(139,92,246,0.7))',
+                }}
+              />
             </div>
 
             {/* Eyebrow */}
