@@ -64,7 +64,7 @@ export default function HomePage() {
           {/* Gradient overlay — subtle at top, heavier at bottom for text */}
           <div style={{
             position: 'absolute', inset: 0,
-            background: 'linear-gradient(to bottom, rgba(10,5,20,0.15) 0%, rgba(10,5,20,0.35) 45%, rgba(10,5,20,0.82) 85%, rgba(10,5,20,0.96) 100%)',
+            background: 'linear-gradient(to bottom, rgba(10,5,20,0.28) 0%, rgba(10,5,20,0.52) 30%, rgba(10,5,20,0.62) 55%, rgba(10,5,20,0.88) 82%, rgba(10,5,20,0.97) 100%)',
           }} />
         </div>
 
@@ -72,7 +72,7 @@ export default function HomePage() {
         <div style={{ height: 64 }} />
 
         {/* Hero content */}
-        <div style={{ position: 'relative', zIndex: 2, maxWidth: 880, margin: '0 auto', padding: '0 24px', paddingTop: 80, paddingBottom: 120, textAlign: 'center' }}>
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: 960, margin: '0 auto', padding: '0 24px', paddingTop: 80, paddingBottom: 140, textAlign: 'center' }}>
 
           <div style={{
             opacity: heroLoaded ? 1 : 0, transform: heroLoaded ? 'translateY(0)' : 'translateY(20px)',
@@ -80,63 +80,65 @@ export default function HomePage() {
           }}>
             {/* Eyebrow */}
             <p style={{
-              fontSize: 13, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 600,
-              color: '#f59e0b', marginBottom: 28,
-              textShadow: '0 2px 12px rgba(0,0,0,0.8)',
+              fontSize: 15, letterSpacing: '0.2em', textTransform: 'uppercase', fontWeight: 700,
+              color: '#fbbf24', marginBottom: 32,
+              textShadow: '0 2px 16px rgba(0,0,0,0.95)',
             }}>
               Independent Music United by Passion
             </p>
 
             {/* H1 */}
             <h1 style={{
-              fontSize: 'clamp(44px, 8vw, 96px)', fontWeight: 800, lineHeight: 1.05,
-              letterSpacing: '-0.025em', marginBottom: 28,
+              fontSize: 'clamp(52px, 9vw, 112px)', fontWeight: 900, lineHeight: 1.02,
+              letterSpacing: '-0.03em', marginBottom: 32,
             }}>
-              <span style={{ textShadow: '0 4px 32px rgba(0,0,0,0.95)', display: 'block' }}>Empower the Artist.</span>
+              <span style={{ textShadow: '0 4px 40px rgba(0,0,0,1), 0 2px 8px rgba(0,0,0,0.9)', display: 'block' }}>Empower the Artist.</span>
               <span style={{
                 background: 'linear-gradient(135deg, #fbbf24 0%, #e91e8c 55%, #a855f7 100%)',
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                filter: 'drop-shadow(0 4px 20px rgba(0,0,0,0.95))',
+                filter: 'drop-shadow(0 4px 24px rgba(0,0,0,1))',
                 display: 'block',
               }}>
                 Elevate the World.
               </span>
             </h1>
 
-            {/* Sub */}
-            <p style={{
-              fontSize: 'clamp(17px, 2.2vw, 21px)', color: 'rgba(255,255,255,0.82)', maxWidth: 560, margin: '0 auto 44px',
-              lineHeight: 1.65, textShadow: '0 2px 16px rgba(0,0,0,0.7)',
-            }}>
-              The platform where independent artists own their sound, build their fanbase, and get paid fairly.
-            </p>
+            {/* Sub — dark pill for contrast over busy image */}
+            <div style={{ display: 'inline-block', background: 'rgba(10,5,20,0.55)', backdropFilter: 'blur(6px)', borderRadius: 16, padding: '20px 32px', marginBottom: 44, maxWidth: 600 }}>
+              <p style={{
+                fontSize: 'clamp(19px, 2.4vw, 24px)', color: 'rgba(255,255,255,0.95)',
+                lineHeight: 1.6, margin: 0,
+              }}>
+                The platform where independent artists own their sound, build their fanbase, and get paid fairly.
+              </p>
+            </div>
 
             {/* CTAs */}
-            <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 18, justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link href="/signup/artist" style={{
-                display: 'inline-flex', alignItems: 'center', height: 54,
-                padding: '0 36px', borderRadius: 12,
+                display: 'inline-flex', alignItems: 'center', height: 60,
+                padding: '0 42px', borderRadius: 14,
                 background: '#e91e8c', color: '#fff',
-                fontSize: 17, fontWeight: 700, textDecoration: 'none',
-                boxShadow: '0 8px 32px rgba(233,30,140,0.45)',
+                fontSize: 19, fontWeight: 700, textDecoration: 'none',
+                boxShadow: '0 8px 40px rgba(233,30,140,0.55)',
                 transition: 'transform 0.2s, box-shadow 0.2s',
               }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 12px 40px rgba(233,30,140,0.6)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = ''; (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 32px rgba(233,30,140,0.45)' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 14px 48px rgba(233,30,140,0.7)' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = ''; (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 40px rgba(233,30,140,0.55)' }}
               >
                 Start as an Artist
               </Link>
               <Link href="/browse" style={{
-                display: 'inline-flex', alignItems: 'center', height: 54,
-                padding: '0 36px', borderRadius: 12,
-                background: 'transparent', color: '#fff',
-                border: '1.5px solid rgba(255,255,255,0.5)',
-                fontSize: 17, fontWeight: 600, textDecoration: 'none',
-                backdropFilter: 'blur(4px)',
+                display: 'inline-flex', alignItems: 'center', height: 60,
+                padding: '0 42px', borderRadius: 14,
+                background: 'rgba(255,255,255,0.1)', color: '#fff',
+                border: '2px solid rgba(255,255,255,0.65)',
+                fontSize: 19, fontWeight: 600, textDecoration: 'none',
+                backdropFilter: 'blur(8px)',
                 transition: 'border-color 0.2s, background 0.2s',
               }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.9)'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.08)' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.5)'; (e.currentTarget as HTMLElement).style.background = 'transparent' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = '#fff'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.18)' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.65)'; (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.1)' }}
               >
                 Explore Music
               </Link>
@@ -162,7 +164,7 @@ export default function HomePage() {
       }}>
         <div style={{ display: 'inline-flex', animation: 'marquee 32s linear infinite', gap: 0 }}>
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span key={i} style={{ color: '#f59e0b', fontSize: 13, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', padding: '0 36px' }}>
+            <span key={i} style={{ color: '#f59e0b', fontSize: 15, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', padding: '0 36px' }}>
               {item} <span style={{ color: 'rgba(245,158,11,0.35)', marginLeft: 36 }}>·</span>
             </span>
           ))}
@@ -180,16 +182,16 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '0 40px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }}>
           <FadeIn>
-            <p style={{ fontSize: 12, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 16 }}>Distribution</p>
-            <h2 style={{ fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 20 }}>
+            <p style={{ fontSize: 14, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 18 }}>Distribution</p>
+            <h2 style={{ fontSize: 'clamp(38px, 5vw, 64px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 24 }}>
               Your Music.<br />Direct to Every Ear.
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: 32, maxWidth: 460 }}>
+            <p style={{ fontSize: 21, color: 'rgba(255,255,255,0.88)', lineHeight: 1.7, marginBottom: 36, maxWidth: 480 }}>
               No gatekeepers. No middlemen. Musica Republica distributes your tracks directly to fans and platforms worldwide while you keep what you&apos;ve earned.
             </p>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 36px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 40px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               {['Instant uploads', 'Global reach', 'Real-time analytics', 'Fair 90/10 splits'].map(f => (
-                <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 16, color: 'rgba(255,255,255,0.85)' }}>
+                <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 19, color: 'rgba(255,255,255,0.92)' }}>
                   <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(233,30,140,0.2)', border: '1.5px solid #e91e8c', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#e91e8c" strokeWidth="2"/></svg>
                   </span>
@@ -199,7 +201,7 @@ export default function HomePage() {
             </ul>
             <Link href="/signup/artist" style={{
               display: 'inline-flex', alignItems: 'center', height: 50, padding: '0 30px', borderRadius: 10,
-              border: '1.5px solid #e91e8c', color: '#e91e8c', fontSize: 16, fontWeight: 600, textDecoration: 'none',
+              border: '2px solid #e91e8c', color: '#e91e8c', fontSize: 18, fontWeight: 700, textDecoration: 'none',
               transition: 'background 0.2s',
             }}
               onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = 'rgba(233,30,140,0.12)'}
@@ -223,27 +225,27 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '0 40px', display: 'flex', justifyContent: 'flex-end' }}>
           <FadeIn style={{ maxWidth: 480 }}>
-            <p style={{ fontSize: 12, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 16 }}>For Creators</p>
-            <h2 style={{ fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 20 }}>
+            <p style={{ fontSize: 14, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 18 }}>For Creators</p>
+            <h2 style={{ fontSize: 'clamp(38px, 5vw, 64px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 24 }}>
               Professional Tools.<br />Artist Prices.
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: 32 }}>
+            <p style={{ fontSize: 21, color: 'rgba(255,255,255,0.88)', lineHeight: 1.7, marginBottom: 36 }}>
               Everything you need to record, release, and promote — built for independent musicians who refuse to compromise.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 36 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 40 }}>
               {['Mixing Tools', 'Mastering Suite', 'Collaboration Hub', 'Release Scheduler'].map(p => (
                 <span key={p} style={{
-                  padding: '8px 16px', borderRadius: 20, fontSize: 14, fontWeight: 600,
-                  background: 'rgba(157,92,247,0.15)', border: '1px solid rgba(157,92,247,0.4)', color: '#c4a0fc',
+                  padding: '10px 20px', borderRadius: 20, fontSize: 16, fontWeight: 600,
+                  background: 'rgba(157,92,247,0.18)', border: '1px solid rgba(157,92,247,0.5)', color: '#d4b8ff',
                 }}>
                   {p}
                 </span>
               ))}
             </div>
             <Link href="/signup/artist" style={{
-              display: 'inline-flex', alignItems: 'center', height: 50, padding: '0 30px', borderRadius: 10,
-              background: '#e91e8c', color: '#fff', fontSize: 16, fontWeight: 600, textDecoration: 'none',
-              boxShadow: '0 6px 24px rgba(233,30,140,0.4)',
+              display: 'inline-flex', alignItems: 'center', height: 56, padding: '0 34px', borderRadius: 12,
+              background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
+              boxShadow: '0 6px 28px rgba(233,30,140,0.45)',
             }}>
               Explore the Platform →
             </Link>
@@ -263,31 +265,31 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 680, margin: '0 auto', padding: '0 32px', textAlign: 'center' }}>
           <FadeIn>
-            <h2 style={{ fontSize: 'clamp(34px, 5vw, 62px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 20, textShadow: '0 4px 24px rgba(0,0,0,0.9)' }}>
+            <h2 style={{ fontSize: 'clamp(40px, 5.5vw, 72px)', fontWeight: 900, lineHeight: 1.06, letterSpacing: '-0.025em', marginBottom: 24, textShadow: '0 4px 32px rgba(0,0,0,0.95)' }}>
               Your Art.<br />Your Rights. Always.
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.8)', lineHeight: 1.7, marginBottom: 48, textShadow: '0 2px 12px rgba(0,0,0,0.8)' }}>
+            <p style={{ fontSize: 21, color: 'rgba(255,255,255,0.92)', lineHeight: 1.7, marginBottom: 52, textShadow: '0 2px 16px rgba(0,0,0,0.9)' }}>
               Every track you upload stays yours. Musica Republica is built on the principle that artists own what they create — and get paid every time someone listens.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24, marginBottom: 44 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24, marginBottom: 48 }}>
               {[
                 { stat: '100%', label: 'Ownership' },
                 { stat: '90%', label: 'Revenue to Artist' },
                 { stat: '0', label: 'Hidden Fees' },
               ].map(({ stat, label }) => (
                 <div key={label} style={{
-                  background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: 16, padding: '24px 16px', backdropFilter: 'blur(8px)',
+                  background: 'rgba(10,5,20,0.6)', border: '1px solid rgba(255,255,255,0.18)',
+                  borderRadius: 18, padding: '28px 16px', backdropFilter: 'blur(12px)',
                 }}>
-                  <p style={{ fontSize: 36, fontWeight: 800, color: '#f59e0b', letterSpacing: '-0.02em', marginBottom: 4, lineHeight: 1 }}>{stat}</p>
-                  <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.65)', fontWeight: 500 }}>{label}</p>
+                  <p style={{ fontSize: 48, fontWeight: 900, color: '#f59e0b', letterSpacing: '-0.03em', marginBottom: 6, lineHeight: 1 }}>{stat}</p>
+                  <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.8)', fontWeight: 600 }}>{label}</p>
                 </div>
               ))}
             </div>
             <Link href="/signup/artist" style={{
-              display: 'inline-flex', alignItems: 'center', height: 52, padding: '0 32px', borderRadius: 10,
-              background: 'rgba(233,30,140,0.9)', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none',
-              backdropFilter: 'blur(8px)', boxShadow: '0 6px 28px rgba(233,30,140,0.45)',
+              display: 'inline-flex', alignItems: 'center', height: 58, padding: '0 36px', borderRadius: 12,
+              background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
+              backdropFilter: 'blur(8px)', boxShadow: '0 8px 32px rgba(233,30,140,0.5)',
             }}>
               Learn About Ownership →
             </Link>
@@ -306,17 +308,17 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '100px 40px', width: '100%' }}>
           <FadeIn style={{ maxWidth: 480 }}>
-            <p style={{ fontSize: 12, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 16 }}>Your Catalog</p>
-            <h2 style={{ fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 20 }}>
+            <p style={{ fontSize: 14, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 18 }}>Your Catalog</p>
+            <h2 style={{ fontSize: 'clamp(38px, 5vw, 64px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 24 }}>
               Music That<br />Lasts Forever.
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: 36 }}>
+            <p style={{ fontSize: 21, color: 'rgba(255,255,255,0.88)', lineHeight: 1.7, marginBottom: 40 }}>
               Build a catalog that grows with you. Every release is preserved, promoted, and monetized — so your legacy outlives the algorithm.
             </p>
             <Link href="/signup/artist" style={{
-              display: 'inline-flex', alignItems: 'center', height: 50, padding: '0 30px', borderRadius: 10,
-              background: '#e91e8c', color: '#fff', fontSize: 16, fontWeight: 600, textDecoration: 'none',
-              boxShadow: '0 6px 24px rgba(233,30,140,0.4)',
+              display: 'inline-flex', alignItems: 'center', height: 56, padding: '0 34px', borderRadius: 12,
+              background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
+              boxShadow: '0 6px 28px rgba(233,30,140,0.45)',
             }}>
               Build Your Catalog →
             </Link>
@@ -334,34 +336,34 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 700, margin: '0 auto', padding: '0 32px', textAlign: 'center' }}>
           <FadeIn>
-            <h2 style={{ fontSize: 'clamp(34px, 5vw, 60px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 20, textShadow: '0 4px 24px rgba(0,0,0,0.8)' }}>
+            <h2 style={{ fontSize: 'clamp(40px, 5.5vw, 68px)', fontWeight: 900, lineHeight: 1.06, letterSpacing: '-0.025em', marginBottom: 24, textShadow: '0 4px 32px rgba(0,0,0,0.95)' }}>
               A Movement,<br />Not Just a Platform.
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.82)', lineHeight: 1.7, marginBottom: 40, textShadow: '0 2px 12px rgba(0,0,0,0.7)' }}>
+            <p style={{ fontSize: 21, color: 'rgba(255,255,255,0.92)', lineHeight: 1.7, marginBottom: 44, textShadow: '0 2px 16px rgba(0,0,0,0.85)' }}>
               Join thousands of artists and fans building something real. Musica Republica is where passion turns into community.
             </p>
             {/* Social proof */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 40 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 44 }}>
               <div style={{ display: 'flex' }}>
                 {['#e91e8c','#f59e0b','#9d5cf7','#60a5fa','#22c55e'].map((c, i) => (
                   <div key={i} style={{
-                    width: 36, height: 36, borderRadius: '50%', background: c,
-                    border: '2px solid rgba(10,5,20,0.8)', marginLeft: i === 0 ? 0 : -10,
+                    width: 42, height: 42, borderRadius: '50%', background: c,
+                    border: '2px solid rgba(10,5,20,0.8)', marginLeft: i === 0 ? 0 : -12,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 14, fontWeight: 700, color: '#fff',
+                    fontSize: 16, fontWeight: 700, color: '#fff',
                   }}>
                     {['A','M','J','S','K'][i]}
                   </div>
                 ))}
               </div>
-              <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.85)', textShadow: '0 2px 8px rgba(0,0,0,0.8)' }}>
+              <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.95)', textShadow: '0 2px 12px rgba(0,0,0,0.9)', fontWeight: 500 }}>
                 <strong style={{ color: '#fff' }}>12,000+</strong> artists already in the Republic
               </p>
             </div>
             <Link href="/signup/artist" style={{
-              display: 'inline-flex', alignItems: 'center', height: 54, padding: '0 36px', borderRadius: 12,
-              background: '#e91e8c', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none',
-              boxShadow: '0 8px 32px rgba(233,30,140,0.5)',
+              display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 42px', borderRadius: 14,
+              background: '#e91e8c', color: '#fff', fontSize: 19, fontWeight: 700, textDecoration: 'none',
+              boxShadow: '0 8px 36px rgba(233,30,140,0.55)',
             }}>
               Join the Community →
             </Link>
@@ -379,28 +381,28 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '0 40px', display: 'flex', justifyContent: 'flex-end' }}>
           <FadeIn style={{ maxWidth: 480 }}>
-            <p style={{ fontSize: 12, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 16 }}>Live &amp; Events</p>
-            <h2 style={{ fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', marginBottom: 20 }}>
+            <p style={{ fontSize: 14, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 18 }}>Live &amp; Events</p>
+            <h2 style={{ fontSize: 'clamp(38px, 5vw, 64px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 24 }}>
               From Studio<br />to Stage.
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: 32 }}>
+            <p style={{ fontSize: 21, color: 'rgba(255,255,255,0.88)', lineHeight: 1.7, marginBottom: 36 }}>
               Musica Republica connects artists with promoters, venues, and fans for live experiences that convert listeners into lifelong supporters.
             </p>
             {/* Partner placeholder row */}
-            <div style={{ display: 'flex', gap: 12, marginBottom: 36, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 12, marginBottom: 40, flexWrap: 'wrap' }}>
               {['Venues', 'Promoters', 'Booking Agents', 'Ticketing'].map(p => (
                 <span key={p} style={{
-                  padding: '7px 14px', borderRadius: 8, fontSize: 13, fontWeight: 600,
-                  background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.3)', color: '#f59e0b',
+                  padding: '9px 18px', borderRadius: 8, fontSize: 15, fontWeight: 600,
+                  background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.4)', color: '#fbbf24',
                 }}>
                   {p}
                 </span>
               ))}
             </div>
             <Link href="/promoters" style={{
-              display: 'inline-flex', alignItems: 'center', height: 50, padding: '0 30px', borderRadius: 10,
-              background: '#e91e8c', color: '#fff', fontSize: 16, fontWeight: 600, textDecoration: 'none',
-              boxShadow: '0 6px 24px rgba(233,30,140,0.4)',
+              display: 'inline-flex', alignItems: 'center', height: 56, padding: '0 34px', borderRadius: 12,
+              background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
+              boxShadow: '0 6px 28px rgba(233,30,140,0.45)',
             }}>
               Partner With Us →
             </Link>
@@ -418,8 +420,8 @@ export default function HomePage() {
         </div>
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '0 32px' }}>
           <FadeIn>
-            <p style={{ textAlign: 'center', fontSize: 12, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 12 }}>Artists Speak</p>
-            <h2 style={{ textAlign: 'center', fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 56 }}>
+            <p style={{ textAlign: 'center', fontSize: 14, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 14 }}>Artists Speak</p>
+            <h2 style={{ textAlign: 'center', fontSize: 'clamp(34px, 4vw, 54px)', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: 60 }}>
               The Republic in Their Words
             </h2>
           </FadeIn>
@@ -435,17 +437,17 @@ export default function HomePage() {
                   borderRadius: 20, padding: '32px 28px', backdropFilter: 'blur(8px)',
                   height: '100%',
                 }}>
-                  <div style={{ fontSize: 32, color, marginBottom: 16, lineHeight: 1 }}>&ldquo;</div>
-                  <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.85)', lineHeight: 1.7, marginBottom: 24, fontStyle: 'italic' }}>
+                  <div style={{ fontSize: 40, color, marginBottom: 16, lineHeight: 1 }}>&ldquo;</div>
+                  <p style={{ fontSize: 19, color: 'rgba(255,255,255,0.92)', lineHeight: 1.75, marginBottom: 28, fontStyle: 'italic' }}>
                     {quote}
                   </p>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 44, height: 44, borderRadius: '50%', background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 700, color: '#fff', flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div style={{ width: 50, height: 50, borderRadius: '50%', background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 700, color: '#fff', flexShrink: 0 }}>
                       {name[0]}
                     </div>
                     <div>
-                      <p style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 2 }}>{name}</p>
-                      <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)', fontWeight: 500 }}>{genre}</p>
+                      <p style={{ fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 3 }}>{name}</p>
+                      <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>{genre}</p>
                     </div>
                   </div>
                 </div>
@@ -465,23 +467,23 @@ export default function HomePage() {
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 640, margin: '0 auto' }}>
           <FadeIn>
             <Image src="/logo.png" alt="Musica Republica" width={72} height={68} quality={100} className="mx-auto mb-8 rounded-2xl" style={{ objectFit: 'contain' }} />
-            <h2 style={{ fontSize: 'clamp(34px, 5vw, 62px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.025em', marginBottom: 16 }}>
+            <h2 style={{ fontSize: 'clamp(40px, 5.5vw, 72px)', fontWeight: 900, lineHeight: 1.06, letterSpacing: '-0.03em', marginBottom: 20 }}>
               Ready to Own<br />Your Sound?
             </h2>
-            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.65)', lineHeight: 1.65, marginBottom: 44 }}>
+            <p style={{ fontSize: 22, color: 'rgba(255,255,255,0.75)', lineHeight: 1.65, marginBottom: 52 }}>
               Independent Music. United by Passion.
             </p>
-            <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
+            <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 20 }}>
               <Link href="/signup/artist" style={{
-                display: 'inline-flex', alignItems: 'center', height: 54, padding: '0 36px', borderRadius: 12,
-                background: '#e91e8c', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none',
-                boxShadow: '0 8px 32px rgba(233,30,140,0.45)',
+                display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 44px', borderRadius: 14,
+                background: '#e91e8c', color: '#fff', fontSize: 19, fontWeight: 700, textDecoration: 'none',
+                boxShadow: '0 8px 40px rgba(233,30,140,0.5)',
               }}>
                 Join as an Artist
               </Link>
               <Link href="/signup/fan" style={{
-                display: 'inline-flex', alignItems: 'center', height: 54, padding: '0 36px', borderRadius: 12,
-                border: '1.5px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 17, fontWeight: 600, textDecoration: 'none',
+                display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 44px', borderRadius: 14,
+                border: '2px solid rgba(255,255,255,0.35)', color: '#fff', fontSize: 19, fontWeight: 600, textDecoration: 'none',
               }}>
                 Join as a Fan
               </Link>
