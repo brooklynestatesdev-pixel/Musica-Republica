@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "functions": {
+    "/artist/dashboard/referrals": {},
+    "/admin": {},
+    "/artist/[slug]": {},
+    "/artist/dashboard/upload": {},
+    "/artist/dashboard": {},
+    "/charts": {},
+    "/browse": {},
+    "/auth/complete-profile": {},
+    "/fan/library": {},
+    "/legal": {},
+    "/artist/dashboard/earnings": {},
+    "/promoters": {},
+    "/reset-password": {},
+    "/login": {},
+    "/track/[id]": {},
+    "/signup/artist": {},
+    "/signup/fan": {},
+    "/forgot-password": {},
+    "/": {}
+  }
+}

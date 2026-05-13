@@ -20,13 +20,14 @@ function useInView(threshold = 0.1) {
   return { ref, inView }
 }
 
-function FadeIn({ children, delay = 0, className = '' }: { children: React.ReactNode; delay?: number; className?: string }) {
+function FadeIn({ children, delay = 0, className = '', style }: { children: React.ReactNode; delay?: number; className?: string; style?: React.CSSProperties }) {
   const { ref, inView } = useInView()
   return (
     <div ref={ref} className={className} style={{
       opacity: inView ? 1 : 0,
       transform: inView ? 'translateY(0)' : 'translateY(32px)',
       transition: `opacity 0.75s ease ${delay}ms, transform 0.75s ease ${delay}ms`,
+      ...style,
     }}>
       {children}
     </div>
