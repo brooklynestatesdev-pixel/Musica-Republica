@@ -21,20 +21,15 @@
       "static/chunks/main-app.js",
       "static/chunks/app/not-found.js"
     ],
-    "/roadmap/page": [
+    "/browse/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/roadmap/page.js"
+      "static/chunks/app/browse/page.js"
     ],
-    "/founding-artists/page": [
+    "/charts/page": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/founding-artists/page.js"
-    ],
-    "/artist-apply/page": [
-      "static/chunks/webpack.js",
-      "static/chunks/main-app.js",
-      "static/chunks/app/artist-apply/page.js"
+      "static/chunks/app/charts/page.js"
     ]
   }
 }

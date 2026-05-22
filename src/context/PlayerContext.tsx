@@ -10,6 +10,7 @@ export interface PlayerTrack {
   coverUrl: string
   fileUrl: string
   priceCents: number
+  youtubeId?: string
 }
 
 interface PlayerContextValue {
@@ -25,6 +26,7 @@ interface PlayerContextValue {
   seek: (time: number) => void
   setVolume: (vol: number) => void
   close: () => void
+  syncYtState: (playing: boolean) => void
 }
 
 const noop = () => {}
@@ -42,6 +44,7 @@ const defaultContext: PlayerContextValue = {
   seek: noop,
   setVolume: noop,
   close: noop,
+  syncYtState: noop,
 }
 
 const PlayerContext = createContext<PlayerContextValue>(defaultContext)
@@ -58,24 +61,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [duration, setDuration] = useState(0)
   const [volume, setVolumeState] = useState(0.85)
 
-  // Wire up audio element events
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-
     const onTimeUpdate = () => setCurrentTime(audio.currentTime)
     const onDurationChange = () => setDuration(audio.duration || 0)
     const onEnded = () => setIsPlaying(false)
     const onPlay = () => setIsPlaying(true)
     const onPause = () => setIsPlaying(false)
-
     audio.addEventListener('timeupdate', onTimeUpdate)
     audio.addEventListener('durationchange', onDurationChange)
     audio.addEventListener('loadedmetadata', onDurationChange)
     audio.addEventListener('ended', onEnded)
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
-
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate)
       audio.removeEventListener('durationchange', onDurationChange)
@@ -90,11 +89,19 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current
     if (!audio) return
 
+    if (track.youtubeId) {
+      audio.pause()
+      setCurrentTrack(track)
+      setCurrentTime(0)
+      setDuration(0)
+      setIsPlaying(true)
+      return
+    }
+
     if (currentTrack?.id === track.id) {
       audio.play()
       return
     }
-
     setCurrentTrack(track)
     setCurrentTime(0)
     setDuration(0)
@@ -116,6 +123,19 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       play(track)
       return
     }
+
+    if (currentTrack?.youtubeId) {
+      const w = window as any
+      if (isPlaying) {
+        try { w.__mrYtPlayer?.pauseVideo?.() } catch (e) {}
+        setIsPlaying(false)
+      } else {
+        try { w.__mrYtPlayer?.playVideo?.() } catch (e) {}
+        setIsPlaying(true)
+      }
+      return
+    }
+
     if (isPlaying) pause()
     else resume()
   }, [isPlaying, currentTrack, play, pause, resume])
@@ -129,19 +149,28 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const setVolume = useCallback((vol: number) => {
     setVolumeState(vol)
     if (audioRef.current) audioRef.current.volume = vol
+    const w = window as any
+    try { w.__mrYtPlayer?.setVolume?.(Math.round(vol * 100)) } catch (e) {}
   }, [])
 
   const close = useCallback(() => {
+    if (currentTrack?.youtubeId) {
+      const w = window as any
+      try { w.__mrYtPlayer?.pauseVideo?.() } catch (e) {}
+    }
     audioRef.current?.pause()
     setCurrentTrack(null)
     setIsPlaying(false)
     setCurrentTime(0)
     setDuration(0)
+  }, [currentTrack])
+
+  const syncYtState = useCallback((playing: boolean) => {
+    setIsPlaying(playing)
   }, [])
 
   return (
-    <PlayerContext.Provider value={{ currentTrack, isPlaying, currentTime, duration, volume, play, pause, resume, toggle, seek, setVolume, close }}>
-      {/* The single persistent audio element */}
+    <PlayerContext.Provider value={{ currentTrack, isPlaying, currentTime, duration, volume, play, pause, resume, toggle, seek, setVolume, close, syncYtState }}>
       <audio ref={audioRef} preload="metadata" />
       {children}
     </PlayerContext.Provider>

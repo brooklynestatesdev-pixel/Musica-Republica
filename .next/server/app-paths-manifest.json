@@ -1,7 +1,7 @@
 {
   "/page": "app/page.js",
-  "/roadmap/page": "app/roadmap/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/founding-artists/page": "app/founding-artists/page.js",
-  "/artist-apply/page": "app/artist-apply/page.js"
+  "/browse/page": "app/browse/page.js",
+  "/api/leaderboard/route": "app/api/leaderboard/route.js",
+  "/charts/page": "app/charts/page.js"
 }

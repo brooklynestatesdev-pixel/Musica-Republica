@@ -504,6 +504,39 @@ video {
   --tw-contain-paint:  ;
   --tw-contain-style:  ;
 }
+.container {
+  width: 100%;
+}
+@media (min-width: 640px) {
+
+  .container {
+    max-width: 640px;
+  }
+}
+@media (min-width: 768px) {
+
+  .container {
+    max-width: 768px;
+  }
+}
+@media (min-width: 1024px) {
+
+  .container {
+    max-width: 1024px;
+  }
+}
+@media (min-width: 1280px) {
+
+  .container {
+    max-width: 1280px;
+  }
+}
+@media (min-width: 1536px) {
+
+  .container {
+    max-width: 1536px;
+  }
+}
 /* ── Form System ─────────────────────────────── */
 /* ── Labels ── */
 .mr-label,
@@ -1665,6 +1698,9 @@ textarea.mr-input,
 .text-\[1\.0625rem\] {
   font-size: 1.0625rem;
 }
+.text-\[10px\] {
+  font-size: 10px;
+}
 .text-\[9px\] {
   font-size: 9px;
 }
@@ -1813,9 +1849,6 @@ textarea.mr-input,
 }
 .underline {
   text-decoration-line: underline;
-}
-.accent-mr-purple {
-  accent-color: #7c3aed;
 }
 .opacity-0 {
   opacity: 0;
@@ -2081,6 +2114,10 @@ audio {
   opacity: 1;
 }
 
+.hover\:opacity-90:hover {
+  opacity: 0.9;
+}
+
 .hover\:ring-mr-purple\/40:hover {
   --tw-ring-color: rgb(124 58 237 / 0.4);
 }
@@ -2150,6 +2187,10 @@ audio {
 
   .sm\:flex {
     display: flex;
+  }
+
+  .sm\:inline-flex {
+    display: inline-flex;
   }
 
   .sm\:grid-cols-2 {
