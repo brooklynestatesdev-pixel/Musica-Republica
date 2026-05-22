@@ -243,7 +243,7 @@ export default function HomePage() {
               No gatekeepers. No middlemen. Musica Republica distributes your tracks directly to fans and platforms worldwide while you keep what you&apos;ve earned.
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 40px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {['Instant uploads', 'Global reach', 'Real-time analytics', 'Fair 90/10 splits'].map(f => (
+              {['Instant uploads', 'Global reach', 'Real-time analytics', 'Fair 80/20 splits'].map(f => (
                 <li key={f} style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 19, color: 'rgba(255,255,255,0.92)' }}>
                   <span style={{ width: 20, height: 20, borderRadius: '50%', background: 'rgba(233,30,140,0.2)', border: '1.5px solid #e91e8c', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#e91e8c" strokeWidth="2"/></svg>
