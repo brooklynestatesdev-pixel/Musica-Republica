@@ -52,10 +52,11 @@ export default function Footer() {
           <div>
             <p className="text-sm font-semibold text-mr-white uppercase tracking-widest mb-5">Artists</p>
             <ul className="flex flex-col gap-4">
-              <li><Link href="/signup/artist"                  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Start Selling</Link></li>
-              <li><Link href="/artist/dashboard/upload"        className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Upload Track</Link></li>
-              <li><Link href="/artist/dashboard/referrals"     className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Referral Program</Link></li>
-              <li><Link href="/artist/dashboard/earnings"      className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Earnings</Link></li>
+              <li><Link href="/artist-apply"               className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Apply as Artist</Link></li>
+              <li><Link href="/founding-artists"           className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Founding Artists</Link></li>
+              <li><Link href="/artist/dashboard/upload"    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Upload Track</Link></li>
+              <li><Link href="/artist/dashboard/referrals" className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Referral Program</Link></li>
+              <li><Link href="/artist/dashboard/earnings"  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Earnings</Link></li>
             </ul>
           </div>
 
@@ -63,6 +64,7 @@ export default function Footer() {
           <div>
             <p className="text-sm font-semibold text-mr-white uppercase tracking-widest mb-5">Company</p>
             <ul className="flex flex-col gap-4">
+              <li><Link href="/roadmap"            className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Roadmap</Link></li>
               <li><Link href="/legal"              className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Terms of Service</Link></li>
               <li><Link href="/legal#privacy"      className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Privacy Policy</Link></li>
               <li><Link href="/promoters#contact"  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Contact Us</Link></li>

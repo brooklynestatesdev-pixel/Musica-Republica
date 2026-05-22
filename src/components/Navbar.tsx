@@ -7,10 +7,11 @@ import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
 const NAV_LINKS = [
-  { href: '/',          label: 'Home'       },
-  { href: '/browse',    label: 'Browse'     },
-  { href: '/charts',    label: 'Charts'     },
-  { href: '/promoters', label: 'Promoters'  },
+  { href: '/',                 label: 'Home'             },
+  { href: '/browse',           label: 'Browse'           },
+  { href: '/charts',           label: 'Charts'           },
+  { href: '/founding-artists', label: 'Founding Artists' },
+  { href: '/roadmap',          label: 'Roadmap'          },
 ]
 
 export default function Navbar() {
@@ -188,14 +189,14 @@ export default function Navbar() {
                 Login
               </Link>
               <Link
-                href="/signup/artist"
+                href="/artist-apply"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white py-2.5 px-5 rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
                 style={{
-                  background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)',
-                  boxShadow: '0 4px 18px rgba(124,58,237,0.38)',
+                  background: 'linear-gradient(135deg,#e91e8c,#7c3aed)',
+                  boxShadow: '0 4px 18px rgba(233,30,140,0.38)',
                 }}
               >
-                Join Early
+                Join as Artist
               </Link>
             </>
           )}
@@ -282,11 +283,11 @@ export default function Navbar() {
                   Login
                 </Link>
                 <Link
-                  href="/signup/artist"
+                  href="/artist-apply"
                   className="btn-primary mt-1"
                   onClick={() => setMobileOpen(false)}
                 >
-                  Get Started
+                  Join as Artist
                 </Link>
               </>
             )}

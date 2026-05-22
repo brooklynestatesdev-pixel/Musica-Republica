@@ -122,7 +122,7 @@ export default function CompleteProfilePage() {
                 </div>
                 <div>
                   <div className="font-semibold text-white mb-0.5">I'm an Artist</div>
-                  <div className="text-sm text-mr-muted leading-relaxed">Upload tracks, set your own prices, and get paid directly by your fans. Keep 90% of every sale.</div>
+                  <div className="text-sm text-mr-muted leading-relaxed">Upload tracks, set your own prices, and get paid directly by your fans. Keep 80% of every sale.</div>
                 </div>
               </button>
 

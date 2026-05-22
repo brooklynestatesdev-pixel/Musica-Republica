@@ -37,7 +37,7 @@ function FadeIn({ children, delay = 0, className = '', style }: { children: Reac
 const MARQUEE_ITEMS = [
   '10,000+ Artists', 'Direct-to-Fan', 'Fair Royalties', 'Live Events',
   'Independent', 'United by Passion', 'Artist-Owned', 'Global Distribution',
-  '90% Artist Payout', 'Real-Time Analytics', 'No Gatekeepers',
+  '80% Artist Payout', 'Real-Time Analytics', 'No Gatekeepers',
 ]
 
 export default function HomePage() {
@@ -159,13 +159,16 @@ export default function HomePage() {
                 fontSize: 'clamp(19px, 2.4vw, 24px)', color: 'rgba(255,255,255,0.95)',
                 lineHeight: 1.6, margin: 0,
               }}>
-                The platform where independent artists own their sound, build their fanbase, and get paid fairly.
+                Musica Republica is a new global music community connecting independent musicians, AI creators, songwriters, live performers, venues, and listeners worldwide.
+              </p>
+              <p style={{ fontSize: 'clamp(15px, 1.8vw, 18px)', color: 'rgba(255,255,255,0.7)', marginTop: 12, marginBottom: 0 }}>
+                Built for the future of music. <span style={{ color: '#fbbf24', fontWeight: 600 }}>Now accepting founding artists.</span>
               </p>
             </div>
 
             {/* CTAs */}
             <div style={{ display: 'flex', gap: 18, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href="/signup/artist" style={{
+              <Link href="/artist-apply" style={{
                 display: 'inline-flex', alignItems: 'center', height: 60,
                 padding: '0 42px', borderRadius: 14,
                 background: '#e91e8c', color: '#fff',
@@ -176,7 +179,7 @@ export default function HomePage() {
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 14px 48px rgba(233,30,140,0.7)' }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = ''; (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 40px rgba(233,30,140,0.55)' }}
               >
-                Start as an Artist
+                Apply to Join as a Founding Artist
               </Link>
               <Link href="/browse" style={{
                 display: 'inline-flex', alignItems: 'center', height: 60,
@@ -324,7 +327,7 @@ export default function HomePage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24, marginBottom: 48 }}>
               {[
                 { stat: '100%', label: 'Ownership' },
-                { stat: '90%', label: 'Revenue to Artist' },
+                { stat: '80%', label: 'Revenue to Artist' },
                 { stat: '0', label: 'Hidden Fees' },
               ].map(({ stat, label }) => (
                 <div key={label} style={{
@@ -477,7 +480,7 @@ export default function HomePage() {
           </FadeIn>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 24 }}>
             {[
-              { quote: "I released my EP through Musica Republica and kept 90% of every sale. No label, no manager, just me and my fans.", name: 'Jade Moreau', genre: 'R&B / Soul', color: '#e91e8c' },
+              { quote: "I released my EP through Musica Republica and kept 80% of every sale. No label, no manager, just me and my fans.", name: 'Jade Moreau', genre: 'R&B / Soul', color: '#e91e8c' },
               { quote: "The platform feels like it was built by artists, for artists. The tools actually make sense and the community is real.", name: 'Tomas Vidal', genre: 'Electronic / Pop', color: '#f59e0b' },
               { quote: "I went from zero to my first 500 fans in three months. The distribution and promotion tools are genuinely powerful.", name: 'Amara Diallo', genre: 'Afrobeats / Hip-Hop', color: '#9d5cf7' },
             ].map(({ quote, name, genre, color }, i) => (
@@ -503,6 +506,148 @@ export default function HomePage() {
                 </div>
               </FadeIn>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════
+          10a. AI MUSIC REPUBLIC — deep-space dark section
+      ═══════════════════════════════════════════════════════ */}
+      <section style={{ background: '#06040f', padding: '120px 24px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 1000, height: 600, background: 'radial-gradient(ellipse, rgba(124,58,237,0.14) 0%, transparent 65%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '20%', right: '5%', width: 400, height: 400, background: 'radial-gradient(circle, rgba(233,30,140,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
+
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto' }}>
+          <FadeIn>
+            <p style={{ textAlign: 'center', fontSize: 14, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#7c3aed', marginBottom: 14 }}>
+              New Frontier
+            </p>
+            <h2 style={{ textAlign: 'center', fontSize: 'clamp(34px, 4vw, 56px)', fontWeight: 900, letterSpacing: '-0.025em', marginBottom: 18 }}>
+              AI Music Republic
+            </h2>
+            <p style={{ textAlign: 'center', fontSize: 'clamp(16px, 2vw, 20px)', color: 'rgba(255,255,255,0.62)', maxWidth: 580, margin: '0 auto 64px', lineHeight: 1.65 }}>
+              Discover the frontier of AI-assisted and AI-generated music — where human creativity meets machine imagination.
+            </p>
+          </FadeIn>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 20 }}>
+            {[
+              { icon: '🎸', title: 'Human + AI Collaborations', desc: 'Music made by artists using AI as a creative instrument — the new studio toolkit.', color: '#e91e8c' },
+              { icon: '🔭', title: 'Future Sounds', desc: 'Experimental and generative AI compositions pushing the edges of what music can be.', color: '#7c3aed' },
+              { icon: '🤖', title: 'AI Artist Spotlight', desc: 'Featured AI-native creators building entirely new sonic identities from the ground up.', color: '#f59e0b' },
+              { icon: '⚗️', title: 'Experimental AI Artists', desc: 'Boundary-pushing sonic experiments at the intersection of code, data, and art.', color: '#60a5fa' },
+            ].map(({ icon, title, desc, color }, i) => (
+              <FadeIn key={title} delay={i * 80}>
+                <div style={{
+                  background: 'rgba(255,255,255,0.04)',
+                  border: `1px solid ${color}30`,
+                  borderTop: `2px solid ${color}`,
+                  borderRadius: 18,
+                  padding: '32px 26px',
+                  height: '100%',
+                  transition: 'border-color 0.2s',
+                }}>
+                  <div style={{ fontSize: 32, marginBottom: 16 }}>{icon}</div>
+                  <h3 style={{ fontSize: 18, fontWeight: 700, color: '#fff', marginBottom: 10, lineHeight: 1.35 }}>{title}</h3>
+                  <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.58)', lineHeight: 1.7, margin: 0 }}>{desc}</p>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+
+          <FadeIn delay={200}>
+            <div style={{ textAlign: 'center', marginTop: 56 }}>
+              <Link href="/discover#ai-music" style={{
+                display: 'inline-flex', alignItems: 'center', gap: 10, height: 54,
+                padding: '0 36px', borderRadius: 14,
+                background: 'linear-gradient(135deg, #1a0533, #7c3aed)',
+                color: '#fff', fontSize: 16, fontWeight: 700, textDecoration: 'none',
+                boxShadow: '0 4px 28px rgba(124,58,237,0.5)',
+              }}>
+                Explore AI Music →
+              </Link>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════
+          10b. FOUNDING ARTISTS BAND — warm gradient call to action
+      ═══════════════════════════════════════════════════════ */}
+      <section style={{
+        background: 'linear-gradient(135deg, #1a0533 0%, #3d0d7a 50%, #1a0533 100%)',
+        padding: '100px 24px',
+        position: 'relative',
+        overflow: 'hidden',
+      }}>
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 900, height: 500, background: 'radial-gradient(ellipse, rgba(245,158,11,0.10) 0%, transparent 65%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '1px', background: 'linear-gradient(90deg, transparent, rgba(245,158,11,0.4), transparent)' }} />
+
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
+
+            {/* Left — copy */}
+            <FadeIn>
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 100, padding: '6px 18px', marginBottom: 28 }}>
+                  <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#f59e0b' }} />
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Limited Places</span>
+                </div>
+                <h2 style={{ fontSize: 'clamp(30px, 3.5vw, 50px)', fontWeight: 900, letterSpacing: '-0.025em', lineHeight: 1.12, marginBottom: 18 }}>
+                  Become a<br />
+                  <span style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #e91e8c 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    Founding Artist
+                  </span>
+                </h2>
+                <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.68)', lineHeight: 1.7, marginBottom: 36, maxWidth: 460 }}>
+                  Artist submissions are now open during our beta phase. Upload automation is being finalised — apply now to secure your place before we close the programme.
+                </p>
+                <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                  <Link href="/artist-apply" style={{
+                    display: 'inline-flex', alignItems: 'center', height: 52,
+                    padding: '0 32px', borderRadius: 12,
+                    background: '#e91e8c', color: '#fff',
+                    fontSize: 16, fontWeight: 700, textDecoration: 'none',
+                    boxShadow: '0 4px 24px rgba(233,30,140,0.5)',
+                  }}>
+                    Apply Now →
+                  </Link>
+                  <Link href="/founding-artists" style={{
+                    display: 'inline-flex', alignItems: 'center', height: 52,
+                    padding: '0 32px', borderRadius: 12,
+                    background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.8)',
+                    border: '1.5px solid rgba(255,255,255,0.2)',
+                    fontSize: 16, fontWeight: 600, textDecoration: 'none',
+                  }}>
+                    Learn More
+                  </Link>
+                </div>
+              </div>
+            </FadeIn>
+
+            {/* Right — benefits */}
+            <FadeIn delay={100}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {[
+                  { icon: '🎯', text: 'Featured placement on the platform from day one' },
+                  { icon: '📣', text: 'Early promotion to our growing global audience' },
+                  { icon: '⚡', text: 'Priority access to every new feature we ship' },
+                  { icon: '💰', text: 'Keep 80% of every sale — forever' },
+                  { icon: '🌍', text: 'Part of a global independent music community' },
+                ].map(({ icon, text }, i) => (
+                  <div key={i} style={{
+                    display: 'flex', alignItems: 'center', gap: 16,
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.09)',
+                    borderRadius: 14, padding: '16px 20px',
+                  }}>
+                    <span style={{ fontSize: 22, flexShrink: 0 }}>{icon}</span>
+                    <span style={{ fontSize: 15, color: 'rgba(255,255,255,0.82)', fontWeight: 500 }}>{text}</span>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
+
           </div>
         </div>
       </section>

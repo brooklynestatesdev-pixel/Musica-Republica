@@ -32,6 +32,10 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 | `/fan/library` | Fan's purchased tracks |
 | `/admin` | Admin dashboard |
 | `/legal` | Terms / legal page |
+| `/founding-artists` | Founding Artists programme page |
+| `/roadmap` | Development roadmap with status badges |
+| `/artist-apply` | Artist application form (name + email + bio → /api/contact) |
+| `/discover` | Curated discovery page with tabbed YouTube embeds |
 
 ## API Routes
 

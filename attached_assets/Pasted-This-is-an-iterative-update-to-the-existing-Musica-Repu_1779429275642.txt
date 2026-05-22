@@ -1,0 +1,132 @@
+This is an iterative update to the existing Musica Republica website. Do not redesign from scratch. Apply the changes below to the existing codebase. The goal is to make the platform feel active, credible, and in motion — a growing global music community, not an empty or unfinished product.
+
+1. GLOBAL FIND & REPLACE — REVENUE SHARE COPY
+Search the entire codebase for every instance of "90%" and replace with "80%" wherever it refers to artist revenue share, earnings, or platform proposition.
+This includes — but is not limited to:
+
+Homepage headlines or subheadlines
+Feature cards or benefit lists
+Artist-facing copy
+Pricing or monetisation sections
+Any supporting footer or explainer text
+
+
+2. HOMEPAGE NARRATIVE UPDATE
+Replace or supplement the current homepage hero/intro copy with the following:
+Headline (if not already present):
+
+"Musica Republica is a new global music community connecting independent musicians, AI creators, songwriters, live performers, venues, and listeners worldwide."
+
+Supporting lines below the headline:
+
+"Built for the future of music."
+"Now accepting founding artists."
+
+Add a primary CTA button: "Apply to Join as a Founding Artist" — link it to the artist application form (see Section 6 below).
+
+3. COMING SOON / IN PROGRESS STATES
+Wherever there are blank, empty, or placeholder sections — replace them with polished in-progress cards. Use this exact language:
+FeatureLabel to DisplayDirect artist upload portal"Direct Artist Upload Portal — Coming Soon"Artist dashboard"Artist Dashboard — Under Development"Mobile app"Mobile App — Future Release"Apple login"Apple Login — In Progress"Facebook login"Facebook Login — In Progress"Social login integration"Social Login Integration — In Progress"
+Style each as a clean card or inline banner. Use a subtle badge/pill (e.g. amber for "In Progress", grey for "Coming Soon", blue for "Under Development"). Never leave a dead space — every unfinished area must show one of these states.
+
+4. LOGIN FLOW — STAGED ROLLOUT
+Update the login/signup UI to reflect a staged rollout approach:
+
+Email signup — Active (primary option, fully enabled)
+Google Login — Active (enable if not already live)
+Facebook Login — Show button with badge: "Coming Soon"
+Apple Login — Show button with badge: "Coming Soon"
+
+Do not remove the Facebook and Apple buttons — display them as greyed-out with a "Coming Soon" pill so users can see what's coming.
+
+5. DISCOVERY SECTIONS — HOMEPAGE OR BROWSE PAGE
+Add the following curated discovery sections to the homepage or a dedicated Browse/Discover page. Populate each with embedded content (YouTube, Spotify, SoundCloud, or Bandcamp embeds). Use 3–6 cards per section minimum. Each card should show: artist name, embed player, and a short genre/tag label.
+Sections to create:
+
+Trending Artists
+Featured AI Songs
+Indie Discoveries
+New This Week
+Rising Artists
+Live Venue Spotlight
+
+For embeds, use publicly available iframe embeds from:
+
+YouTube: <iframe> embed code from public music videos
+Spotify: Spotify embed player (track or artist)
+SoundCloud: SoundCloud widget embed
+Bandcamp: Bandcamp embed player
+
+Choose a varied, genre-diverse set of real independent/emerging artists for initial population. These are placeholder curation examples — the client will replace with real submissions over time.
+
+6. AI MUSIC SECTION
+Create a dedicated section (on the homepage and/or a standalone page titled "AI Music Republic").
+Section heading: "AI Music Republic"
+Subheading: "Discover the frontier of AI-assisted and AI-generated music — where human creativity meets machine imagination."
+Include 4–6 sub-sections or cards:
+
+Human + AI Collaborations — Music made by artists using AI tools
+Future Sounds — Experimental and generative AI compositions
+AI Artist Spotlight — Featured AI-native music creators
+Experimental AI Artists — Boundary-pushing sonic experiments
+
+Populate with 2–4 real embedded examples per sub-section (use YouTube or SoundCloud embeds of publicly available AI music). Keep the tone professional and forward-looking — not gimmicky.
+
+7. ARTIST APPLICATION — OPEN CALL
+Add a clearly visible "Apply as an Artist" CTA section. This should appear on:
+
+The homepage (below the hero or in a mid-page band)
+The navigation menu as "Join as Artist"
+Any artist-facing pages
+
+Copy to use:
+
+"Artist submissions are now open during our beta phase. Upload automation is being finalised — apply now to secure your place as a Founding Artist."
+
+CTA button: "Apply Now"
+Form: Link to a Google Form or Typeform. If neither exists yet, create a placeholder page with the heading "Artist Application — Opening Shortly" and a simple email capture field (name + email + "Tell us about your music" text area). Store submissions or link to a mailto as a fallback.
+
+8. FOUNDING ARTISTS PROGRAM — PAGE OR SECTION
+Create a "Founding Artists" page (route: /founding-artists) and link it from the main navigation.
+Headline:
+
+"Become One of Musica Republica's Founding Artists"
+
+Subheading:
+
+"Join a select group of independent musicians and AI creators helping shape the future of music discovery."
+
+Benefits to display as cards or a list:
+
+🎯 Featured placement on the platform
+📣 Early promotion to our growing audience
+⚡ Priority access to new features
+💰 Early access to future monetisation opportunities
+🌍 Part of a global independent music community
+
+CTA button: "Apply to Be a Founding Artist" — link to the application form from Section 7.
+
+9. DEVELOPMENT ROADMAP PAGE
+Create a "Roadmap" page (route: /roadmap) and add it to the site footer and/or navigation.
+Page headline: "What We're Building"
+Subheading: "Musica Republica is actively in development. Here's where we are."
+Display the following roadmap items as a visual timeline or status list. Use colour-coded status badges:
+FeatureStatusArtist Profiles✅ ActiveStreaming Embeds✅ ActiveEmail Signup✅ ActiveGoogle Login✅ ActiveArtist Discovery Sections✅ ActiveArtist Application Form🔄 In ProgressDirect Artist Upload Portal🔄 In DevelopmentArtist Dashboard🔄 In DevelopmentFacebook Login🔄 In ProgressApple Login🔄 In ProgressMobile App🔵 Future ReleaseAdvanced Analytics🔵 Future ReleaseLive Venue Directory🔵 Future Release
+Badge colours: ✅ Green = Active, 🔄 Amber = In Progress/Development, 🔵 Blue = Future Release.
+
+10. GLOBAL EMPTY PAGE RULE
+No page on the site should be blank. If any route or section currently has no content, add a minimum of:
+
+A heading stating what the page/feature is
+A status badge (Coming Soon / In Progress / Under Development / Launching Shortly)
+A short 1–2 sentence description of what it will do
+A CTA linking back to the homepage or artist application
+
+
+DESIGN & TONE REMINDERS
+
+Keep all existing design, colour palette, and typography intact — this is an evolution, not a redesign
+All new sections should match the current visual style
+Copy tone: professional, warm, forward-looking, credible
+No overpromising — use "coming soon" and "in development" honestly
+Every section should feel populated and alive, not sparse
