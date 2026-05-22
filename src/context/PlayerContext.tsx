@@ -10,7 +10,6 @@ export interface PlayerTrack {
   coverUrl: string
   fileUrl: string
   priceCents: number
-  youtubeId?: string
 }
 
 interface PlayerContextValue {
@@ -26,7 +25,6 @@ interface PlayerContextValue {
   seek: (time: number) => void
   setVolume: (vol: number) => void
   close: () => void
-  syncYtState: (playing: boolean) => void
 }
 
 const noop = () => {}
@@ -44,7 +42,6 @@ const defaultContext: PlayerContextValue = {
   seek: noop,
   setVolume: noop,
   close: noop,
-  syncYtState: noop,
 }
 
 const PlayerContext = createContext<PlayerContextValue>(defaultContext)
@@ -88,18 +85,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const play = useCallback((track: PlayerTrack) => {
     const audio = audioRef.current
     if (!audio) return
-
-    if (track.youtubeId) {
-      audio.pause()
-      setCurrentTrack(track)
-      setCurrentTime(0)
-      setDuration(0)
-      setIsPlaying(true)
-      return
-    }
-
     if (currentTrack?.id === track.id) {
-      audio.play()
+      audio.play().catch(console.error)
       return
     }
     setCurrentTrack(track)
@@ -123,19 +110,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       play(track)
       return
     }
-
-    if (currentTrack?.youtubeId) {
-      const w = window as any
-      if (isPlaying) {
-        try { w.__mrYtPlayer?.pauseVideo?.() } catch (e) {}
-        setIsPlaying(false)
-      } else {
-        try { w.__mrYtPlayer?.playVideo?.() } catch (e) {}
-        setIsPlaying(true)
-      }
-      return
-    }
-
     if (isPlaying) pause()
     else resume()
   }, [isPlaying, currentTrack, play, pause, resume])
@@ -149,28 +123,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const setVolume = useCallback((vol: number) => {
     setVolumeState(vol)
     if (audioRef.current) audioRef.current.volume = vol
-    const w = window as any
-    try { w.__mrYtPlayer?.setVolume?.(Math.round(vol * 100)) } catch (e) {}
   }, [])
 
   const close = useCallback(() => {
-    if (currentTrack?.youtubeId) {
-      const w = window as any
-      try { w.__mrYtPlayer?.pauseVideo?.() } catch (e) {}
-    }
     audioRef.current?.pause()
     setCurrentTrack(null)
     setIsPlaying(false)
     setCurrentTime(0)
     setDuration(0)
-  }, [currentTrack])
-
-  const syncYtState = useCallback((playing: boolean) => {
-    setIsPlaying(playing)
   }, [])
 
   return (
-    <PlayerContext.Provider value={{ currentTrack, isPlaying, currentTime, duration, volume, play, pause, resume, toggle, seek, setVolume, close, syncYtState }}>
+    <PlayerContext.Provider value={{ currentTrack, isPlaying, currentTime, duration, volume, play, pause, resume, toggle, seek, setVolume, close }}>
       <audio ref={audioRef} preload="metadata" />
       {children}
     </PlayerContext.Provider>
