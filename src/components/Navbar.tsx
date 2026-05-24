@@ -8,10 +8,9 @@ import { usePathname } from 'next/navigation'
 
 const NAV_LINKS = [
   { href: '/',                 label: 'Home'             },
-  { href: '/browse',           label: 'Browse'           },
-  { href: '/charts',           label: 'Charts'           },
   { href: '/founding-artists', label: 'Founding Artists' },
   { href: '/roadmap',          label: 'Roadmap'          },
+  { href: '/about',            label: 'About'            },
 ]
 
 export default function Navbar() {
@@ -133,7 +132,6 @@ export default function Navbar() {
                 </Link>
               )}
 
-              {/* Profile dropdown */}
               <div className="relative" ref={profileRef}>
                 <button
                   onClick={() => setProfileOpen(p => !p)}
@@ -189,14 +187,14 @@ export default function Navbar() {
                 Login
               </Link>
               <Link
-                href="/artist-apply"
+                href="/founding-artists"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-white py-2.5 px-5 rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
                 style={{
                   background: 'linear-gradient(135deg,#e91e8c,#7c3aed)',
                   boxShadow: '0 4px 18px rgba(233,30,140,0.38)',
                 }}
               >
-                Join as Artist
+                Join The First 1,000
               </Link>
             </>
           )}
@@ -283,11 +281,11 @@ export default function Navbar() {
                   Login
                 </Link>
                 <Link
-                  href="/artist-apply"
+                  href="/founding-artists"
                   className="btn-primary mt-1"
                   onClick={() => setMobileOpen(false)}
                 >
-                  Join as Artist
+                  Join The First 1,000
                 </Link>
               </>
             )}
