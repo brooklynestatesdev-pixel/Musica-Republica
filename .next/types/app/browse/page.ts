@@ -1,8 +1,8 @@
-// File: /home/runner/workspace/src/app/order/confirm/page.tsx
-import * as entry from '../../../../../src/app/order/confirm/page.js'
+// File: /home/runner/workspace/src/app/browse/page.tsx
+import * as entry from '../../../../src/app/browse/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
-type TEntry = typeof import('../../../../../src/app/order/confirm/page.js')
+type TEntry = typeof import('../../../../src/app/browse/page.js')
 
 // Check that the entry is a valid entry
 checkFields<Diff<{
