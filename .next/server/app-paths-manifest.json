@@ -1,8 +1,4 @@
 {
   "/page": "app/page.js",
-  "/ai-music/page": "app/ai-music/page.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/coming-soon/[feature]/page": "app/coming-soon/[feature]/page.js",
-  "/login/page": "app/login/page.js",
-  "/artist/dashboard/profile/page": "app/artist/dashboard/profile/page.js"
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
 }
