@@ -54,7 +54,6 @@ export async function POST(req: NextRequest) {
     const origin = process.env.NEXTAUTH_URL?.replace(/\/$/, '') || 'http://localhost:5000'
 
     const stripeKey = process.env.STRIPE_SECRET_KEY
-    console.log('[purchase] STRIPE_SECRET_KEY present:', !!stripeKey, '| prefix:', stripeKey?.slice(0, 7))
 
     // Demo mode — Stripe not configured
     if (!stripeKey) {
