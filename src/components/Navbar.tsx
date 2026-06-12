@@ -8,10 +8,63 @@ import { usePathname } from 'next/navigation'
 
 const NAV_LINKS = [
   { href: '/',                 label: 'Home'             },
+  { href: '/browse',           label: 'Browse'           },
   { href: '/founding-artists', label: 'Founding Artists' },
+  { href: '/ai-music',         label: 'AI Music'         },
   { href: '/roadmap',          label: 'Roadmap'          },
-  { href: '/about',            label: 'About'            },
 ]
+
+const MORE_LINKS = [
+  { href: '/about',                        label: 'About' },
+  { href: '/coming-soon/live-events',      label: 'Live Events' },
+  { href: '/coming-soon/ticketing',        label: 'Ticketing' },
+  { href: '/coming-soon/merchandise',      label: 'Merchandise' },
+  { href: '/coming-soon/artist-marketplace', label: 'Marketplace' },
+  { href: '/coming-soon/distribution',     label: 'Distribution' },
+  { href: '/coming-soon/analytics',        label: 'Analytics' },
+]
+
+function MoreDropdown() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', h)
+    return () => document.removeEventListener('mousedown', h)
+  }, [open])
+  return (
+    <div className="relative" ref={ref}>
+      <button onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-1 px-3 py-2 rounded-lg text-[0.875rem] font-medium text-[#7e8fad] hover:text-white hover:bg-white/5 transition-all">
+        More
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform ${open ? 'rotate-180' : ''}`}>
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+      {open && (
+        <div className="absolute left-0 top-full mt-2 w-52 rounded-2xl py-1.5 shadow-2xl z-50"
+          style={{ background: 'rgba(14,18,41,0.98)', border: '1px solid #1e2445', backdropFilter: 'blur(20px)' }}>
+          <p className="px-3 pt-1 pb-2 text-xs font-semibold text-mr-muted uppercase tracking-wider">Coming Soon</p>
+          {MORE_LINKS.filter(l => l.href.startsWith('/coming-soon')).map(l => (
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
+              className="flex items-center justify-between px-3 py-2 text-[0.875rem] text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors rounded-lg mx-1">
+              {l.label}
+              <span className="text-xs text-mr-muted">Soon</span>
+            </Link>
+          ))}
+          <div className="border-t border-mr-border my-1.5" />
+          {MORE_LINKS.filter(l => !l.href.startsWith('/coming-soon')).map(l => (
+            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
+              className="block px-3 py-2 text-[0.875rem] text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors rounded-lg mx-1">
+              {l.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export default function Navbar() {
   const { data: session } = useSession()
@@ -82,7 +135,7 @@ export default function Navbar() {
             <Link
               key={l.href}
               href={l.href}
-              className={`relative px-4 py-2 rounded-lg text-[0.9375rem] font-medium transition-all duration-200 ${
+              className={`relative px-3 py-2 rounded-lg text-[0.875rem] font-medium transition-all duration-200 ${
                 isActive(l.href)
                   ? 'text-white'
                   : 'text-[#7e8fad] hover:text-white hover:bg-white/5'
@@ -97,6 +150,8 @@ export default function Navbar() {
               )}
             </Link>
           ))}
+          {/* More dropdown */}
+          <MoreDropdown />
         </div>
 
         {/* ── Right: auth + CTA ── */}
@@ -243,6 +298,19 @@ export default function Navbar() {
               )}
             </Link>
           ))}
+          <div className="border-t border-mr-border my-1" />
+          <p className="px-4 pt-1 pb-0.5 text-xs font-semibold text-mr-muted uppercase tracking-wider">Coming Soon</p>
+          {MORE_LINKS.filter(l => l.href.startsWith('/coming-soon')).map(l => (
+            <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}
+              className="flex items-center justify-between px-4 py-2.5 rounded-xl text-[0.875rem] text-[#8896b8] hover:text-white hover:bg-white/5 transition-all">
+              {l.label}
+              <span className="text-xs text-mr-muted">Soon</span>
+            </Link>
+          ))}
+          <Link href="/about" onClick={() => setMobileOpen(false)}
+            className="px-4 py-2.5 rounded-xl text-[0.875rem] text-[#8896b8] hover:text-white hover:bg-white/5 transition-all">
+            About
+          </Link>
 
           <div className="border-t border-mr-border mt-2 pt-3 flex flex-col gap-1">
             {session ? (

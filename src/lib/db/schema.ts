@@ -33,6 +33,18 @@ export const artists = pgTable('artists', {
   totalEarnings: integer('total_earnings').notNull().default(0),
   stripeConnectAccountId: text('stripe_connect_account_id').default(''),
   stripeConnectOnboarded: boolean('stripe_connect_onboarded').notNull().default(false),
+  // Founding Artist Programme
+  foundingArtist: boolean('founding_artist').notNull().default(false),
+  foundingArtistNumber: integer('founding_artist_number'),
+  // Social / platform links
+  socialInstagram: text('social_instagram').default(''),
+  socialFacebook: text('social_facebook').default(''),
+  socialTwitter: text('social_twitter').default(''),
+  socialTiktok: text('social_tiktok').default(''),
+  youtubeUrl: text('youtube_url').default(''),
+  spotifyUrl: text('spotify_url').default(''),
+  appleMusicUrl: text('apple_music_url').default(''),
+  websiteUrl: text('website_url').default(''),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -51,6 +63,11 @@ export const tracks = pgTable('tracks', {
   isPublished: boolean('is_published').notNull().default(true),
   downloadsEnabled: boolean('downloads_enabled').notNull().default(true),
   featured: boolean('featured').notNull().default(false),
+  // Platform links
+  youtubeUrl: text('youtube_url').default(''),
+  spotifyUrl: text('spotify_url').default(''),
+  appleMusicUrl: text('apple_music_url').default(''),
+  tiktokUrl: text('tiktok_url').default(''),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -78,6 +95,60 @@ export const referrals = pgTable('referrals', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
+// Multi-level referral commissions (artist acquisition only)
+export const referralCommissions = pgTable('referral_commissions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  referralId: uuid('referral_id').references(() => referrals.id),
+  recipientArtistId: uuid('recipient_artist_id').notNull().references(() => artists.id),
+  triggeringUserId: uuid('triggering_user_id').references(() => users.id), // the new artist who triggered this
+  level: integer('level').notNull(), // 1, 2, or 3
+  amountPence: integer('amount_pence').notNull(), // 1500, 500, 200
+  currency: text('currency').notNull().default('GBP'),
+  status: text('status').notNull().default('pending'), // pending, approved, paid, rejected
+  stripeTransferId: text('stripe_transfer_id').default(''),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  paidAt: timestamp('paid_at'),
+})
+
+// Mailing list
+export const mailingList = pgTable('mailing_list', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').references(() => users.id),
+  email: text('email').notNull().unique(),
+  userType: text('user_type').notNull().default('fan'), // artist, fan, lead
+  source: text('source').notNull().default('signup'),
+  subscribed: boolean('subscribed').notNull().default(true),
+  unsubscribeToken: text('unsubscribe_token').notNull().default(''),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Fan follows
+export const follows = pgTable('follows', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  fanUserId: uuid('fan_user_id').notNull().references(() => users.id),
+  artistId: uuid('artist_id').notNull().references(() => artists.id),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// In-app notifications
+export const notifications = pgTable('notifications', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  recipientUserId: uuid('recipient_user_id').notNull().references(() => users.id),
+  type: text('type').notNull().default('info'),
+  message: text('message').notNull(),
+  relatedUrl: text('related_url').default(''),
+  isRead: boolean('is_read').notNull().default(false),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Artist announcements
+export const announcements = pgTable('announcements', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  artistId: uuid('artist_id').notNull().references(() => artists.id),
+  content: text('content').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
 export const passwordResetTokens = pgTable('password_reset_tokens', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
@@ -92,4 +163,9 @@ export type Artist = typeof artists.$inferSelect
 export type Track = typeof tracks.$inferSelect
 export type Purchase = typeof purchases.$inferSelect
 export type Referral = typeof referrals.$inferSelect
+export type ReferralCommission = typeof referralCommissions.$inferSelect
+export type MailingList = typeof mailingList.$inferSelect
+export type Follow = typeof follows.$inferSelect
+export type Notification = typeof notifications.$inferSelect
+export type Announcement = typeof announcements.$inferSelect
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect

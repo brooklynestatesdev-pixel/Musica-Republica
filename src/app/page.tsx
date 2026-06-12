@@ -429,6 +429,101 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ═══ 8b. ONE PLATFORM. EVERY OPPORTUNITY. ═══ */}
+      <section style={{ background: '#07091a', padding: '96px 24px' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <FadeIn>
+            <div style={{ textAlign: 'center', marginBottom: 56 }}>
+              <p style={{ fontSize: 13, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, color: '#9d5cf7', marginBottom: 14 }}>One Platform</p>
+              <h2 style={{ fontSize: 'clamp(30px, 4vw, 54px)', fontWeight: 900, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 18 }}>
+                One Platform.<br />Every Opportunity.
+              </h2>
+              <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.55)', maxWidth: 560, margin: '0 auto' }}>
+                Music. Events. Merch. Community. Collaboration. Distribution. AI. All in one place — built for independent artists.
+              </p>
+            </div>
+          </FadeIn>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+            {[
+              { icon: '🎵', label: 'Sell Music', color: '#e91e8c', status: 'Live' },
+              { icon: '🎤', label: 'Live Events', color: '#f59e0b', status: 'Soon' },
+              { icon: '🎟️', label: 'Ticketing', color: '#f59e0b', status: 'Soon' },
+              { icon: '👕', label: 'Merchandise', color: '#60a5fa', status: 'Coming' },
+              { icon: '🤖', label: 'AI Music', color: '#9d5cf7', status: 'Soon' },
+              { icon: '🌍', label: 'Distribution', color: '#22c55e', status: 'Coming' },
+              { icon: '📣', label: 'Promoter Hub', color: '#60a5fa', status: 'Coming' },
+              { icon: '📊', label: 'Analytics', color: '#9d5cf7', status: 'Coming' },
+            ].map(({ icon, label, color, status }, i) => (
+              <FadeIn key={label} delay={i * 50}>
+                <div style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${color}25`, borderTop: `3px solid ${color}60`, borderRadius: 18, padding: '28px 20px', textAlign: 'center', position: 'relative' }}>
+                  <div style={{ fontSize: 32, marginBottom: 12 }}>{icon}</div>
+                  <p style={{ fontSize: 16, fontWeight: 700, color: '#fff', marginBottom: 8 }}>{label}</p>
+                  <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '3px 10px', borderRadius: 100, background: status === 'Live' ? 'rgba(34,197,94,0.15)' : status === 'Soon' ? 'rgba(245,158,11,0.15)' : 'rgba(96,165,250,0.12)', color: status === 'Live' ? '#4ade80' : status === 'Soon' ? '#fbbf24' : '#60a5fa', border: `1px solid ${status === 'Live' ? 'rgba(34,197,94,0.3)' : status === 'Soon' ? 'rgba(245,158,11,0.3)' : 'rgba(96,165,250,0.25)'}` }}>
+                    {status}
+                  </span>
+                </div>
+              </FadeIn>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 8c. AI MUSIC TEASER ═══ */}
+      <section style={{ background: 'linear-gradient(135deg, #07091a 0%, #120a2e 50%, #07091a 100%)', padding: '100px 24px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 800, height: 500, background: 'radial-gradient(ellipse, rgba(124,58,237,0.14) 0%, transparent 65%)' }} />
+          <div style={{ position: 'absolute', top: '20%', right: '10%', width: 300, height: 300, background: 'radial-gradient(ellipse, rgba(6,182,212,0.07) 0%, transparent 65%)' }} />
+        </div>
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 72, alignItems: 'center' }}>
+          <FadeIn>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.3)', borderRadius: 100, padding: '6px 18px', marginBottom: 28 }}>
+              <span style={{ fontSize: 14 }}>🤖</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#9d5cf7', letterSpacing: '0.18em', textTransform: 'uppercase' }}>AI Music Welcome</span>
+            </div>
+            <h2 style={{ fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 900, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 20 }}>
+              AI Music Has A<br /><span style={{ color: '#9d5cf7' }}>Home Here.</span>
+            </h2>
+            <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.65)', lineHeight: 1.7, marginBottom: 18 }}>
+              Whether you create with instruments, software, or AI — your music belongs on Musica Republica. We're the only platform that openly embraces human, AI, and human+AI collaborative music.
+            </p>
+            <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.42)', lineHeight: 1.65, marginBottom: 36 }}>
+              Suno. Udio. AIVA. Stable Audio. Custom models. All welcome.
+            </p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <Link href="/ai-music" style={{
+                display: 'inline-flex', alignItems: 'center', height: 52, padding: '0 28px', borderRadius: 12,
+                background: 'rgba(124,58,237,0.15)', border: '1px solid rgba(124,58,237,0.35)', color: '#c084fc', fontSize: 16, fontWeight: 700, textDecoration: 'none',
+              }}>
+                Learn About AI Music →
+              </Link>
+              <Link href="/founding-artists" style={{
+                display: 'inline-flex', alignItems: 'center', height: 52, padding: '0 28px', borderRadius: 12,
+                background: '#e91e8c', color: '#fff', fontSize: 16, fontWeight: 700, textDecoration: 'none',
+              }}>
+                Join The Republic
+              </Link>
+            </div>
+          </FadeIn>
+          <FadeIn delay={120}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              {[
+                { icon: '🎸', label: 'Traditional', color: '#e91e8c', desc: 'Instruments & live recording' },
+                { icon: '🎛️', label: 'DAW / Electronic', color: '#f59e0b', desc: 'Production & synthesis' },
+                { icon: '🤖', label: 'AI Generated', color: '#9d5cf7', desc: 'Suno, Udio, AIVA & more' },
+                { icon: '🤝', label: 'Human + AI', color: '#22c55e', desc: 'Collaborative creation' },
+              ].map(({ icon, label, color, desc }) => (
+                <div key={label} style={{ background: `${color}0d`, border: `1px solid ${color}25`, borderRadius: 16, padding: '22px 18px' }}>
+                  <div style={{ fontSize: 28, marginBottom: 10 }}>{icon}</div>
+                  <p style={{ fontSize: 14, fontWeight: 700, color: '#fff', marginBottom: 4 }}>{label}</p>
+                  <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>{desc}</p>
+                  <p style={{ fontSize: 11, fontWeight: 700, color, marginTop: 10 }}>✓ Welcomed</p>
+                </div>
+              ))}
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
       {/* ═══ 9. COMING SOON ═══ */}
       <section style={{ background: '#0a0a0f', padding: '100px 24px' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>

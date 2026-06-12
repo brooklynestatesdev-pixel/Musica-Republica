@@ -1,0 +1,188 @@
+'use client'
+
+export const dynamic = 'force-dynamic'
+
+import { useEffect, useState } from 'react'
+
+const GENRES = ['Pop','Rock','Hip Hop','R&B','Electronic','Dance','Jazz','Classical','Country','Folk','Reggae','Metal','Punk','Indie','Alternative','Soul','Funk','Blues','Latin','Afrobeats','Amapiano','Gospel','Lo-Fi','Ambient','Experimental','AI Generated','Other']
+
+export default function EditProfilePage() {
+  const [artist, setArtist] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState('')
+
+  const [form, setForm] = useState({
+    bio: '', genre: '', avatarUrl: '',
+    socialInstagram: '', socialFacebook: '', socialTwitter: '', socialTiktok: '',
+    youtubeUrl: '', spotifyUrl: '', appleMusicUrl: '', websiteUrl: '',
+  })
+
+  useEffect(() => {
+    fetch('/api/artist/me')
+      .then(r => r.json())
+      .then(d => {
+        setArtist(d.artist)
+        setForm({
+          bio: d.artist.bio || '',
+          genre: d.artist.genre || '',
+          avatarUrl: d.artist.avatarUrl || '',
+          socialInstagram: d.artist.socialInstagram || '',
+          socialFacebook: d.artist.socialFacebook || '',
+          socialTwitter: d.artist.socialTwitter || '',
+          socialTiktok: d.artist.socialTiktok || '',
+          youtubeUrl: d.artist.youtubeUrl || '',
+          spotifyUrl: d.artist.spotifyUrl || '',
+          appleMusicUrl: d.artist.appleMusicUrl || '',
+          websiteUrl: d.artist.websiteUrl || '',
+        })
+        setLoading(false)
+      })
+      .catch(() => setLoading(false))
+  }, [])
+
+  function update(field: string, value: string) {
+    setForm(f => ({ ...f, [field]: value }))
+  }
+
+  async function save() {
+    setSaving(true); setError(''); setSaved(false)
+    try {
+      const res = await fetch('/api/artist/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) { const d = await res.json(); setError(d.error || 'Save failed'); return }
+      setSaved(true)
+      setTimeout(() => setSaved(false), 3000)
+    } catch { setError('Save failed') }
+    finally { setSaving(false) }
+  }
+
+  // Profile completeness
+  const checks = [
+    { label: 'Artist name', done: !!artist?.artistName },
+    { label: 'Bio (20+ chars)', done: !!form.bio && form.bio.length > 20 },
+    { label: 'Genre', done: !!form.genre },
+    { label: 'Profile photo URL', done: !!form.avatarUrl },
+    { label: 'At least one social link', done: !!(form.socialInstagram || form.socialFacebook || form.socialTwitter || form.socialTiktok) },
+    { label: 'At least one platform link', done: !!(form.youtubeUrl || form.spotifyUrl || form.appleMusicUrl) },
+  ]
+  const completePct = Math.round((checks.filter(c => c.done).length / checks.length) * 100)
+
+  if (loading) return (
+    <div className="animate-pulse space-y-4">
+      {[1,2,3].map(i => <div key={i} className="h-24 rounded-2xl border border-mr-border" style={{background:'#0e1229'}} />)}
+    </div>
+  )
+
+  return (
+    <div className="max-w-2xl">
+      <h1 className="font-display font-bold text-2xl text-mr-white mb-1">Edit Profile</h1>
+      <p className="text-mr-muted text-sm mb-8">Update your artist profile, social links, and platform presence.</p>
+
+      {/* Completeness */}
+      <div className="rounded-2xl p-5 mb-8" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-semibold text-[0.9375rem] text-mr-white">Profile Completeness</h2>
+          <span className="font-bold text-lg" style={{ color: completePct === 100 ? '#4ade80' : completePct >= 60 ? '#f59e0b' : '#9d5cf7' }}>{completePct}%</span>
+        </div>
+        <div className="w-full rounded-full h-2 mb-4" style={{ background: '#1e2445' }}>
+          <div className="h-2 rounded-full transition-all duration-500"
+            style={{ width: `${completePct}%`, background: completePct === 100 ? '#16a34a' : completePct >= 60 ? '#d97706' : '#7c3aed' }} />
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {checks.map(c => (
+            <div key={c.label} className="flex items-center gap-2 text-sm">
+              <span style={{ color: c.done ? '#4ade80' : '#374151' }}>{c.done ? '✓' : '○'}</span>
+              <span style={{ color: c.done ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.3)' }}>{c.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-6">
+        {/* Basic */}
+        <section className="rounded-2xl p-5" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+          <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-4">Basic Info</h2>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm text-mr-muted mb-1.5">Genre</label>
+              <select value={form.genre} onChange={e => update('genre', e.target.value)}
+                className="w-full rounded-xl px-4 py-3 text-[0.9375rem] text-mr-white bg-transparent outline-none"
+                style={{ background: '#07091a', border: '1px solid #1e2445' }}>
+                <option value="">Select genre…</option>
+                {GENRES.map(g => <option key={g} value={g}>{g}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm text-mr-muted mb-1.5">Bio <span className="text-mr-muted/50">({form.bio.length}/1000)</span></label>
+              <textarea value={form.bio} onChange={e => update('bio', e.target.value)} maxLength={1000} rows={4}
+                placeholder="Tell fans about yourself, your music, your journey…"
+                className="w-full rounded-xl px-4 py-3 text-[0.9375rem] text-mr-white resize-none outline-none leading-relaxed"
+                style={{ background: '#07091a', border: '1px solid #1e2445' }} />
+            </div>
+            <div>
+              <label className="block text-sm text-mr-muted mb-1.5">Profile Photo URL</label>
+              <input type="url" value={form.avatarUrl} onChange={e => update('avatarUrl', e.target.value)}
+                placeholder="https://…"
+                className="w-full rounded-xl px-4 py-3 text-[0.9375rem] text-mr-white outline-none"
+                style={{ background: '#07091a', border: '1px solid #1e2445' }} />
+            </div>
+          </div>
+        </section>
+
+        {/* Social links */}
+        <section className="rounded-2xl p-5" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+          <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-4">Social Media</h2>
+          <div className="space-y-3">
+            {[
+              { key: 'socialInstagram', label: 'Instagram', placeholder: 'https://instagram.com/yourname' },
+              { key: 'socialFacebook', label: 'Facebook', placeholder: 'https://facebook.com/yourpage' },
+              { key: 'socialTwitter', label: 'X / Twitter', placeholder: 'https://x.com/yourhandle' },
+              { key: 'socialTiktok', label: 'TikTok', placeholder: 'https://tiktok.com/@yourname' },
+            ].map(({ key, label, placeholder }) => (
+              <div key={key}>
+                <label className="block text-sm text-mr-muted mb-1.5">{label}</label>
+                <input type="url" value={(form as any)[key]} onChange={e => update(key, e.target.value)}
+                  placeholder={placeholder}
+                  className="w-full rounded-xl px-4 py-3 text-[0.9375rem] text-mr-white outline-none"
+                  style={{ background: '#07091a', border: '1px solid #1e2445' }} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Platform links */}
+        <section className="rounded-2xl p-5" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+          <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-4">Music Platforms</h2>
+          <div className="space-y-3">
+            {[
+              { key: 'youtubeUrl', label: 'YouTube Channel', placeholder: 'https://youtube.com/@channel' },
+              { key: 'spotifyUrl', label: 'Spotify Artist', placeholder: 'https://open.spotify.com/artist/…' },
+              { key: 'appleMusicUrl', label: 'Apple Music', placeholder: 'https://music.apple.com/artist/…' },
+              { key: 'websiteUrl', label: 'Website', placeholder: 'https://yourwebsite.com' },
+            ].map(({ key, label, placeholder }) => (
+              <div key={key}>
+                <label className="block text-sm text-mr-muted mb-1.5">{label}</label>
+                <input type="url" value={(form as any)[key]} onChange={e => update(key, e.target.value)}
+                  placeholder={placeholder}
+                  className="w-full rounded-xl px-4 py-3 text-[0.9375rem] text-mr-white outline-none"
+                  style={{ background: '#07091a', border: '1px solid #1e2445' }} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {error && <p className="text-sm" style={{ color: '#fb7185' }}>{error}</p>}
+
+        <button onClick={save} disabled={saving}
+          className="btn-primary w-full py-3.5 text-base font-semibold flex items-center justify-center gap-2">
+          {saving ? 'Saving…' : saved ? '✓ Saved!' : 'Save Changes'}
+        </button>
+      </div>
+    </div>
+  )
+}

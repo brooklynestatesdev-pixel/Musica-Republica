@@ -1,0 +1,3 @@
+- [Founding Artist Programme](founding-artist.md) — first 1000 artists get sequential founding_artist_number; commissions are 3-level (£15/£5/£2 pence) on artist signup only, stored in referral_commissions table.
+- [Schema extensions pattern](schema-extensions.md) — all new columns added with idempotent DO $$ IF NOT EXISTS blocks in migrate.ts; never break existing records.
+- [Dashboard layout auth pattern](dashboard-auth.md) — layout.tsx uses getServerSession + redirect; pages are 'use client' with useEffect fetch to /api/artist/me.

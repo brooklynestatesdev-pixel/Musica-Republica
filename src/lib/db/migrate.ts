@@ -22,7 +22,6 @@ async function migrate() {
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
 
-      -- Idempotent column additions for existing deployments
       ALTER TABLE users ALTER COLUMN password_hash SET DEFAULT '';
       ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
 
@@ -61,6 +60,68 @@ async function migrate() {
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
 
+      -- Idempotent artist column additions
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='stripe_connect_account_id') THEN
+          ALTER TABLE artists ADD COLUMN stripe_connect_account_id TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='stripe_connect_onboarded') THEN
+          ALTER TABLE artists ADD COLUMN stripe_connect_onboarded BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='founding_artist') THEN
+          ALTER TABLE artists ADD COLUMN founding_artist BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='founding_artist_number') THEN
+          ALTER TABLE artists ADD COLUMN founding_artist_number INTEGER;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='social_instagram') THEN
+          ALTER TABLE artists ADD COLUMN social_instagram TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='social_facebook') THEN
+          ALTER TABLE artists ADD COLUMN social_facebook TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='social_twitter') THEN
+          ALTER TABLE artists ADD COLUMN social_twitter TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='social_tiktok') THEN
+          ALTER TABLE artists ADD COLUMN social_tiktok TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='youtube_url') THEN
+          ALTER TABLE artists ADD COLUMN youtube_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='spotify_url') THEN
+          ALTER TABLE artists ADD COLUMN spotify_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='apple_music_url') THEN
+          ALTER TABLE artists ADD COLUMN apple_music_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='website_url') THEN
+          ALTER TABLE artists ADD COLUMN website_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+
       CREATE TABLE IF NOT EXISTS tracks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         artist_id UUID NOT NULL REFERENCES artists(id) ON DELETE CASCADE,
@@ -87,6 +148,26 @@ async function migrate() {
       DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='featured') THEN
           ALTER TABLE tracks ADD COLUMN featured BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='youtube_url') THEN
+          ALTER TABLE tracks ADD COLUMN youtube_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='spotify_url') THEN
+          ALTER TABLE tracks ADD COLUMN spotify_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='apple_music_url') THEN
+          ALTER TABLE tracks ADD COLUMN apple_music_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='tiktok_url') THEN
+          ALTER TABLE tracks ADD COLUMN tiktok_url TEXT DEFAULT '';
         END IF;
       END $$;
 
@@ -120,16 +201,6 @@ async function migrate() {
           ALTER TABLE purchases ADD COLUMN stripe_connect_transfer_id TEXT DEFAULT '';
         END IF;
       END $$;
-      DO $$ BEGIN
-        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='stripe_connect_account_id') THEN
-          ALTER TABLE artists ADD COLUMN stripe_connect_account_id TEXT DEFAULT '';
-        END IF;
-      END $$;
-      DO $$ BEGIN
-        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='stripe_connect_onboarded') THEN
-          ALTER TABLE artists ADD COLUMN stripe_connect_onboarded BOOLEAN NOT NULL DEFAULT false;
-        END IF;
-      END $$;
 
       CREATE TABLE IF NOT EXISTS referrals (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -137,6 +208,60 @@ async function migrate() {
         referred_user_id UUID REFERENCES users(id),
         referral_code TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'pending',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS referral_commissions (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        referral_id UUID REFERENCES referrals(id),
+        recipient_artist_id UUID NOT NULL REFERENCES artists(id),
+        triggering_user_id UUID REFERENCES users(id),
+        level INTEGER NOT NULL,
+        amount_pence INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'GBP',
+        status TEXT NOT NULL DEFAULT 'pending',
+        stripe_transfer_id TEXT DEFAULT '',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        paid_at TIMESTAMP
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_referral_commissions_recipient ON referral_commissions(recipient_artist_id);
+      CREATE INDEX IF NOT EXISTS idx_referral_commissions_status ON referral_commissions(status);
+      CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_artist_id);
+
+      CREATE TABLE IF NOT EXISTS mailing_list (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID REFERENCES users(id),
+        email TEXT NOT NULL UNIQUE,
+        user_type TEXT NOT NULL DEFAULT 'fan',
+        source TEXT NOT NULL DEFAULT 'signup',
+        subscribed BOOLEAN NOT NULL DEFAULT true,
+        unsubscribe_token TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS follows (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        fan_user_id UUID NOT NULL REFERENCES users(id),
+        artist_id UUID NOT NULL REFERENCES artists(id),
+        created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+        UNIQUE(fan_user_id, artist_id)
+      );
+
+      CREATE TABLE IF NOT EXISTS notifications (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        recipient_user_id UUID NOT NULL REFERENCES users(id),
+        type TEXT NOT NULL DEFAULT 'info',
+        message TEXT NOT NULL,
+        related_url TEXT DEFAULT '',
+        is_read BOOLEAN NOT NULL DEFAULT false,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS announcements (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        artist_id UUID NOT NULL REFERENCES artists(id),
+        content TEXT NOT NULL,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
 
