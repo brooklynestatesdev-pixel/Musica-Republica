@@ -49,7 +49,7 @@ function TrackPageInner() {
       }
       if (data.alreadyPurchased) { router.push('/fan/library'); return }
       if (data.url) { window.location.href = data.url; return }
-      if (data.success) { router.push(`/track/${id}?success=1`); return }
+      if (data.redirect) { router.push(data.redirect); return }
     } catch {
       setError('Purchase failed. Please try again.')
       setPurchasing(false)
@@ -114,7 +114,8 @@ function TrackPageInner() {
             <div>
               <p className="font-semibold text-sm text-mr-green-lt">Purchase complete!</p>
               <p className="text-xs mt-0.5" style={{ color: 'rgba(74,222,128,0.65)' }}>
-                Added to your library. <Link href="/fan/library" className="underline hover:no-underline">Go to Library →</Link>
+                Added to your library.{' '}
+                <Link href="/fan/library" className="underline hover:no-underline">Go to Library →</Link>
               </p>
             </div>
           </div>

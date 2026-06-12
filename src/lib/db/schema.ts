@@ -31,6 +31,8 @@ export const artists = pgTable('artists', {
   referralCode: text('referral_code').notNull().unique(),
   referredBy: uuid('referred_by'),
   totalEarnings: integer('total_earnings').notNull().default(0),
+  stripeConnectAccountId: text('stripe_connect_account_id').default(''),
+  stripeConnectOnboarded: boolean('stripe_connect_onboarded').notNull().default(false),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -58,8 +60,11 @@ export const purchases = pgTable('purchases', {
   buyerUserId: uuid('buyer_user_id').references(() => users.id),
   buyerEmail: text('buyer_email').notNull(),
   amountCents: integer('amount_cents').notNull(),
+  platformFeeCents: integer('platform_fee_cents').default(0),
+  artistPayoutCents: integer('artist_payout_cents').default(0),
   stripePaymentId: text('stripe_payment_id').default(''),
   stripeSessionId: text('stripe_session_id').default(''),
+  stripeConnectTransferId: text('stripe_connect_transfer_id').default(''),
   status: text('status').notNull().default('pending'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })

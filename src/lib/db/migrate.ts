@@ -96,11 +96,40 @@ async function migrate() {
         buyer_user_id UUID REFERENCES users(id),
         buyer_email TEXT NOT NULL,
         amount_cents INTEGER NOT NULL,
+        platform_fee_cents INTEGER DEFAULT 0,
+        artist_payout_cents INTEGER DEFAULT 0,
         stripe_payment_id TEXT DEFAULT '',
         stripe_session_id TEXT DEFAULT '',
+        stripe_connect_transfer_id TEXT DEFAULT '',
         status TEXT NOT NULL DEFAULT 'pending',
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
+
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='platform_fee_cents') THEN
+          ALTER TABLE purchases ADD COLUMN platform_fee_cents INTEGER DEFAULT 0;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='artist_payout_cents') THEN
+          ALTER TABLE purchases ADD COLUMN artist_payout_cents INTEGER DEFAULT 0;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='stripe_connect_transfer_id') THEN
+          ALTER TABLE purchases ADD COLUMN stripe_connect_transfer_id TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='stripe_connect_account_id') THEN
+          ALTER TABLE artists ADD COLUMN stripe_connect_account_id TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='stripe_connect_onboarded') THEN
+          ALTER TABLE artists ADD COLUMN stripe_connect_onboarded BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
 
       CREATE TABLE IF NOT EXISTS referrals (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
