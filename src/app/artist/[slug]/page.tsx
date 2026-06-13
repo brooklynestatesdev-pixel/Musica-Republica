@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import TrackCard from '@/components/TrackCard'
 import AvatarImage from '@/components/AvatarImage'
+import FollowButton from '@/components/FollowButton'
+import ShareButtons from '@/components/ShareButtons'
 import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
@@ -26,6 +28,7 @@ export default function ArtistProfilePage() {
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
 
   useEffect(() => {
     fetch(`/api/artist/${slug}`)
@@ -53,6 +56,7 @@ export default function ArtistProfilePage() {
   )
 
   const { artist, tracks } = data
+  const profileUrl = typeof window !== 'undefined' ? window.location.href : `https://musicarepublica.com/artist/${slug}`
 
   const hasSocials = artist.socialInstagram || artist.socialFacebook || artist.socialTwitter || artist.socialTiktok
   const hasPlatforms = artist.youtubeUrl || artist.spotifyUrl || artist.appleMusicUrl || artist.websiteUrl
@@ -70,10 +74,10 @@ export default function ArtistProfilePage() {
 
         <div className="max-w-5xl mx-auto relative z-10">
           <div className="flex items-start gap-6 flex-wrap">
+            {/* Avatar */}
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden flex-shrink-0 relative"
               style={{ background: 'linear-gradient(135deg,rgba(26,42,108,0.6),rgba(124,58,237,0.5))', border: '2px solid rgba(124,58,237,0.25)' }}>
               <AvatarImage src={artist.avatarUrl} alt={artist.artistName} initials={artist.artistName} className="text-4xl font-bold" />
-              {/* Founding badge overlay */}
               {artist.foundingArtist && (
                 <div className="absolute bottom-0 right-0 w-7 h-7 rounded-full flex items-center justify-center"
                   style={{ background: 'linear-gradient(135deg,#92400e,#d97706)', border: '2px solid #07091a' }}>
@@ -84,6 +88,7 @@ export default function ArtistProfilePage() {
               )}
             </div>
 
+            {/* Info */}
             <div className="flex-1 min-w-0 pt-1">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <h1 className="font-display font-bold text-3xl md:text-4xl text-mr-white">{artist.artistName}</h1>
@@ -105,13 +110,19 @@ export default function ArtistProfilePage() {
                 <span className="text-sm text-mr-muted">Joined {formatDate(artist.createdAt)}</span>
                 <span className="text-sm text-mr-muted">·</span>
                 <span className="text-sm text-mr-muted">{tracks.length} track{tracks.length !== 1 ? 's' : ''}</span>
+                {artist.followerCount > 0 && (
+                  <>
+                    <span className="text-sm text-mr-muted">·</span>
+                    <span className="text-sm text-mr-muted">{artist.followerCount.toLocaleString()} follower{artist.followerCount !== 1 ? 's' : ''}</span>
+                  </>
+                )}
               </div>
 
               {artist.bio && <p className="text-[0.9375rem] text-mr-muted leading-relaxed max-w-xl mb-4">{artist.bio}</p>}
 
               {/* Social + platform links */}
               {(hasSocials || hasPlatforms) && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 mb-4">
                   {artist.socialInstagram && <SocialLink href={artist.socialInstagram} label="Instagram" icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>} />}
                   {artist.socialFacebook && <SocialLink href={artist.socialFacebook} label="Facebook" icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>} />}
                   {artist.socialTwitter && <SocialLink href={artist.socialTwitter} label="X / Twitter" icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>} />}
@@ -122,8 +133,31 @@ export default function ArtistProfilePage() {
                   {artist.websiteUrl && <SocialLink href={artist.websiteUrl} label="Website" icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>} />}
                 </div>
               )}
+
+              {/* Follow + Share row */}
+              <div className="flex flex-wrap items-center gap-3 mt-2">
+                <FollowButton artistId={artist.id} artistSlug={artist.slug} />
+                <button
+                  onClick={() => setShareOpen(v => !v)}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all"
+                  style={{ background: 'rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.1)' }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                  </svg>
+                  Share
+                </button>
+              </div>
             </div>
           </div>
+
+          {/* Inline share panel */}
+          {shareOpen && (
+            <div className="mt-5 max-w-lg">
+              <ShareButtons url={profileUrl} artistName={artist.artistName} />
+            </div>
+          )}
         </div>
       </section>
 
@@ -145,6 +179,12 @@ export default function ArtistProfilePage() {
             </div>
           </>
         )}
+
+        {/* Share section below tracks */}
+        <div className="mt-10">
+          <h3 className="font-display font-semibold text-base mb-3 text-mr-white">Help {artist.artistName} grow</h3>
+          <ShareButtons url={profileUrl} artistName={artist.artistName} compact />
+        </div>
       </main>
       <Footer />
     </div>

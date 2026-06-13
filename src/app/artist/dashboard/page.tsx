@@ -77,6 +77,41 @@ export default function DashboardPage() {
         ))}
       </div>
 
+      {/* Followers card */}
+      <div className="card p-5 mb-8" style={{ border: '1px solid rgba(96,165,250,0.2)', background: 'rgba(96,165,250,0.03)' }}>
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2" className="flex-shrink-0">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              <h3 className="font-semibold text-[0.9375rem]" style={{ color: '#60a5fa' }}>Your Followers</h3>
+            </div>
+            <p className="text-sm text-mr-muted mb-3 leading-relaxed">
+              Fans who follow you receive in-app notifications when you upload music or post announcements.
+            </p>
+            <div className="flex gap-4">
+              <div>
+                <p className="font-display font-bold text-2xl" style={{ color: '#60a5fa' }}>{(stats.followerCount ?? 0).toLocaleString()}</p>
+                <p className="text-xs text-mr-muted">Total</p>
+              </div>
+              <div>
+                <p className="font-display font-bold text-2xl" style={{ color: '#4ade80' }}>{stats.newFollowers ?? 0}</p>
+                <p className="text-xs text-mr-muted">New (30d)</p>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col gap-2 flex-shrink-0">
+            <Link href="/artist/dashboard/followers" className="btn-secondary py-2 px-4 w-auto text-sm text-center">View followers</Link>
+            <Link href="/artist/dashboard/announcements" className="py-2 px-4 rounded-lg text-sm font-medium text-center transition-all"
+              style={{ background: 'rgba(96,165,250,0.1)', color: '#60a5fa', border: '1px solid rgba(96,165,250,0.2)' }}>
+              Post announcement
+            </Link>
+          </div>
+        </div>
+      </div>
+
       {/* Referral card */}
       <div className="card p-5 mb-8" style={{ border: '1px solid rgba(124,58,237,0.2)', background: 'rgba(124,58,237,0.04)' }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">

@@ -1,7 +1,10 @@
 {
   "/page": "app/page.js",
-  "/ref/[code]/page": "app/ref/[code]/page.js",
+  "/artist/[slug]/page": "app/artist/[slug]/page.js",
+  "/api/artist/[slug]/route": "app/api/artist/[slug]/route.js",
+  "/api/follow/route": "app/api/follow/route.js",
+  "/login/page": "app/login/page.js",
+  "/api/announcements/route": "app/api/announcements/route.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/api/signup/route": "app/api/signup/route.js",
-  "/signup/artist/page": "app/signup/artist/page.js"
+  "/artist/dashboard/followers/page": "app/artist/dashboard/followers/page.js"
 }

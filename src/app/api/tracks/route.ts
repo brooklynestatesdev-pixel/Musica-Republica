@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { tracks, artists } from '@/lib/db/schema'
-import { eq, desc, ilike, or } from 'drizzle-orm'
+import { eq, desc } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notifyFollowers } from '@/lib/notifyFollowers'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
@@ -60,6 +63,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Title and file are required' }, { status: 400 })
     }
 
+    const [artist] = await db
+      .select()
+      .from(artists)
+      .where(eq(artists.id, session.user.artistId!))
+      .limit(1)
+
     const [track] = await db.insert(tracks).values({
       artistId: session.user.artistId!,
       title,
@@ -69,6 +78,16 @@ export async function POST(req: NextRequest) {
       fileUrl,
       coverUrl: coverUrl || '',
     }).returning()
+
+    // Notify followers (fire-and-forget)
+    if (artist) {
+      notifyFollowers(
+        artist.id,
+        'new_track',
+        `🎵 ${artist.artistName} just released "${title}" — listen now!`,
+        `/track/${track.id}`
+      ).catch(() => {})
+    }
 
     return NextResponse.json(track)
   } catch (err: any) {

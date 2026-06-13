@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { artists, tracks, referrals, referralCommissions, users } from '@/lib/db/schema'
-import { eq, desc } from 'drizzle-orm'
+import { artists, tracks, referrals, referralCommissions, users, follows } from '@/lib/db/schema'
+import { eq, desc, count } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { notifyFollowers } from '@/lib/notifyFollowers'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,6 @@ export async function GET() {
     .where(eq(referrals.referrerArtistId, artist.id))
     .orderBy(desc(referrals.createdAt))
 
-  // Multi-level referral commissions with triggering user info
   const commissions = await db
     .select({
       id: referralCommissions.id,
@@ -51,6 +51,30 @@ export async function GET() {
     .where(eq(referralCommissions.recipientArtistId, artist.id))
     .orderBy(desc(referralCommissions.createdAt))
 
+  // Followers
+  const followerRows = await db
+    .select({
+      id: follows.id,
+      fanUserId: follows.fanUserId,
+      followedAt: follows.createdAt,
+      fullName: users.fullName,
+      email: users.email,
+    })
+    .from(follows)
+    .leftJoin(users, eq(follows.fanUserId, users.id))
+    .where(eq(follows.artistId, artist.id))
+    .orderBy(desc(follows.createdAt))
+    .limit(50)
+
+  const [{ value: followerCount }] = await db
+    .select({ value: count() })
+    .from(follows)
+    .where(eq(follows.artistId, artist.id))
+
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const newFollowers = followerRows.filter(f => new Date(f.followedAt) > thirtyDaysAgo).length
+
+  // Referral stats
   const totalCommissionsPence = commissions.reduce((s, c) => s + c.amountPence, 0)
   const pendingCommissionsPence = commissions.filter(c => c.status === 'pending').reduce((s, c) => s + c.amountPence, 0)
   const paidCommissionsPence = commissions.filter(c => c.status === 'paid').reduce((s, c) => s + c.amountPence, 0)
@@ -60,11 +84,8 @@ export async function GET() {
   const l2 = commissions.filter(c => c.level === 2).length
   const l3 = commissions.filter(c => c.level === 3).length
 
-  // New referrals in last 30 days
-  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
   const newReferrals = myReferrals.filter(r => new Date(r.createdAt) > thirtyDaysAgo).length
 
-  // Profile completeness
   const completeness = computeCompleteness(artist)
 
   return NextResponse.json({
@@ -72,6 +93,7 @@ export async function GET() {
     tracks: myTracks,
     referrals: myReferrals,
     commissions,
+    followers: followerRows,
     stats: {
       trackCount: myTracks.length,
       totalPlays: myTracks.reduce((s, t) => s + (t.playCount || 0), 0),
@@ -85,6 +107,8 @@ export async function GET() {
       totalCommissionsPence,
       pendingCommissionsPence,
       paidCommissionsPence,
+      followerCount: Number(followerCount),
+      newFollowers,
       completeness,
     },
   })
@@ -95,6 +119,9 @@ export async function PATCH(req: NextRequest) {
   if (!session || session.user.role !== 'artist') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const [artist] = await db.select().from(artists).where(eq(artists.userId, session.user.id)).limit(1)
+  if (!artist) return NextResponse.json({ error: 'Artist not found' }, { status: 404 })
 
   const body = await req.json()
   const {
@@ -121,6 +148,16 @@ export async function PATCH(req: NextRequest) {
     .set(updateData)
     .where(eq(artists.userId, session.user.id))
     .returning()
+
+  // Notify followers of profile update (fire-and-forget)
+  if (Object.keys(updateData).length > 0) {
+    notifyFollowers(
+      artist.id,
+      'profile_update',
+      `✨ ${artist.artistName} updated their profile.`,
+      `/artist/${artist.slug}`
+    ).catch(() => {})
+  }
 
   return NextResponse.json(updated)
 }

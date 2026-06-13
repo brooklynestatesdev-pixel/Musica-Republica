@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { artists, tracks } from '@/lib/db/schema'
-import { eq, desc } from 'drizzle-orm'
+import { artists, tracks, follows } from '@/lib/db/schema'
+import { eq, desc, count } from 'drizzle-orm'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
   const [artist] = await db
@@ -18,5 +20,13 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     .where(eq(tracks.artistId, artist.id))
     .orderBy(desc(tracks.createdAt))
 
-  return NextResponse.json({ artist, tracks: artistTracks.filter(t => t.isPublished) })
+  const [{ value: followerCount }] = await db
+    .select({ value: count() })
+    .from(follows)
+    .where(eq(follows.artistId, artist.id))
+
+  return NextResponse.json({
+    artist: { ...artist, followerCount: Number(followerCount) },
+    tracks: artistTracks.filter(t => t.isPublished),
+  })
 }

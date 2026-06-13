@@ -27,6 +27,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <DashNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
             <DashNav href="/artist/dashboard/upload" label="Upload Track" icon={<UploadIcon />} />
             <DashNav href="/artist/dashboard/earnings" label="Earnings" icon={<EarningsIcon />} />
+            <DashNav href="/artist/dashboard/followers" label="Followers" icon={<FollowersIcon />} />
+            <DashNav href="/artist/dashboard/announcements" label="Announcements" icon={<AnnouncementIcon />} />
             <DashNav href="/artist/dashboard/referrals" label="Referrals" icon={<ReferralIcon />} />
             <DashNav href="/artist/dashboard/profile" label="Edit Profile" icon={<ProfileIcon />} />
             {artist?.foundingArtist && (
@@ -44,9 +46,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex" style={{ background: 'rgba(14,18,41,0.97)', borderTop: '1px solid #1e2445', backdropFilter: 'blur(12px)' }}>
           <MobileNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
           <MobileNav href="/artist/dashboard/upload" label="Upload" icon={<UploadIcon />} />
-          <MobileNav href="/artist/dashboard/earnings" label="Earnings" icon={<EarningsIcon />} />
+          <MobileNav href="/artist/dashboard/followers" label="Followers" icon={<FollowersIcon />} />
+          <MobileNav href="/artist/dashboard/announcements" label="Announce" icon={<AnnouncementIcon />} />
           <MobileNav href="/artist/dashboard/referrals" label="Referrals" icon={<ReferralIcon />} />
-          <MobileNav href="/artist/dashboard/profile" label="Profile" icon={<ProfileIcon />} />
         </div>
 
         <main className="flex-1 min-w-0 pb-20 md:pb-0">{children}</main>
@@ -92,4 +94,10 @@ function ProfileIcon() {
 }
 function StarIcon() {
   return <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+}
+function FollowersIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+}
+function AnnouncementIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" width="16" height="16"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
 }

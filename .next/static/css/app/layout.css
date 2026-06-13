@@ -773,11 +773,17 @@ textarea.mr-input,
 .inset-0 {
   inset: 0px;
 }
+.-right-1 {
+  right: -0.25rem;
+}
 .-right-2 {
   right: -0.5rem;
 }
 .-right-2\.5 {
   right: -0.625rem;
+}
+.-top-1 {
+  top: -0.25rem;
 }
 .-top-2 {
   top: -0.5rem;
@@ -820,12 +826,6 @@ textarea.mr-input,
 }
 .top-full {
   top: 100%;
-}
-.-right-1 {
-  right: -0.25rem;
-}
-.-top-1 {
-  top: -0.25rem;
 }
 .z-10 {
   z-index: 10;
@@ -904,6 +904,12 @@ textarea.mr-input,
 .ml-1 {
   margin-left: 0.25rem;
 }
+.ml-2 {
+  margin-left: 0.5rem;
+}
+.ml-auto {
+  margin-left: auto;
+}
 .mt-0\.5 {
   margin-top: 0.125rem;
 }
@@ -940,11 +946,8 @@ textarea.mr-input,
 .mt-8 {
   margin-top: 2rem;
 }
-.ml-auto {
-  margin-left: auto;
-}
-.ml-2 {
-  margin-left: 0.5rem;
+.mt-10 {
+  margin-top: 2.5rem;
 }
 .block {
   display: block;
@@ -1123,6 +1126,9 @@ textarea.mr-input,
 .w-8 {
   width: 2rem;
 }
+.w-80 {
+  width: 20rem;
+}
 .w-9 {
   width: 2.25rem;
 }
@@ -1132,8 +1138,8 @@ textarea.mr-input,
 .w-full {
   width: 100%;
 }
-.w-80 {
-  width: 20rem;
+.w-28 {
+  width: 7rem;
 }
 .min-w-0 {
   min-width: 0px;
@@ -1179,6 +1185,9 @@ textarea.mr-input,
 }
 .flex-shrink-0 {
   flex-shrink: 0;
+}
+.grow {
+  flex-grow: 1;
 }
 .-translate-x-1\/2 {
   --tw-translate-x: -50%;
@@ -1428,6 +1437,12 @@ textarea.mr-input,
 .border-dashed {
   border-style: dashed;
 }
+.border-amber-800\/40 {
+  border-color: rgb(146 64 14 / 0.4);
+}
+.border-blue-800\/40 {
+  border-color: rgb(30 64 175 / 0.4);
+}
 .border-green-800\/40 {
   border-color: rgb(22 101 52 / 0.4);
 }
@@ -1439,21 +1454,18 @@ textarea.mr-input,
   --tw-border-opacity: 1;
   border-color: rgb(124 58 237 / var(--tw-border-opacity));
 }
+.border-mr-purple-lt {
+  --tw-border-opacity: 1;
+  border-color: rgb(157 92 247 / var(--tw-border-opacity));
+}
 .border-mr-purple\/20 {
   border-color: rgb(124 58 237 / 0.2);
 }
 .border-mr-purple\/50 {
   border-color: rgb(124 58 237 / 0.5);
 }
-.border-amber-800\/40 {
-  border-color: rgb(146 64 14 / 0.4);
-}
-.border-blue-800\/40 {
-  border-color: rgb(30 64 175 / 0.4);
-}
-.border-mr-purple-lt {
-  --tw-border-opacity: 1;
-  border-color: rgb(157 92 247 / var(--tw-border-opacity));
+.border-current {
+  border-color: currentColor;
 }
 .border-t-transparent {
   border-top-color: transparent;
@@ -1462,11 +1474,17 @@ textarea.mr-input,
   --tw-bg-opacity: 1;
   background-color: rgb(245 158 11 / var(--tw-bg-opacity));
 }
+.bg-amber-900\/30 {
+  background-color: rgb(120 53 15 / 0.3);
+}
 .bg-black\/0 {
   background-color: rgb(0 0 0 / 0);
 }
 .bg-black\/50 {
   background-color: rgb(0 0 0 / 0.5);
+}
+.bg-blue-900\/30 {
+  background-color: rgb(30 58 138 / 0.3);
 }
 .bg-green-900\/30 {
   background-color: rgb(20 83 45 / 0.3);
@@ -1506,12 +1524,6 @@ textarea.mr-input,
 }
 .bg-transparent {
   background-color: transparent;
-}
-.bg-amber-900\/30 {
-  background-color: rgb(120 53 15 / 0.3);
-}
-.bg-blue-900\/30 {
-  background-color: rgb(30 58 138 / 0.3);
 }
 .bg-gradient-to-br {
   background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
@@ -1690,6 +1702,9 @@ textarea.mr-input,
 .pb-7 {
   padding-bottom: 1.75rem;
 }
+.pl-4 {
+  padding-left: 1rem;
+}
 .pl-7 {
   padding-left: 1.75rem;
 }
@@ -1716,9 +1731,6 @@ textarea.mr-input,
 }
 .pt-8 {
   padding-top: 2rem;
-}
-.pl-4 {
-  padding-left: 1rem;
 }
 .text-left {
   text-align: left;
@@ -1860,6 +1872,10 @@ textarea.mr-input,
   --tw-text-opacity: 1;
   color: rgb(0 0 0 / var(--tw-text-opacity));
 }
+.text-blue-400 {
+  --tw-text-opacity: 1;
+  color: rgb(96 165 250 / var(--tw-text-opacity));
+}
 .text-green-400 {
   --tw-text-opacity: 1;
   color: rgb(74 222 128 / var(--tw-text-opacity));
@@ -1927,9 +1943,9 @@ textarea.mr-input,
   --tw-text-opacity: 1;
   color: rgb(255 255 255 / var(--tw-text-opacity));
 }
-.text-blue-400 {
+.text-red-400 {
   --tw-text-opacity: 1;
-  color: rgb(96 165 250 / var(--tw-text-opacity));
+  color: rgb(248 113 113 / var(--tw-text-opacity));
 }
 .underline {
   text-decoration-line: underline;
@@ -2145,6 +2161,12 @@ audio {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
+.hover\:scale-\[1\.02\]:hover {
+  --tw-scale-x: 1.02;
+  --tw-scale-y: 1.02;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
 .hover\:border-mr-blue\/30:hover {
   border-color: rgb(37 99 235 / 0.3);
 }
@@ -2236,6 +2258,10 @@ audio {
 
 .disabled\:opacity-50:disabled {
   opacity: 0.5;
+}
+
+.disabled\:opacity-60:disabled {
+  opacity: 0.6;
 }
 
 .group:hover .group-hover\:scale-100 {
