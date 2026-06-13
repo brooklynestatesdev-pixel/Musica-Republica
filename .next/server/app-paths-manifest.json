@@ -1,10 +1,11 @@
 {
   "/page": "app/page.js",
-  "/artist/[slug]/page": "app/artist/[slug]/page.js",
-  "/api/artist/[slug]/route": "app/api/artist/[slug]/route.js",
-  "/api/follow/route": "app/api/follow/route.js",
-  "/login/page": "app/login/page.js",
-  "/api/announcements/route": "app/api/announcements/route.js",
+  "/browse/page": "app/browse/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/artist/dashboard/followers/page": "app/artist/dashboard/followers/page.js"
+  "/founding-artists/page": "app/founding-artists/page.js",
+  "/roadmap/page": "app/roadmap/page.js",
+  "/api/curated/route": "app/api/curated/route.js",
+  "/about/page": "app/about/page.js",
+  "/promoters/page": "app/promoters/page.js",
+  "/api/leaderboard/route": "app/api/leaderboard/route.js"
 }

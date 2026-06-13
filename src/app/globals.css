@@ -30,6 +30,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.68;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 @layer components {

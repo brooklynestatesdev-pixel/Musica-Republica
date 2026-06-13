@@ -112,6 +112,17 @@ export default function RoadmapPage() {
         </div>
       </section>
 
+      <style>{`
+        @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        @media (max-width: 767px) {
+          .mr-rm-features { margin-left: 0 !important; }
+          .mr-rm-quote { padding: 28px 20px !important; }
+          .mr-rm-cta { padding: 36px 20px !important; }
+          .mr-rm-cta-btns { flex-direction: column !important; align-items: stretch !important; }
+          .mr-rm-cta-btns a { justify-content: center !important; text-align: center !important; }
+        }
+      `}</style>
+
       {/* ── Phases ── */}
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '80px 24px 40px' }}>
         {PHASES.map((phase, pi) => {
@@ -149,7 +160,7 @@ export default function RoadmapPage() {
               </div>
 
               {/* Features grid */}
-              <div style={{ marginLeft: 66, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
+              <div className="mr-rm-features" style={{ marginLeft: 66, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
                 {phase.features.map(f => (
                   <div key={f.title} style={{
                     display: 'flex', alignItems: 'flex-start', gap: 14,
@@ -179,7 +190,7 @@ export default function RoadmapPage() {
 
       {/* ── Closing statement ── */}
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 24px 40px' }}>
-        <div style={{
+        <div className="mr-rm-quote" style={{
           background: 'linear-gradient(135deg, rgba(245,158,11,0.08) 0%, rgba(124,58,237,0.08) 100%)',
           border: '1px solid rgba(245,158,11,0.2)',
           borderLeft: '4px solid #f59e0b',
@@ -193,7 +204,7 @@ export default function RoadmapPage() {
         </div>
 
         {/* CTA */}
-        <div style={{
+        <div className="mr-rm-cta" style={{
           background: 'linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(233,30,140,0.10) 100%)',
           border: '1px solid rgba(124,58,237,0.25)',
           borderRadius: 24,
@@ -204,7 +215,7 @@ export default function RoadmapPage() {
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.62)', marginBottom: 32, lineHeight: 1.65 }}>
             Founding Artists get direct input on our product roadmap. Apply now and help us build the platform that music deserves.
           </p>
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="mr-rm-cta-btns" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/founding-artists" style={{
               display: 'inline-flex', alignItems: 'center', height: 52,
               padding: '0 36px', borderRadius: 12,
@@ -227,7 +238,6 @@ export default function RoadmapPage() {
         </div>
       </div>
 
-      <style>{`@keyframes pulseDot { 0%,100% { opacity:1 } 50% { opacity:0.4 } }`}</style>
       <Footer />
     </div>
   )

@@ -7,6 +7,13 @@ import Footer from '@/components/Footer'
 export default function AboutPage() {
   return (
     <div className="min-h-screen" style={{ background: '#0a0a0f', color: '#fff' }}>
+      <style>{`
+        @media (max-width: 767px) {
+          .mr-about-2col { grid-template-columns: 1fr !important; gap: 32px !important; }
+          .mr-about-cta-btns { flex-direction: column !important; align-items: stretch !important; }
+          .mr-about-cta-btns a { justify-content: center !important; text-align: center !important; }
+        }
+      `}</style>
 
       {/* ── Hero ── */}
       <section style={{ position: 'relative', overflow: 'hidden', padding: '120px 24px 100px', textAlign: 'center' }}>
@@ -28,8 +35,8 @@ export default function AboutPage() {
       </section>
 
       {/* ── Why independent music needs a new home ── */}
-      <section style={{ maxWidth: 860, margin: '0 auto', padding: '80px 32px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
+      <section style={{ maxWidth: 860, margin: '0 auto', padding: '80px 24px' }}>
+        <div className="mr-about-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
           <div>
             <p style={{ fontSize: 13, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 18 }}>The Problem</p>
             <h2 style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', fontWeight: 800, lineHeight: 1.12, letterSpacing: '-0.02em', marginBottom: 24 }}>
@@ -86,8 +93,8 @@ export default function AboutPage() {
       </section>
 
       {/* ── Why now matters ── */}
-      <section style={{ maxWidth: 860, margin: '0 auto', padding: '80px 32px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
+      <section style={{ maxWidth: 860, margin: '0 auto', padding: '80px 24px' }}>
+        <div className="mr-about-2col" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
           <div style={{
             background: 'linear-gradient(135deg, rgba(233,30,140,0.08) 0%, rgba(124,58,237,0.08) 100%)',
             border: '1px solid rgba(233,30,140,0.2)',
@@ -181,7 +188,7 @@ export default function AboutPage() {
           <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.65)', lineHeight: 1.65, marginBottom: 44 }}>
             The first 1,000 Founding Artists will shape what Musica Republica becomes. This is your invitation to be part of something before it becomes history.
           </p>
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="mr-about-cta-btns" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/founding-artists" style={{
               display: 'inline-flex', alignItems: 'center', height: 58,
               padding: '0 44px', borderRadius: 14,

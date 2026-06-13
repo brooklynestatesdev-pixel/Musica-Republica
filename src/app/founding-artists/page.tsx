@@ -112,6 +112,17 @@ export default function FoundingArtistsPage() {
       <style>{`
         @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.35} }
         @keyframes slotGlow { 0%,100%{box-shadow:0 0 20px rgba(233,30,140,0.3)} 50%{box-shadow:0 0 40px rgba(233,30,140,0.6)} }
+        @media (max-width: 767px) {
+          .mr-fa-counter { padding: 24px 20px !important; }
+          .mr-fa-counter-num { font-size: 56px !important; }
+          .mr-fa-bar { width: min(200px, 70vw) !important; }
+          .mr-fa-revenue { padding: 36px 24px !important; }
+          .mr-fa-form-card { padding: 32px 20px !important; }
+          .mr-fa-success { padding: 36px 20px !important; }
+          .mr-fa-row { grid-template-columns: 1fr !important; }
+          .mr-fa-cta-btns { flex-direction: column !important; align-items: stretch !important; }
+          .mr-fa-cta-btns a { justify-content: center !important; text-align: center !important; }
+        }
       `}</style>
 
       {/* ── Hero ── */}
@@ -141,7 +152,7 @@ export default function FoundingArtistsPage() {
           </p>
 
           {/* ── Slot Counter ── */}
-          <div ref={counterRef} style={{
+          <div ref={counterRef} className="mr-fa-counter" style={{
             display: 'inline-flex', flexDirection: 'column', alignItems: 'center',
             background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(233,30,140,0.3)',
             borderRadius: 24, padding: '32px 56px',
@@ -149,7 +160,7 @@ export default function FoundingArtistsPage() {
             marginBottom: 52,
           }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 80, fontWeight: 900, color: '#e91e8c', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+              <span className="mr-fa-counter-num" style={{ fontSize: 80, fontWeight: 900, color: '#e91e8c', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
                 {count.toLocaleString()}
               </span>
             </div>
@@ -157,7 +168,7 @@ export default function FoundingArtistsPage() {
               of 1,000 Founding Artist Slots Remaining
             </p>
             {/* Progress bar */}
-            <div style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+            <div className="mr-fa-bar" style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e91e8c,#f59e0b)', borderRadius: 3, transition: 'width 1s ease' }} />
             </div>
             <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 8 }}>{pct}% of founding spots claimed</p>
@@ -194,7 +205,7 @@ export default function FoundingArtistsPage() {
 
       {/* ── Revenue ── */}
       <section style={{ margin: '0 24px 80px', maxWidth: 900, marginLeft: 'auto', marginRight: 'auto' }}>
-        <div style={{
+        <div className="mr-fa-revenue" style={{
           background: 'linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(233,30,140,0.10) 100%)',
           border: '1px solid rgba(124,58,237,0.3)',
           borderRadius: 24, padding: '56px 48px', textAlign: 'center',
@@ -242,7 +253,7 @@ export default function FoundingArtistsPage() {
             </div>
           </div>
         ) : (
-          <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
+          <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
             {error && (
               <div style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 28, color: '#fca5a5', fontSize: 14 }}>
                 {error}

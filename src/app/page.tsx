@@ -69,7 +69,7 @@ function SlotCounter() {
   const pct = Math.round(((SLOTS_TOTAL - SLOTS_REMAINING) / SLOTS_TOTAL) * 100)
 
   return (
-    <div ref={ref} style={{
+    <div ref={ref} className="mr-slot-counter" style={{
       display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 10,
       background: 'rgba(10,5,20,0.55)', backdropFilter: 'blur(8px)',
       border: '1px solid rgba(233,30,140,0.35)', borderRadius: 20,
@@ -82,7 +82,7 @@ function SlotCounter() {
       <p style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.6)', margin: 0, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
         Founding Artist Slots Remaining
       </p>
-      <div style={{ width: 200, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+      <div className="mr-slot-bar" style={{ width: 200, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e91e8c,#f59e0b)', borderRadius: 2 }} />
       </div>
     </div>
@@ -102,6 +102,18 @@ export default function HomePage() {
         @keyframes heroLogoFloat  { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
         @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.35} }
         @keyframes activitySlide { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
+        @media (max-width: 767px) {
+          .mr-df-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .mr-cta1-grid { grid-template-columns: 1fr !important; gap: 36px !important; }
+          .mr-ai-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .mr-hero-logo-wrap { width: 140px !important; height: 140px !important; }
+          .mr-hero-logo-img { width: 140px !important; height: 132px !important; }
+          .mr-hero-btns { flex-direction: column !important; align-items: stretch !important; }
+          .mr-hero-btns a { justify-content: center !important; width: 100% !important; padding: 0 24px !important; }
+          .mr-slot-counter { padding: 18px 20px !important; }
+          .mr-slot-bar { width: min(180px, 72vw) !important; }
+          .mr-stats3 { grid-template-columns: repeat(3,1fr) !important; gap: 12px !important; }
+        }
       `}</style>
 
       {/* ═══ 1. HERO ═══ */}
@@ -121,10 +133,11 @@ export default function HomePage() {
         }}>
 
           {/* Logo */}
-          <div style={{ position: 'relative', width: 200, height: 200, margin: '0 auto 40px', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'heroLogoFloat 5.5s ease-in-out infinite' }}>
+          <div className="mr-hero-logo-wrap" style={{ position: 'relative', width: 200, height: 200, margin: '0 auto 40px', display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'heroLogoFloat 5.5s ease-in-out infinite' }}>
             <div style={{ position: 'absolute', inset: -60, borderRadius: '50%', background: 'radial-gradient(circle, rgba(26,80,180,0.35) 0%, rgba(26,80,180,0.12) 45%, transparent 72%)', animation: 'heroGlowPulse 4.5s ease-in-out infinite' }} />
             <div style={{ position: 'absolute', inset: -4, borderRadius: 18, border: '2px solid transparent', background: 'linear-gradient(rgba(0,0,0,0) 0 0) padding-box, conic-gradient(from 0deg, #9b30d9, #1e5fbb, #00afc8, #28a745, #f07800, #e63a2f, #9b30d9) border-box', animation: 'heroRingRotate 8s linear infinite', opacity: 0.7 }} />
             <Image src="/logo.png" alt="Musica Republica" width={200} height={188} quality={100} priority
+              className="mr-hero-logo-img"
               style={{ objectFit: 'contain', width: 200, height: 188, position: 'relative', zIndex: 2, borderRadius: 16, boxShadow: '0 0 32px 8px rgba(26,80,180,0.45), 0 0 64px 20px rgba(26,80,180,0.18)' }} />
           </div>
 
@@ -155,7 +168,7 @@ export default function HomePage() {
           </div>
 
           {/* CTAs */}
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 52 }}>
+          <div className="mr-hero-btns" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 52 }}>
             <Link href="/founding-artists" style={{
               display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 42px', borderRadius: 14,
               background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
@@ -311,12 +324,12 @@ export default function HomePage() {
       </section>
 
       {/* ═══ 6. DIRECT-TO-FAN ═══ */}
-      <section style={{ position: 'relative', padding: '120px 0', overflow: 'hidden' }}>
+      <section style={{ position: 'relative', padding: '80px 0', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', inset: 0 }}>
           <Image src="/images/image_waveform.jpg" alt="" fill style={{ objectFit: 'cover', objectPosition: 'center' }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to right, rgba(10,5,20,0.93) 0%, rgba(10,5,20,0.72) 45%, rgba(10,5,20,0.18) 100%)' }} />
         </div>
-        <div style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '0 40px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }}>
+        <div className="mr-df-grid" style={{ position: 'relative', zIndex: 2, maxWidth: 1200, margin: '0 auto', padding: '0 24px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center' }}>
           <FadeIn>
             <p style={{ fontSize: 13, letterSpacing: '0.25em', textTransform: 'uppercase', fontWeight: 700, color: '#f59e0b', marginBottom: 18 }}>Distribution</p>
             <h2 style={{ fontSize: 'clamp(34px, 4.5vw, 60px)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: 24 }}>
@@ -388,7 +401,7 @@ export default function HomePage() {
         <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 900, height: 500, background: 'radial-gradient(ellipse, rgba(245,158,11,0.10) 0%, transparent 65%)', pointerEvents: 'none' }} />
         <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 1, background: 'linear-gradient(90deg, transparent, rgba(245,158,11,0.4), transparent)' }} />
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
+          <div className="mr-cta1-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
             <FadeIn>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 100, padding: '6px 18px', marginBottom: 28 }}>
                 <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#f59e0b' }} />
@@ -474,7 +487,7 @@ export default function HomePage() {
           <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 800, height: 500, background: 'radial-gradient(ellipse, rgba(124,58,237,0.14) 0%, transparent 65%)' }} />
           <div style={{ position: 'absolute', top: '20%', right: '10%', width: 300, height: 300, background: 'radial-gradient(ellipse, rgba(6,182,212,0.07) 0%, transparent 65%)' }} />
         </div>
-        <div style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 72, alignItems: 'center' }}>
+        <div className="mr-ai-grid" style={{ position: 'relative', zIndex: 2, maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 72, alignItems: 'center' }}>
           <FadeIn>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.3)', borderRadius: 100, padding: '6px 18px', marginBottom: 28 }}>
               <span style={{ fontSize: 14 }}>🤖</span>
