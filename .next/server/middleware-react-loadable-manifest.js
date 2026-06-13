@@ -1,1 +1,1 @@
-self.__REACT_LOADABLE_MANIFEST="{}"
+self.__REACT_LOADABLE_MANIFEST='{"components/Providers.tsx -> @/components/MiniPlayer":{"id":4387,"files":["static/chunks/4387.9bbe97f404a5e057.js"]},"components/Providers.tsx -> @/components/PlayerSpacer":{"id":3691,"files":["static/chunks/3691.8718d46663ac5c44.js"]}}';

@@ -1,0 +1,52 @@
+{
+  "version": 4,
+  "routes": {
+    "/api/curated": {
+      "initialHeaders": {
+        "content-type": "application/json",
+        "x-next-cache-tags": "_N_T_/layout,_N_T_/api/layout,_N_T_/api/curated/layout,_N_T_/api/curated/route,_N_T_/api/curated"
+      },
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "Next-Action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": 300,
+      "srcRoute": "/api/curated",
+      "dataRoute": null
+    },
+    "/api/leaderboard": {
+      "initialHeaders": {
+        "content-type": "application/json",
+        "x-next-cache-tags": "_N_T_/layout,_N_T_/api/layout,_N_T_/api/leaderboard/layout,_N_T_/api/leaderboard/route,_N_T_/api/leaderboard"
+      },
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "Next-Action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/api/leaderboard",
+      "dataRoute": null
+    }
+  },
+  "dynamicRoutes": {},
+  "notFoundRoutes": [],
+  "preview": {
+    "previewModeId": "fa66f13038870f92a48401dcfd7d5975",
+    "previewModeSigningKey": "8289c5e71b4e45e03e04b69ea7b97eb9caec6974a0c092adb83e4831fd08fc3e",
+    "previewModeEncryptionKey": "59e4015876719996dec9860ec0e26ef93a63933ba71292f7f4d4f6799b2ec22e"
+  }
+}
