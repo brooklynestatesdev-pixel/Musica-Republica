@@ -13,12 +13,8 @@ const GENRES = ['Hip-Hop', 'R&B', 'Pop', 'Rock', 'Electronic', 'Jazz', 'Classica
 
 function getCookie(name: string): string {
   if (typeof document === 'undefined') return ''
-  const match = document.cookie.match(new RegExp('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
-  return match ? decodeURIComponent(match[2]) : ''
-}
-
-function clearCookie(name: string) {
-  document.cookie = `${name}=; Max-Age=0; path=/`
+  const match = document.cookie.match(new RegExp('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
+  return match ? decodeURIComponent(match[1].trim()) : ''
 }
 
 function SocialDivider() {
@@ -71,26 +67,29 @@ function SocialButtons() {
 function ArtistSignupForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const urlRef = searchParams?.get('ref') || ''
 
-  const [referralCode, setReferralCode] = useState(urlRef)
-  const [referralSource, setReferralSource] = useState<'url' | 'cookie' | 'manual' | ''>( urlRef ? 'url' : '')
+  const [referralCode, setReferralCode] = useState('')
+  const [referralSource, setReferralSource] = useState<'url' | 'cookie' | 'manual' | ''>('')
   const [form, setForm] = useState({
     fullName: '', email: '', password: '', artistName: '', genre: '', bio: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // Pick up referral code from cookie if not in URL
+  // Resolve referral code: URL param takes priority, then cookie, then nothing
   useEffect(() => {
-    if (!referralCode) {
+    const urlRef = searchParams?.get('ref') || ''
+    if (urlRef) {
+      setReferralCode(urlRef)
+      setReferralSource('url')
+    } else {
       const cookieRef = getCookie('mr_ref')
       if (cookieRef) {
         setReferralCode(cookieRef)
         setReferralSource('cookie')
       }
     }
-  }, [])
+  }, [searchParams])
 
   const update = (field: string, val: string) =>
     setForm(prev => ({ ...prev, [field]: val }))
@@ -100,10 +99,16 @@ function ArtistSignupForm() {
     setLoading(true)
     setError('')
 
+    const trimmedCode = referralCode.trim()
+
     const res = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, role: 'artist', referralCode: referralCode.trim() || undefined }),
+      body: JSON.stringify({
+        ...form,
+        role: 'artist',
+        referralCode: trimmedCode || undefined,
+      }),
     })
 
     const data = await res.json()
@@ -113,8 +118,8 @@ function ArtistSignupForm() {
       return
     }
 
-    // Clear referral cookie after successful signup
-    clearCookie('mr_ref')
+    // Clear cookie after successful signup
+    document.cookie = 'mr_ref=; Max-Age=0; Path=/'
 
     const result = await signIn('credentials', {
       email: form.email,

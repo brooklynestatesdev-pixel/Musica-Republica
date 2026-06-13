@@ -1451,6 +1451,10 @@ textarea.mr-input,
 .border-blue-800\/40 {
   border-color: rgb(30 64 175 / 0.4);
 }
+.border-mr-purple-lt {
+  --tw-border-opacity: 1;
+  border-color: rgb(157 92 247 / var(--tw-border-opacity));
+}
 .border-t-transparent {
   border-top-color: transparent;
 }

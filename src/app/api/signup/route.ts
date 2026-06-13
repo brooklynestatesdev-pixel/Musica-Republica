@@ -11,10 +11,28 @@ const COMMISSION_LEVEL_1 = 1500 // £15
 const COMMISSION_LEVEL_2 = 500  // £5
 const COMMISSION_LEVEL_3 = 200  // £2
 
+function parseCookieHeader(cookieHeader: string, name: string): string {
+  const match = cookieHeader.match(new RegExp('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
+  return match ? decodeURIComponent(match[1].trim()) : ''
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { email, password, fullName, role, artistName, genre, bio, referralCode } = body
+    const { email, password, fullName, role, artistName, genre, bio } = body
+    let { referralCode } = body
+
+    // Server-side cookie fallback: if no referralCode in body, read mr_ref cookie from request
+    if (!referralCode) {
+      const cookieHeader = req.headers.get('cookie') || ''
+      const cookieRef = parseCookieHeader(cookieHeader, 'mr_ref')
+      if (cookieRef) {
+        referralCode = cookieRef
+        console.log('[signup] referralCode from cookie:', referralCode)
+      }
+    } else {
+      console.log('[signup] referralCode from body:', referralCode)
+    }
 
     if (!email || !password || !fullName || !role) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
@@ -72,7 +90,10 @@ export async function POST(req: NextRequest) {
       let level3Artist: any = null
 
       if (referralCode) {
-        const [l1] = await db.select().from(artists).where(eq(artists.referralCode, referralCode)).limit(1)
+        const code = String(referralCode).trim()
+        console.log('[signup] looking up referralCode:', code)
+        const [l1] = await db.select().from(artists).where(eq(artists.referralCode, code)).limit(1)
+        console.log('[signup] L1 artist found:', l1 ? l1.artistName : 'none')
         if (l1) {
           referrerArtist = l1
           if (l1.referredBy) {
@@ -100,14 +121,18 @@ export async function POST(req: NextRequest) {
         foundingArtistNumber: foundingNumber,
       }).returning()
 
+      console.log('[signup] created artist:', artist.artistName, '| referredBy:', referrerArtist?.artistName || 'none')
+
       // Record referral + create multi-level commissions + send notifications
       if (referrerArtist && referrerArtist.userId !== user.id) {
         const [referral] = await db.insert(referrals).values({
           referrerArtistId: referrerArtist.id,
           referredUserId: user.id,
-          referralCode,
+          referralCode: String(referralCode).trim(),
           status: 'completed',
         }).returning()
+
+        console.log('[signup] referral created, id:', referral.id)
 
         // Level 1 commission — £15
         await db.insert(referralCommissions).values({
@@ -140,11 +165,10 @@ export async function POST(req: NextRequest) {
             status: 'pending',
           })
 
-          // Notify L2 referrer
           await db.insert(notifications).values({
             recipientUserId: level2Artist.userId,
             type: 'referral',
-            message: `✨ ${artistName} joined through your referral network! You've earned £5 (Level 2).`,
+            message: `✨ ${artistName} joined your referral network! You've earned £5 (Level 2).`,
             relatedUrl: '/artist/dashboard/referrals',
           })
         }
@@ -161,26 +185,26 @@ export async function POST(req: NextRequest) {
             status: 'pending',
           })
 
-          // Notify L3 referrer
           await db.insert(notifications).values({
             recipientUserId: level3Artist.userId,
             type: 'referral',
-            message: `🔗 ${artistName} joined your extended referral network! You've earned £2 (Level 3).`,
+            message: `🔗 ${artistName} joined your extended network! You've earned £2 (Level 3).`,
             relatedUrl: '/artist/dashboard/referrals',
           })
         }
+
+        console.log('[signup] commissions + notifications created for referrer:', referrerArtist.artistName)
       }
     } else if (role === 'fan' && referralCode) {
-      // Track fan referral (no commission — for attribution tracking only)
-      const [referrerArtist] = await db.select().from(artists).where(eq(artists.referralCode, referralCode)).limit(1)
+      const code = String(referralCode).trim()
+      const [referrerArtist] = await db.select().from(artists).where(eq(artists.referralCode, code)).limit(1)
       if (referrerArtist && referrerArtist.userId !== user.id) {
         await db.insert(referrals).values({
           referrerArtistId: referrerArtist.id,
           referredUserId: user.id,
-          referralCode,
+          referralCode: code,
           status: 'completed',
         })
-        // Notify artist that a fan joined through their link
         await db.insert(notifications).values({
           recipientUserId: referrerArtist.userId,
           type: 'referral',
@@ -190,9 +214,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true })
+    // Clear the referral cookie by returning Set-Cookie with Max-Age=0
+    const response = NextResponse.json({ success: true })
+    response.cookies.set('mr_ref', '', { maxAge: 0, path: '/' })
+    return response
   } catch (err: any) {
-    console.error('Signup error:', err)
+    console.error('[signup] error:', err)
     return NextResponse.json({ error: err.message || 'Signup failed' }, { status: 500 })
   }
 }
