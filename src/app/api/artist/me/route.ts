@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { artists, tracks, referrals, referralCommissions, users } from '@/lib/db/schema'
-import { eq, desc, count, sum } from 'drizzle-orm'
+import { eq, desc } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -34,7 +34,7 @@ export async function GET() {
     .where(eq(referrals.referrerArtistId, artist.id))
     .orderBy(desc(referrals.createdAt))
 
-  // Multi-level referral commissions
+  // Multi-level referral commissions with triggering user info
   const commissions = await db
     .select({
       id: referralCommissions.id,
@@ -60,6 +60,10 @@ export async function GET() {
   const l2 = commissions.filter(c => c.level === 2).length
   const l3 = commissions.filter(c => c.level === 3).length
 
+  // New referrals in last 30 days
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const newReferrals = myReferrals.filter(r => new Date(r.createdAt) > thirtyDaysAgo).length
+
   // Profile completeness
   const completeness = computeCompleteness(artist)
 
@@ -74,6 +78,7 @@ export async function GET() {
       totalSales: myTracks.reduce((s, t) => s + (t.salesCount || 0), 0),
       totalEarnings: artist.totalEarnings,
       referralCount: completedReferrals.length,
+      newReferrals,
       l1Referrals: l1,
       l2Referrals: l2,
       l3Referrals: l3,

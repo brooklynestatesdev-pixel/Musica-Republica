@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { db } from '@/lib/db'
 import { artists } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
+import NotificationBell from '@/components/NotificationBell'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await getServerSession(authOptions)
   if (!session || session.user.role !== 'artist') redirect('/login?callbackUrl=/artist/dashboard')
 
-  // Check if founding artist for badge in sidebar
   const [artist] = await db.select({ foundingArtist: artists.foundingArtist, foundingArtistNumber: artists.foundingArtistNumber })
     .from(artists).where(eq(artists.userId, session.user.id)).limit(1)
 
@@ -22,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {/* Sidebar */}
         <aside className="hidden md:block w-56 flex-shrink-0">
           <nav className="flex flex-col gap-1 sticky top-24">
+            <NotificationBell />
             <DashNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
             <DashNav href="/artist/dashboard/upload" label="Upload Track" icon={<UploadIcon />} />
             <DashNav href="/artist/dashboard/earnings" label="Earnings" icon={<EarningsIcon />} />

@@ -2,12 +2,22 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useState, Suspense } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import PasswordInput from '@/components/PasswordInput'
 import PasswordStrength from '@/components/PasswordStrength'
+
+function getCookie(name: string): string {
+  if (typeof document === 'undefined') return ''
+  const match = document.cookie.match(new RegExp('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
+  return match ? decodeURIComponent(match[2]) : ''
+}
+
+function clearCookie(name: string) {
+  document.cookie = `${name}=; Max-Age=0; path=/`
+}
 
 function SocialDivider() {
   return (
@@ -58,9 +68,24 @@ function SocialButtons() {
 
 function FanSignupForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlRef = searchParams?.get('ref') || ''
+
+  const [referralCode, setReferralCode] = useState(urlRef)
+  const [referralSource, setReferralSource] = useState<'url' | 'cookie' | 'manual' | ''>(urlRef ? 'url' : '')
   const [form, setForm] = useState({ fullName: '', email: '', password: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!referralCode) {
+      const cookieRef = getCookie('mr_ref')
+      if (cookieRef) {
+        setReferralCode(cookieRef)
+        setReferralSource('cookie')
+      }
+    }
+  }, [])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -70,7 +95,7 @@ function FanSignupForm() {
     const res = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, role: 'fan' }),
+      body: JSON.stringify({ ...form, role: 'fan', referralCode: referralCode.trim() || undefined }),
     })
 
     const data = await res.json()
@@ -79,6 +104,8 @@ function FanSignupForm() {
       setLoading(false)
       return
     }
+
+    clearCookie('mr_ref')
 
     const result = await signIn('credentials', {
       email: form.email,
@@ -102,16 +129,18 @@ function FanSignupForm() {
           <h1 className="font-display font-bold text-2xl mb-1.5">Join as a fan</h1>
           <p className="text-sm text-mr-muted mb-8">Discover and support independent artists.</p>
 
+          {(referralSource === 'url' || referralSource === 'cookie') && referralCode && (
+            <div className="form-info mb-6">
+              🎉 You were invited by an artist — welcome to Musica Republica!
+            </div>
+          )}
           {error && <div className="form-error mb-6">{error}</div>}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <div>
               <label className="mr-label">Full name</label>
               <input
-                className="mr-input"
-                type="text"
-                autoComplete="name"
-                required
+                className="mr-input" type="text" autoComplete="name" required
                 value={form.fullName}
                 onChange={e => setForm(p => ({ ...p, fullName: e.target.value }))}
                 placeholder="Your name"
@@ -120,10 +149,7 @@ function FanSignupForm() {
             <div>
               <label className="mr-label">Email address</label>
               <input
-                className="mr-input"
-                type="email"
-                autoComplete="email"
-                required
+                className="mr-input" type="email" autoComplete="email" required
                 value={form.email}
                 onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
                 placeholder="you@example.com"
@@ -132,14 +158,23 @@ function FanSignupForm() {
             <div>
               <label className="mr-label">Password</label>
               <PasswordInput
-                required
-                autoComplete="new-password"
-                minLength={8}
+                required autoComplete="new-password" minLength={8}
                 value={form.password}
                 onChange={e => setForm(p => ({ ...p, password: e.target.value }))}
                 placeholder="Minimum 8 characters"
               />
               <PasswordStrength password={form.password} />
+            </div>
+            <div>
+              <label className="mr-label">
+                Referral code <span className="text-mr-muted font-normal text-xs">(optional)</span>
+              </label>
+              <input
+                className="mr-input" type="text"
+                value={referralCode}
+                onChange={e => { setReferralCode(e.target.value); setReferralSource('manual') }}
+                placeholder="Enter a referral code if you have one"
+              />
             </div>
             <button type="submit" disabled={loading} className="btn-primary mt-1">
               {loading ? 'Creating account…' : 'Create account'}

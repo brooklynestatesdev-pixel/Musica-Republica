@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
-import { users, artists, referrals, referralCommissions, mailingList } from '@/lib/db/schema'
-import { eq, count, sql } from 'drizzle-orm'
+import { users, artists, referrals, referralCommissions, mailingList, notifications } from '@/lib/db/schema'
+import { eq, count } from 'drizzle-orm'
 import { toSlug, generateReferralCode } from '@/lib/utils'
 import { randomBytes } from 'crypto'
 
 const FOUNDING_ARTIST_LIMIT = 1000
-// Referral commission amounts in pence (GBP)
 const COMMISSION_LEVEL_1 = 1500 // £15
 const COMMISSION_LEVEL_2 = 500  // £5
 const COMMISSION_LEVEL_3 = 200  // £2
@@ -101,54 +100,93 @@ export async function POST(req: NextRequest) {
         foundingArtistNumber: foundingNumber,
       }).returning()
 
-      // Record referral + create multi-level commissions
-      if (referrerArtist) {
-        // Self-referral guard
-        if (referrerArtist.userId !== user.id) {
-          const [referral] = await db.insert(referrals).values({
-            referrerArtistId: referrerArtist.id,
-            referredUserId: user.id,
-            referralCode,
-            status: 'completed',
-          }).returning()
+      // Record referral + create multi-level commissions + send notifications
+      if (referrerArtist && referrerArtist.userId !== user.id) {
+        const [referral] = await db.insert(referrals).values({
+          referrerArtistId: referrerArtist.id,
+          referredUserId: user.id,
+          referralCode,
+          status: 'completed',
+        }).returning()
 
-          // Level 1 commission — £15
+        // Level 1 commission — £15
+        await db.insert(referralCommissions).values({
+          referralId: referral.id,
+          recipientArtistId: referrerArtist.id,
+          triggeringUserId: user.id,
+          level: 1,
+          amountPence: COMMISSION_LEVEL_1,
+          currency: 'GBP',
+          status: 'pending',
+        })
+
+        // Notify L1 referrer
+        await db.insert(notifications).values({
+          recipientUserId: referrerArtist.userId,
+          type: 'referral',
+          message: `🎉 ${artistName} joined through your referral link! You've earned £15.`,
+          relatedUrl: '/artist/dashboard/referrals',
+        })
+
+        // Level 2 commission — £5
+        if (level2Artist && level2Artist.userId !== user.id) {
           await db.insert(referralCommissions).values({
             referralId: referral.id,
-            recipientArtistId: referrerArtist.id,
+            recipientArtistId: level2Artist.id,
             triggeringUserId: user.id,
-            level: 1,
-            amountPence: COMMISSION_LEVEL_1,
+            level: 2,
+            amountPence: COMMISSION_LEVEL_2,
             currency: 'GBP',
             status: 'pending',
           })
 
-          // Level 2 commission — £5
-          if (level2Artist && level2Artist.userId !== user.id) {
-            await db.insert(referralCommissions).values({
-              referralId: referral.id,
-              recipientArtistId: level2Artist.id,
-              triggeringUserId: user.id,
-              level: 2,
-              amountPence: COMMISSION_LEVEL_2,
-              currency: 'GBP',
-              status: 'pending',
-            })
-          }
-
-          // Level 3 commission — £2
-          if (level3Artist && level3Artist.userId !== user.id) {
-            await db.insert(referralCommissions).values({
-              referralId: referral.id,
-              recipientArtistId: level3Artist.id,
-              triggeringUserId: user.id,
-              level: 3,
-              amountPence: COMMISSION_LEVEL_3,
-              currency: 'GBP',
-              status: 'pending',
-            })
-          }
+          // Notify L2 referrer
+          await db.insert(notifications).values({
+            recipientUserId: level2Artist.userId,
+            type: 'referral',
+            message: `✨ ${artistName} joined through your referral network! You've earned £5 (Level 2).`,
+            relatedUrl: '/artist/dashboard/referrals',
+          })
         }
+
+        // Level 3 commission — £2
+        if (level3Artist && level3Artist.userId !== user.id) {
+          await db.insert(referralCommissions).values({
+            referralId: referral.id,
+            recipientArtistId: level3Artist.id,
+            triggeringUserId: user.id,
+            level: 3,
+            amountPence: COMMISSION_LEVEL_3,
+            currency: 'GBP',
+            status: 'pending',
+          })
+
+          // Notify L3 referrer
+          await db.insert(notifications).values({
+            recipientUserId: level3Artist.userId,
+            type: 'referral',
+            message: `🔗 ${artistName} joined your extended referral network! You've earned £2 (Level 3).`,
+            relatedUrl: '/artist/dashboard/referrals',
+          })
+        }
+      }
+    } else if (role === 'fan' && referralCode) {
+      // Track fan referral (no commission — for attribution tracking only)
+      const [referrerArtist] = await db.select().from(artists).where(eq(artists.referralCode, referralCode)).limit(1)
+      if (referrerArtist && referrerArtist.userId !== user.id) {
+        await db.insert(referrals).values({
+          referrerArtistId: referrerArtist.id,
+          referredUserId: user.id,
+          referralCode,
+          status: 'completed',
+        })
+        // Notify artist that a fan joined through their link
+        await db.insert(notifications).values({
+          recipientUserId: referrerArtist.userId,
+          type: 'referral',
+          message: `👤 ${fullName} joined as a fan through your referral link!`,
+          relatedUrl: '/artist/dashboard/referrals',
+        })
       }
     }
 

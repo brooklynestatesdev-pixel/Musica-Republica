@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
@@ -10,6 +10,16 @@ import PasswordInput from '@/components/PasswordInput'
 import PasswordStrength from '@/components/PasswordStrength'
 
 const GENRES = ['Hip-Hop', 'R&B', 'Pop', 'Rock', 'Electronic', 'Jazz', 'Classical', 'Country', 'Latin', 'Afrobeats', 'Soul', 'Indie', 'Metal', 'Reggae', 'Other']
+
+function getCookie(name: string): string {
+  if (typeof document === 'undefined') return ''
+  const match = document.cookie.match(new RegExp('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
+  return match ? decodeURIComponent(match[2]) : ''
+}
+
+function clearCookie(name: string) {
+  document.cookie = `${name}=; Max-Age=0; path=/`
+}
 
 function SocialDivider() {
   return (
@@ -61,13 +71,26 @@ function SocialButtons() {
 function ArtistSignupForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const referralCode = searchParams?.get('ref')
+  const urlRef = searchParams?.get('ref') || ''
 
+  const [referralCode, setReferralCode] = useState(urlRef)
+  const [referralSource, setReferralSource] = useState<'url' | 'cookie' | 'manual' | ''>( urlRef ? 'url' : '')
   const [form, setForm] = useState({
     fullName: '', email: '', password: '', artistName: '', genre: '', bio: '',
   })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+
+  // Pick up referral code from cookie if not in URL
+  useEffect(() => {
+    if (!referralCode) {
+      const cookieRef = getCookie('mr_ref')
+      if (cookieRef) {
+        setReferralCode(cookieRef)
+        setReferralSource('cookie')
+      }
+    }
+  }, [])
 
   const update = (field: string, val: string) =>
     setForm(prev => ({ ...prev, [field]: val }))
@@ -80,7 +103,7 @@ function ArtistSignupForm() {
     const res = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, role: 'artist', referralCode }),
+      body: JSON.stringify({ ...form, role: 'artist', referralCode: referralCode.trim() || undefined }),
     })
 
     const data = await res.json()
@@ -89,6 +112,9 @@ function ArtistSignupForm() {
       setLoading(false)
       return
     }
+
+    // Clear referral cookie after successful signup
+    clearCookie('mr_ref')
 
     const result = await signIn('credentials', {
       email: form.email,
@@ -112,9 +138,9 @@ function ArtistSignupForm() {
           <h1 className="font-display font-bold text-2xl mb-1.5">Start selling your music</h1>
           <p className="text-sm text-mr-muted mb-8">Create your artist account. Free to join.</p>
 
-          {referralCode && (
+          {(referralSource === 'url' || referralSource === 'cookie') && referralCode && (
             <div className="form-info mb-6">
-              You were referred by a fellow artist. Welcome to Musica Republica!
+              🎉 You were referred by a fellow artist — welcome to Musica Republica!
             </div>
           )}
           {error && <div className="form-error mb-6">{error}</div>}
@@ -154,6 +180,15 @@ function ArtistSignupForm() {
               </label>
               <textarea className="mr-input" rows={3}
                 value={form.bio} onChange={e => update('bio', e.target.value)} placeholder="Tell fans about yourself…" />
+            </div>
+            <div>
+              <label className="mr-label">
+                Referral code <span className="text-mr-muted font-normal text-xs">(optional)</span>
+              </label>
+              <input className="mr-input" type="text"
+                value={referralCode}
+                onChange={e => { setReferralCode(e.target.value); setReferralSource('manual') }}
+                placeholder="Enter a referral code if you have one" />
             </div>
             <button type="submit" disabled={loading} className="btn-primary mt-1">
               {loading ? 'Creating account…' : 'Create artist account'}
