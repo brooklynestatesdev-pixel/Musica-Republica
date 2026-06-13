@@ -255,9 +255,18 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* ── Mobile hamburger ── */}
+        {/* ── Mobile: login + hamburger ── */}
+        <div className="md:hidden flex items-center gap-2">
+          {!session && (
+            <Link
+              href="/login"
+              className="text-[0.875rem] font-medium text-[#8896b8] hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/5 transition-colors"
+            >
+              Login
+            </Link>
+          )}
         <button
-          className="md:hidden p-2 rounded-lg text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors"
+          className="p-2 rounded-lg text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors"
           onClick={() => setMobileOpen(o => !o)}
           aria-label="Toggle navigation"
         >
@@ -273,6 +282,7 @@ export default function Navbar() {
             )}
           </svg>
         </button>
+        </div>
       </div>
 
       {/* ── Mobile drawer ── */}
