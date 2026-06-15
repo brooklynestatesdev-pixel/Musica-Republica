@@ -3,9 +3,12 @@
 export const dynamic = 'force-dynamic'
 
 import { useState, useEffect, useRef } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import Footer from '@/components/Footer'
+import { signIn } from 'next-auth/react'
+import { Suspense } from 'react'
 
 const SLOTS_TOTAL = 1000
 const SLOTS_REMAINING = 847
@@ -49,46 +52,87 @@ function useCountUp(target: number, duration = 1600) {
   return { count, ref }
 }
 
-export default function FoundingArtistsPage() {
+function getCookie(name: string): string {
+  if (typeof document === 'undefined') return ''
+  const match = document.cookie.match(new RegExp('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
+  return match ? decodeURIComponent(match[1].trim()) : ''
+}
+
+function FoundingArtistsInner() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const { count, ref: counterRef } = useCountUp(SLOTS_REMAINING)
   const pct = Math.round(((SLOTS_TOTAL - SLOTS_REMAINING) / SLOTS_TOTAL) * 100)
 
   const [form, setForm] = useState({
-    name: '', genre: '', location: '', musicType: '', bio: '', links: '', email: '', agreed: false,
+    name: '', genre: '', location: '', musicType: '', bio: '', links: '', email: '',
+    password: '', confirmPassword: '', agreed: false,
   })
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [error, setError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
 
   const set = (k: string, v: string | boolean) => setForm(p => ({ ...p, [k]: v }))
+
+  function validatePassword(pw: string, confirm: string) {
+    if (pw.length < 8) return 'Password must be at least 8 characters'
+    if (pw !== confirm) return 'Passwords do not match'
+    return ''
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!form.agreed) { setError('Please confirm you understand this is an early-access founding application.'); return }
+
+    const pwErr = validatePassword(form.password, form.confirmPassword)
+    if (pwErr) { setPasswordError(pwErr); return }
+    setPasswordError('')
+
     setStatus('loading')
     setError('')
-    try {
-      const message = [
-        `Artist / Band Name: ${form.name}`,
-        `Genre(s): ${form.genre}`,
-        `Location: ${form.location}`,
-        `Music Type: ${form.musicType}`,
-        `Bio: ${form.bio}`,
-        form.links ? `Links: ${form.links}` : '',
-      ].filter(Boolean).join('\n\n')
 
-      const res = await fetch('/api/contact', {
+    try {
+      const referralCode = searchParams?.get('ref') || getCookie('mr_ref') || undefined
+
+      const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name,
           email: form.email,
-          message,
-          type: 'founding-artist-application',
-          company: 'Founding Artist Application — Musica Republica',
+          password: form.password,
+          fullName: form.name,
+          role: 'artist',
+          artistName: form.name,
+          genre: form.genre,
+          bio: form.bio,
+          location: form.location,
+          musicType: form.musicType,
+          links: form.links,
+          foundingArtistApplication: true,
+          referralCode,
         }),
       })
-      if (!res.ok) throw new Error()
+
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Something went wrong. Please try again.')
+        setStatus('error')
+        return
+      }
+
       setStatus('success')
+
+      const signInResult = await signIn('credentials', {
+        redirect: false,
+        email: form.email,
+        password: form.password,
+      })
+
+      if (signInResult?.ok) {
+        router.push('/artist/dashboard')
+      } else {
+        router.push('/login?message=Account+created+successfully.+Please+log+in.')
+      }
     } catch {
       setError('Something went wrong. Please try again or email us at build@musicarepublica.com')
       setStatus('error')
@@ -167,7 +211,6 @@ export default function FoundingArtistsPage() {
             <p style={{ fontSize: 16, fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 16px', letterSpacing: '0.06em' }}>
               of 1,000 Founding Artist Slots Remaining
             </p>
-            {/* Progress bar */}
             <div className="mr-fa-bar" style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e91e8c,#f59e0b)', borderRadius: 3, transition: 'width 1s ease' }} />
             </div>
@@ -223,34 +266,26 @@ export default function FoundingArtistsPage() {
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 100, padding: '6px 20px', marginBottom: 24 }}>
             <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#f59e0b', animation: 'pulseDot 2s infinite' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Now Accepting Applications</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Apply & Create Your Account</span>
           </div>
           <h2 style={{ fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 900, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 14 }}>
             Apply For Founding Status
           </h2>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>
-            Complete the form below. We review every application personally and respond within 5 business days.
+            Fill in the form below to apply and instantly create your artist account.
           </p>
         </div>
 
         {status === 'success' ? (
-          <div style={{
-            background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.35)',
+          <div className="mr-fa-success" style={{
+            background: 'rgba(124,58,237,0.10)', border: '1px solid rgba(124,58,237,0.35)',
             borderRadius: 24, padding: '56px 40px', textAlign: 'center',
           }}>
             <div style={{ fontSize: 56, marginBottom: 20 }}>🎵</div>
-            <h3 style={{ fontSize: 26, fontWeight: 800, marginBottom: 12, color: '#4ade80' }}>Application Received!</h3>
-            <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.68)', lineHeight: 1.65, marginBottom: 32 }}>
-              Thank you, <strong style={{ color: '#fff' }}>{form.name}</strong>. We&apos;ll be in touch at <strong style={{ color: '#fff' }}>{form.email}</strong> as we onboard Founding Artists.
+            <h3 style={{ fontSize: 26, fontWeight: 800, marginBottom: 12, color: '#a78bfa' }}>Account Created!</h3>
+            <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.68)', lineHeight: 1.65 }}>
+              Taking you to your dashboard…
             </p>
-            <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link href="/roadmap" style={{ display: 'inline-flex', alignItems: 'center', height: 48, padding: '0 28px', borderRadius: 12, background: '#7c3aed', color: '#fff', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
-                See Our Roadmap
-              </Link>
-              <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', height: 48, padding: '0 28px', borderRadius: 12, background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.75)', border: '1.5px solid rgba(255,255,255,0.15)', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}>
-                Back to Home
-              </Link>
-            </div>
           </div>
         ) : (
           <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
@@ -274,6 +309,31 @@ export default function FoundingArtistsPage() {
                 <input type="email" required value={form.email} onChange={e => set('email', e.target.value)}
                   placeholder="you@example.com" style={inputStyle} />
               </div>
+
+              {/* Password row */}
+              <div className="mr-fa-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div>
+                  <label style={labelStyle}>Password <span style={{ color: '#e91e8c' }}>*</span></label>
+                  <input
+                    type="password" required minLength={8} autoComplete="new-password"
+                    value={form.password} onChange={e => { set('password', e.target.value); setPasswordError('') }}
+                    placeholder="Min. 8 characters"
+                    style={inputStyle}
+                  />
+                </div>
+                <div>
+                  <label style={labelStyle}>Confirm Password <span style={{ color: '#e91e8c' }}>*</span></label>
+                  <input
+                    type="password" required autoComplete="new-password"
+                    value={form.confirmPassword} onChange={e => { set('confirmPassword', e.target.value); setPasswordError('') }}
+                    placeholder="Repeat password"
+                    style={inputStyle}
+                  />
+                </div>
+              </div>
+              {passwordError && (
+                <p style={{ marginTop: -12, color: '#fca5a5', fontSize: 13 }}>{passwordError}</p>
+              )}
 
               {/* Genre */}
               <div>
@@ -342,7 +402,7 @@ export default function FoundingArtistsPage() {
                 border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer',
                 boxShadow: '0 4px 24px rgba(233,30,140,0.4)', transition: 'opacity 0.2s',
               }}>
-                {status === 'loading' ? 'Submitting…' : 'Apply For Founding Status →'}
+                {status === 'loading' ? 'Creating Your Account…' : 'Apply & Create Artist Account →'}
               </button>
             </form>
 
@@ -354,10 +414,10 @@ export default function FoundingArtistsPage() {
             </div>
 
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', marginTop: 16, textAlign: 'center' }}>
-              Or email us at{' '}
-              <a href="mailto:build@musicarepublica.com" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' }}>
-                build@musicarepublica.com
-              </a>
+              Already have an account?{' '}
+              <Link href="/login" style={{ color: 'rgba(255,255,255,0.55)', textDecoration: 'underline' }}>
+                Log in here
+              </Link>
             </p>
           </div>
         )}
@@ -365,5 +425,13 @@ export default function FoundingArtistsPage() {
 
       <Footer />
     </div>
+  )
+}
+
+export default function FoundingArtistsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen" style={{ background: '#07091a' }} />}>
+      <FoundingArtistsInner />
+    </Suspense>
   )
 }

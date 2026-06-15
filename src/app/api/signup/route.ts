@@ -19,7 +19,7 @@ function parseCookieHeader(cookieHeader: string, name: string): string {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
-    const { email, password, fullName, role, artistName, genre, bio } = body
+    const { email, password, fullName, role, artistName, genre, bio, foundingArtistApplication, location, musicType, links } = body
     let { referralCode } = body
 
     // Server-side cookie fallback: if no referralCode in body, read mr_ref cookie from request
@@ -119,6 +119,7 @@ export async function POST(req: NextRequest) {
         referredBy: referrerArtist?.id ?? undefined,
         foundingArtist: isFoundingArtist,
         foundingArtistNumber: foundingNumber,
+        foundingArtistStatus: foundingArtistApplication ? 'pending_review' : '',
       }).returning()
 
       console.log('[signup] created artist:', artist.artistName, '| referredBy:', referrerArtist?.artistName || 'none')

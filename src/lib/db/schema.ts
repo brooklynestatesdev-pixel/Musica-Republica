@@ -36,6 +36,7 @@ export const artists = pgTable('artists', {
   // Founding Artist Programme
   foundingArtist: boolean('founding_artist').notNull().default(false),
   foundingArtistNumber: integer('founding_artist_number'),
+  foundingArtistStatus: text('founding_artist_status').default(''),
   // Social / platform links
   socialInstagram: text('social_instagram').default(''),
   socialFacebook: text('social_facebook').default(''),

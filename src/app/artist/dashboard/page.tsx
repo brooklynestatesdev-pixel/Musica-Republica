@@ -40,6 +40,46 @@ export default function DashboardPage() {
 
   return (
     <div>
+      {/* ── Founding Artist Status Banner ── */}
+      {artist.foundingArtist && (
+        <div className="rounded-2xl mb-6 px-5 py-4 flex items-center justify-between gap-4 flex-wrap"
+          style={{
+            background: 'linear-gradient(135deg, rgba(245,158,11,0.10) 0%, rgba(233,30,140,0.08) 100%)',
+            border: '1px solid rgba(245,158,11,0.30)',
+          }}>
+          <div className="flex items-center gap-3 min-w-0">
+            <span style={{ fontSize: 28, flexShrink: 0 }}>🏅</span>
+            <div className="min-w-0">
+              <p className="font-bold text-[0.9375rem] leading-snug" style={{ color: '#f59e0b' }}>
+                Founding Artist #{artist.foundingArtistNumber}
+              </p>
+              <p className="text-sm text-mr-muted leading-snug">
+                {artist.foundingArtistStatus === 'approved'
+                  ? 'Your Founding Artist status has been approved.'
+                  : artist.foundingArtistStatus === 'rejected'
+                  ? 'Your application was not approved this time.'
+                  : 'Your Founding Artist application is under review.'}
+              </p>
+            </div>
+          </div>
+          <span className="flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider" style={{
+            background: artist.foundingArtistStatus === 'approved'
+              ? 'rgba(34,197,94,0.15)' : artist.foundingArtistStatus === 'rejected'
+              ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)',
+            color: artist.foundingArtistStatus === 'approved'
+              ? '#4ade80' : artist.foundingArtistStatus === 'rejected'
+              ? '#f87171' : '#fbbf24',
+            border: `1px solid ${artist.foundingArtistStatus === 'approved'
+              ? 'rgba(34,197,94,0.3)' : artist.foundingArtistStatus === 'rejected'
+              ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.3)'}`,
+          }}>
+            {artist.foundingArtistStatus === 'approved'
+              ? '✓ Approved' : artist.foundingArtistStatus === 'rejected'
+              ? '✗ Not Approved' : '⏳ Pending Review'}
+          </span>
+        </div>
+      )}
+
       {/* ── Cinematic dashboard header ── */}
       <div className="relative overflow-hidden rounded-2xl mb-6 px-6 pt-8 pb-7"
         style={{ background: '#0e1229', border: '1px solid #1e2445' }}>

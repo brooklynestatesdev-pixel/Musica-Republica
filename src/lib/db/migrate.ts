@@ -82,6 +82,11 @@ async function migrate() {
         END IF;
       END $$;
       DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='founding_artist_status') THEN
+          ALTER TABLE artists ADD COLUMN founding_artist_status TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='social_instagram') THEN
           ALTER TABLE artists ADD COLUMN social_instagram TEXT DEFAULT '';
         END IF;
