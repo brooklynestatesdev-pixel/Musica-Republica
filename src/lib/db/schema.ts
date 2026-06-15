@@ -159,6 +159,26 @@ export const passwordResetTokens = pgTable('password_reset_tokens', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
+// Pending Founding Artist registrations (pre-payment)
+export const pendingFoundingArtists = pgTable('pending_founding_artists', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull(),
+  passwordHash: text('password_hash').notNull(),
+  fullName: text('full_name').notNull(),
+  artistName: text('artist_name').notNull(),
+  genre: text('genre').default(''),
+  bio: text('bio').default(''),
+  location: text('location').default(''),
+  musicType: text('music_type').default(''),
+  links: text('links').default(''),
+  referralCode: text('referral_code').default(''),
+  stripeSessionId: text('stripe_session_id').default(''),
+  status: text('status').notNull().default('awaiting_payment'), // awaiting_payment | completed | failed
+  autoLoginToken: text('auto_login_token').default(''),
+  autoLoginTokenExpiry: timestamp('auto_login_token_expiry'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
 export type User = typeof users.$inferSelect
 export type Artist = typeof artists.$inferSelect
 export type Track = typeof tracks.$inferSelect

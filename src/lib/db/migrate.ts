@@ -278,6 +278,27 @@ async function migrate() {
         used BOOLEAN NOT NULL DEFAULT false,
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
+
+      CREATE TABLE IF NOT EXISTS pending_founding_artists (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        email TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        artist_name TEXT NOT NULL,
+        genre TEXT DEFAULT '',
+        bio TEXT DEFAULT '',
+        location TEXT DEFAULT '',
+        music_type TEXT DEFAULT '',
+        links TEXT DEFAULT '',
+        referral_code TEXT DEFAULT '',
+        stripe_session_id TEXT DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'awaiting_payment',
+        auto_login_token TEXT DEFAULT '',
+        auto_login_token_expiry TIMESTAMP,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_pending_fa_session ON pending_founding_artists(stripe_session_id);
+      CREATE INDEX IF NOT EXISTS idx_pending_fa_email ON pending_founding_artists(email);
     `)
     console.log('Migration complete')
   } catch (err) {

@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import Footer from '@/components/Footer'
-import { signIn } from 'next-auth/react'
 import { Suspense } from 'react'
 
 const SLOTS_TOTAL = 1000
@@ -68,9 +67,12 @@ function FoundingArtistsInner() {
     name: '', genre: '', location: '', musicType: '', bio: '', links: '', email: '',
     password: '', confirmPassword: '', agreed: false,
   })
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [error, setError] = useState('')
   const [passwordError, setPasswordError] = useState('')
+
+  // Show payment cancelled banner
+  const paymentCancelled = searchParams?.get('payment') === 'cancelled'
 
   const set = (k: string, v: string | boolean) => setForm(p => ({ ...p, [k]: v }))
 
@@ -94,21 +96,19 @@ function FoundingArtistsInner() {
     try {
       const referralCode = searchParams?.get('ref') || getCookie('mr_ref') || undefined
 
-      const res = await fetch('/api/signup', {
+      const res = await fetch('/api/founding-artist/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: form.email,
           password: form.password,
           fullName: form.name,
-          role: 'artist',
           artistName: form.name,
           genre: form.genre,
           bio: form.bio,
           location: form.location,
           musicType: form.musicType,
           links: form.links,
-          foundingArtistApplication: true,
           referralCode,
         }),
       })
@@ -120,18 +120,9 @@ function FoundingArtistsInner() {
         return
       }
 
-      setStatus('success')
-
-      const signInResult = await signIn('credentials', {
-        redirect: false,
-        email: form.email,
-        password: form.password,
-      })
-
-      if (signInResult?.ok) {
-        router.push('/artist/dashboard')
-      } else {
-        router.push('/login?message=Account+created+successfully.+Please+log+in.')
+      // Redirect to Stripe Checkout
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl
       }
     } catch {
       setError('Something went wrong. Please try again or email us at build@musicarepublica.com')
@@ -276,19 +267,12 @@ function FoundingArtistsInner() {
           </p>
         </div>
 
-        {status === 'success' ? (
-          <div className="mr-fa-success" style={{
-            background: 'rgba(124,58,237,0.10)', border: '1px solid rgba(124,58,237,0.35)',
-            borderRadius: 24, padding: '56px 40px', textAlign: 'center',
-          }}>
-            <div style={{ fontSize: 56, marginBottom: 20 }}>🎵</div>
-            <h3 style={{ fontSize: 26, fontWeight: 800, marginBottom: 12, color: '#a78bfa' }}>Account Created!</h3>
-            <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.68)', lineHeight: 1.65 }}>
-              Taking you to your dashboard…
-            </p>
-          </div>
-        ) : (
-          <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
+        <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
+            {paymentCancelled && (
+              <div style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 28, color: '#fcd34d', fontSize: 14 }}>
+                ⚠️ Your payment was cancelled. No account was created and you were not charged. Please try again below.
+              </div>
+            )}
             {error && (
               <div style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 28, color: '#fca5a5', fontSize: 14 }}>
                 {error}
@@ -402,8 +386,12 @@ function FoundingArtistsInner() {
                 border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer',
                 boxShadow: '0 4px 24px rgba(233,30,140,0.4)', transition: 'opacity 0.2s',
               }}>
-                {status === 'loading' ? 'Creating Your Account…' : 'Apply & Create Artist Account →'}
+                {status === 'loading' ? 'Preparing Payment…' : 'Apply & Pay £30 — Secure Your Spot →'}
               </button>
+
+              <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.38)', textAlign: 'center', margin: '10px 0 0' }}>
+                One-time payment of £30 GBP · Processed securely via Stripe
+              </p>
             </form>
 
             {/* Legal note */}
@@ -420,7 +408,6 @@ function FoundingArtistsInner() {
               </Link>
             </p>
           </div>
-        )}
       </section>
 
       <Footer />

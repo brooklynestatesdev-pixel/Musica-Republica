@@ -4,7 +4,7 @@ import GoogleProvider from 'next-auth/providers/google'
 import FacebookProvider from 'next-auth/providers/facebook'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
-import { users, artists } from '@/lib/db/schema'
+import { users, artists, pendingFoundingArtists } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 
 function getBaseUrl(): string {
@@ -56,9 +56,52 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
+        oneTimeToken: { label: 'One-time token', type: 'text' },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null
+        if (!credentials?.email) return null
+
+        // ── One-time token login (post-Stripe payment auto-login) ──────────
+        if (credentials.oneTimeToken) {
+          const [pending] = await db
+            .select()
+            .from(pendingFoundingArtists)
+            .where(eq(pendingFoundingArtists.autoLoginToken, credentials.oneTimeToken))
+            .limit(1)
+
+          if (!pending || pending.status !== 'completed') return null
+          if (!pending.autoLoginTokenExpiry) return null
+          if (new Date(pending.autoLoginTokenExpiry).getTime() < Date.now()) return null
+          if (pending.email.toLowerCase() !== credentials.email.toLowerCase()) return null
+
+          // Invalidate token immediately (single use)
+          await db.update(pendingFoundingArtists)
+            .set({ autoLoginToken: '', autoLoginTokenExpiry: null })
+            .where(eq(pendingFoundingArtists.id, pending.id))
+
+          const [user] = await db
+            .select()
+            .from(users)
+            .where(eq(users.email, pending.email.toLowerCase()))
+            .limit(1)
+
+          if (!user) return null
+
+          const { artistId, artistSlug } = await getArtistInfo(user.id)
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.fullName,
+            image: user.avatarUrl || null,
+            role: user.role,
+            artistId,
+            artistSlug,
+            needsProfileComplete: false,
+          }
+        }
+
+        // ── Normal email + password login ──────────────────────────────────
+        if (!credentials.password) return null
 
         const [user] = await db
           .select()
