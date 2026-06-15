@@ -5,6 +5,7 @@ import { users, artists, referrals, referralCommissions, mailingList, notificati
 import { eq, count } from 'drizzle-orm'
 import { toSlug, generateReferralCode } from '@/lib/utils'
 import { randomBytes } from 'crypto'
+import { sendAdminRegistrationNotification, sendWelcomeEmail } from '@/lib/email'
 
 const FOUNDING_ARTIST_LIMIT = 1000
 const COMMISSION_LEVEL_1 = 1500 // £15
@@ -213,6 +214,45 @@ export async function POST(req: NextRequest) {
           relatedUrl: '/artist/dashboard/referrals',
         })
       }
+    }
+
+    // ── Email notifications (fire-and-forget) ──────────────────────────────
+    if (role === 'artist') {
+      const artistRecord = await db.select().from(artists).where(eq(artists.userId, user.id)).limit(1)
+      const artist = artistRecord[0]
+      const notifType = foundingArtistApplication ? 'founding_artist' : 'artist'
+
+      Promise.all([
+        sendAdminRegistrationNotification({
+          type: notifType,
+          fullName,
+          email: email.toLowerCase(),
+          artistName: artistName || fullName,
+          genre: genre || undefined,
+          location: location || undefined,
+          bio: bio || undefined,
+          foundingArtistNumber: artist?.foundingArtistNumber ?? undefined,
+        }),
+        sendWelcomeEmail({
+          to: email.toLowerCase(),
+          fullName,
+          type: notifType,
+          artistName: artistName || fullName,
+        }),
+      ]).catch(err => console.error('[signup] email error:', err))
+    } else if (role === 'fan') {
+      Promise.all([
+        sendAdminRegistrationNotification({
+          type: 'fan',
+          fullName,
+          email: email.toLowerCase(),
+        }),
+        sendWelcomeEmail({
+          to: email.toLowerCase(),
+          fullName,
+          type: 'fan',
+        }),
+      ]).catch(err => console.error('[signup] email error:', err))
     }
 
     // Clear the referral cookie by returning Set-Cookie with Max-Age=0
