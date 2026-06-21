@@ -1,0 +1,1 @@
+"use strict";exports.id=483,exports.ids=[483],exports.modules={483:(e,t,r)=>{r.r(t),r.d(t,{default:()=>o});let o=(0,r(68570).createProxy)(String.raw`/home/runner/workspace/src/components/NotificationBell.tsx#default`)}};

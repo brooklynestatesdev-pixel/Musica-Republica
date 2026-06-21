@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { users, artists, tracks, purchases, referrals } from '@/lib/db/schema'
 import { eq, desc, count, sum } from 'drizzle-orm'
