@@ -128,6 +128,8 @@ export async function PATCH(req: NextRequest) {
     bio, genre, avatarUrl,
     socialInstagram, socialFacebook, socialTwitter, socialTiktok,
     youtubeUrl, spotifyUrl, appleMusicUrl, websiteUrl,
+    soundcloudUrl, bandcampUrl, patreonUrl, discordUrl,
+    twitchUrl, mixcloudUrl, beatportUrl, reverbnationUrl,
   } = body
 
   const updateData: any = {}
@@ -142,6 +144,14 @@ export async function PATCH(req: NextRequest) {
   if (spotifyUrl !== undefined) updateData.spotifyUrl = spotifyUrl
   if (appleMusicUrl !== undefined) updateData.appleMusicUrl = appleMusicUrl
   if (websiteUrl !== undefined) updateData.websiteUrl = websiteUrl
+  if (soundcloudUrl !== undefined) updateData.soundcloudUrl = soundcloudUrl
+  if (bandcampUrl !== undefined) updateData.bandcampUrl = bandcampUrl
+  if (patreonUrl !== undefined) updateData.patreonUrl = patreonUrl
+  if (discordUrl !== undefined) updateData.discordUrl = discordUrl
+  if (twitchUrl !== undefined) updateData.twitchUrl = twitchUrl
+  if (mixcloudUrl !== undefined) updateData.mixcloudUrl = mixcloudUrl
+  if (beatportUrl !== undefined) updateData.beatportUrl = beatportUrl
+  if (reverbnationUrl !== undefined) updateData.reverbnationUrl = reverbnationUrl
 
   const [updated] = await db
     .update(artists)

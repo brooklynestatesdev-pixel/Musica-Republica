@@ -147,8 +147,13 @@ export default function HomePage() {
             <span style={{ fontSize: 13, fontWeight: 700, color: '#f9a8d4', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Founding Artist Applications Open</span>
           </div>
 
+          {/* Tagline */}
+          <p style={{ fontSize: 'clamp(13px, 1.5vw, 17px)', fontWeight: 700, color: '#f59e0b', letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 16, textShadow: '0 2px 12px rgba(0,0,0,0.8)' }}>
+            The Artist&apos;s Digital Headquarters
+          </p>
+
           {/* H1 — approved slogan */}
-          <h1 style={{ fontSize: 'clamp(48px, 8.5vw, 108px)', fontWeight: 900, lineHeight: 1.02, letterSpacing: '-0.03em', marginBottom: 32 }}>
+          <h1 style={{ fontSize: 'clamp(44px, 7.5vw, 96px)', fontWeight: 900, lineHeight: 1.02, letterSpacing: '-0.03em', marginBottom: 24 }}>
             <span style={{ textShadow: '0 4px 40px rgba(0,0,0,1), 0 2px 8px rgba(0,0,0,0.9)', display: 'block' }}>The Future Of</span>
             <span style={{
               background: 'linear-gradient(135deg, #fbbf24 0%, #e91e8c 55%, #a855f7 100%)',
@@ -160,27 +165,37 @@ export default function HomePage() {
             <span style={{ textShadow: '0 4px 40px rgba(0,0,0,1), 0 2px 8px rgba(0,0,0,0.9)', display: 'block' }}>Starts Here.</span>
           </h1>
 
-          {/* Sub */}
-          <div style={{ display: 'inline-block', background: 'rgba(10,5,20,0.55)', backdropFilter: 'blur(6px)', borderRadius: 16, padding: '18px 28px', marginBottom: 44, maxWidth: 580 }}>
-            <p style={{ fontSize: 'clamp(17px, 2.2vw, 21px)', color: 'rgba(255,255,255,0.92)', lineHeight: 1.65, margin: 0 }}>
-              An independent music republic where artists, creators, AI musicians, fans, venues, and promoters become part of the future infrastructure of music.
+          {/* Core message */}
+          <div style={{ display: 'inline-block', background: 'rgba(10,5,20,0.6)', backdropFilter: 'blur(6px)', borderRadius: 16, padding: '18px 28px', marginBottom: 44, maxWidth: 600 }}>
+            <p style={{ fontSize: 'clamp(18px, 2.4vw, 24px)', fontWeight: 700, color: '#fff', lineHeight: 1.4, margin: '0 0 8px' }}>
+              Connect Your Entire Music World In One Place.
+            </p>
+            <p style={{ fontSize: 'clamp(15px, 1.8vw, 18px)', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6, margin: 0 }}>
+              One profile. One login. One public page. Upload music, connect socials, build your fanbase — all from your artist headquarters.
             </p>
           </div>
 
           {/* CTAs */}
-          <div className="mr-hero-btns" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 52 }}>
+          <div className="mr-hero-btns" style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 52 }}>
+            <Link href="/signup/artist" style={{
+              display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 38px', borderRadius: 14,
+              background: 'linear-gradient(135deg,#7c3aed,#9d5cf7)', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none',
+              boxShadow: '0 8px 32px rgba(124,58,237,0.5)',
+            }}>
+              Join As Artist
+            </Link>
             <Link href="/founding-artists" style={{
-              display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 42px', borderRadius: 14,
-              background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
+              display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 38px', borderRadius: 14,
+              background: '#e91e8c', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none',
               boxShadow: '0 8px 40px rgba(233,30,140,0.55)',
             }}>
-              Apply As A Founding Artist
+              Become Founding Artist
             </Link>
             <Link href="/about" style={{
-              display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 36px', borderRadius: 14,
-              background: 'rgba(255,255,255,0.1)', color: '#fff',
-              border: '2px solid rgba(255,255,255,0.55)',
-              fontSize: 18, fontWeight: 600, textDecoration: 'none', backdropFilter: 'blur(8px)',
+              display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 30px', borderRadius: 14,
+              background: 'rgba(255,255,255,0.08)', color: '#fff',
+              border: '2px solid rgba(255,255,255,0.4)',
+              fontSize: 17, fontWeight: 600, textDecoration: 'none', backdropFilter: 'blur(8px)',
             }}>
               Learn More
             </Link>
@@ -286,22 +301,21 @@ export default function HomePage() {
           <FadeIn>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 36, flexWrap: 'wrap', gap: 12 }}>
               <div>
-                <p style={{ fontSize: 13, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, color: '#22c55e', marginBottom: 6 }}>Live Platform Activity</p>
-                <h2 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800, letterSpacing: '-0.02em' }}>The Republic Is Growing</h2>
+                <p style={{ fontSize: 13, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, color: '#22c55e', marginBottom: 6 }}>What This Platform Looks Like</p>
+                <h2 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800, letterSpacing: '-0.02em' }}>Your World, All In One Place</h2>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: 100, padding: '6px 16px' }}>
-                <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#22c55e', animation: 'pulseDot 2s infinite' }} />
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#4ade80' }}>Updated live</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 100, padding: '6px 16px' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.06em' }}>Illustrative Sample</span>
               </div>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
               {[
-                { icon: '🎸', text: 'New artist joined from Manchester, UK', time: '2 min ago', color: '#e91e8c' },
-                { icon: '🎵', text: 'Track uploaded: "Midnight Drive" — Electronic', time: '11 min ago', color: '#7c3aed' },
-                { icon: '🏅', text: 'Founding Artist slot #153 claimed', time: '34 min ago', color: '#f59e0b' },
-                { icon: '🌍', text: 'New artist joined from São Paulo, Brazil', time: '1 hr ago', color: '#22c55e' },
-                { icon: '🤖', text: 'AI collaboration track submitted for review', time: '2 hrs ago', color: '#60a5fa' },
-                { icon: '📣', text: 'Promoter registered from Berlin, Germany', time: '3 hrs ago', color: '#f59e0b' },
+                { icon: '🎸', text: 'Artist joins and uploads their first track', time: 'Example activity', color: '#e91e8c' },
+                { icon: '🎵', text: 'Track uploaded: "Midnight Drive" — Electronic', time: 'Example activity', color: '#7c3aed' },
+                { icon: '🏅', text: 'Founding Artist slot #153 claimed', time: 'Example activity', color: '#f59e0b' },
+                { icon: '👥', text: 'Fan follows and shares an artist profile', time: 'Example activity', color: '#22c55e' },
+                { icon: '🔗', text: 'Artist connects Spotify, YouTube, Instagram', time: 'Example activity', color: '#60a5fa' },
+                { icon: '💰', text: 'Artist earns commission from referral signup', time: 'Example activity', color: '#f59e0b' },
               ].map(({ icon, text, time, color }, i) => (
                 <div key={i} style={{
                   display: 'flex', alignItems: 'flex-start', gap: 14,

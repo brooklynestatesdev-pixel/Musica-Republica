@@ -20,8 +20,11 @@ export default function Footer() {
               />
               <span className="font-display font-bold text-[0.9375rem] text-mr-white">Musica Republica</span>
             </Link>
+            <p className="text-[0.9375rem] font-semibold text-mr-white leading-snug max-w-[220px] mb-1">
+              The Artist&apos;s Digital Headquarters
+            </p>
             <p className="text-[0.9375rem] text-mr-muted leading-relaxed max-w-[220px]">
-              The independent artist platform. Upload, sell, and own your music.
+              Connect Your Entire Music World In One Place.
             </p>
             <div className="flex gap-2.5 mt-5">
               <a

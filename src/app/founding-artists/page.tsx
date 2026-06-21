@@ -64,7 +64,7 @@ function FoundingArtistsInner() {
   const pct = Math.round(((SLOTS_TOTAL - SLOTS_REMAINING) / SLOTS_TOTAL) * 100)
 
   const [form, setForm] = useState({
-    name: '', genre: '', location: '', musicType: '', bio: '', links: '', email: '',
+    fullName: '', name: '', genre: '', location: '', musicType: '', bio: '', links: '', email: '',
     password: '', confirmPassword: '', agreed: false,
   })
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -102,7 +102,7 @@ function FoundingArtistsInner() {
         body: JSON.stringify({
           email: form.email,
           password: form.password,
-          fullName: form.name,
+          fullName: form.fullName || form.name,
           artistName: form.name,
           genre: form.genre,
           bio: form.bio,
@@ -175,6 +175,10 @@ function FoundingArtistsInner() {
             <span style={{ fontSize: 13, fontWeight: 700, color: '#f472b6', letterSpacing: '0.15em', textTransform: 'uppercase' }}>Limited Places Available</span>
           </div>
 
+          <p style={{ fontSize: 'clamp(12px, 1.4vw, 15px)', fontWeight: 700, color: '#f59e0b', letterSpacing: '0.18em', textTransform: 'uppercase', marginBottom: 20 }}>
+            The Artist&apos;s Digital Headquarters
+          </p>
+
           <h1 style={{ fontSize: 'clamp(36px, 5.5vw, 68px)', fontWeight: 900, lineHeight: 1.06, letterSpacing: '-0.025em', marginBottom: 24 }}>
             Join The First 1,000<br />
             <span style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #e91e8c 60%, #a855f7 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -182,8 +186,11 @@ function FoundingArtistsInner() {
             </span>
           </h1>
 
-          <p style={{ fontSize: 'clamp(18px, 2.2vw, 22px)', color: 'rgba(255,255,255,0.72)', lineHeight: 1.65, marginBottom: 52, maxWidth: 580, margin: '0 auto 52px' }}>
-            The first members shape what this becomes. Apply now to secure your place before all 1,000 slots are gone.
+          <p style={{ fontSize: 'clamp(17px, 2vw, 20px)', fontWeight: 700, color: '#fff', marginBottom: 12, margin: '0 auto 12px' }}>
+            Connect Your Entire Music World In One Place.
+          </p>
+          <p style={{ fontSize: 'clamp(16px, 1.8vw, 19px)', color: 'rgba(255,255,255,0.65)', lineHeight: 1.65, marginBottom: 52, maxWidth: 560, margin: '0 auto 52px' }}>
+            One profile. One link. Everything connected — music, socials, fans, and earnings. The first members shape what this becomes.
           </p>
 
           {/* ── Slot Counter ── */}
@@ -280,11 +287,18 @@ function FoundingArtistsInner() {
             )}
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+              {/* Full Name */}
+              <div>
+                <label style={labelStyle}>Full Name <span style={{ color: '#e91e8c' }}>*</span></label>
+                <input type="text" required value={form.fullName} onChange={e => set('fullName', e.target.value)}
+                  placeholder="Your legal / real name" style={inputStyle} />
+              </div>
+
               {/* Artist / Band Name */}
               <div>
                 <label style={labelStyle}>Artist / Band Name <span style={{ color: '#e91e8c' }}>*</span></label>
                 <input type="text" required value={form.name} onChange={e => set('name', e.target.value)}
-                  placeholder="Your artist or band name" style={inputStyle} />
+                  placeholder="The name fans will know you by" style={inputStyle} />
               </div>
 
               {/* Email */}

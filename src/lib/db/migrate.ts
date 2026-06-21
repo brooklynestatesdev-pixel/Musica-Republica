@@ -126,6 +126,46 @@ async function migrate() {
           ALTER TABLE artists ADD COLUMN website_url TEXT DEFAULT '';
         END IF;
       END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='soundcloud_url') THEN
+          ALTER TABLE artists ADD COLUMN soundcloud_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='bandcamp_url') THEN
+          ALTER TABLE artists ADD COLUMN bandcamp_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='patreon_url') THEN
+          ALTER TABLE artists ADD COLUMN patreon_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='discord_url') THEN
+          ALTER TABLE artists ADD COLUMN discord_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='twitch_url') THEN
+          ALTER TABLE artists ADD COLUMN twitch_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='mixcloud_url') THEN
+          ALTER TABLE artists ADD COLUMN mixcloud_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='beatport_url') THEN
+          ALTER TABLE artists ADD COLUMN beatport_url TEXT DEFAULT '';
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='reverbnation_url') THEN
+          ALTER TABLE artists ADD COLUMN reverbnation_url TEXT DEFAULT '';
+        END IF;
+      END $$;
 
       CREATE TABLE IF NOT EXISTS tracks (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

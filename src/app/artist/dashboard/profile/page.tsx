@@ -17,6 +17,8 @@ export default function EditProfilePage() {
     bio: '', genre: '', avatarUrl: '',
     socialInstagram: '', socialFacebook: '', socialTwitter: '', socialTiktok: '',
     youtubeUrl: '', spotifyUrl: '', appleMusicUrl: '', websiteUrl: '',
+    soundcloudUrl: '', bandcampUrl: '', patreonUrl: '', discordUrl: '',
+    twitchUrl: '', mixcloudUrl: '', beatportUrl: '', reverbnationUrl: '',
   })
 
   useEffect(() => {
@@ -36,6 +38,14 @@ export default function EditProfilePage() {
           spotifyUrl: d.artist.spotifyUrl || '',
           appleMusicUrl: d.artist.appleMusicUrl || '',
           websiteUrl: d.artist.websiteUrl || '',
+          soundcloudUrl: d.artist.soundcloudUrl || '',
+          bandcampUrl: d.artist.bandcampUrl || '',
+          patreonUrl: d.artist.patreonUrl || '',
+          discordUrl: d.artist.discordUrl || '',
+          twitchUrl: d.artist.twitchUrl || '',
+          mixcloudUrl: d.artist.mixcloudUrl || '',
+          beatportUrl: d.artist.beatportUrl || '',
+          reverbnationUrl: d.artist.reverbnationUrl || '',
         })
         setLoading(false)
       })
@@ -155,15 +165,42 @@ export default function EditProfilePage() {
           </div>
         </section>
 
-        {/* Platform links */}
+        {/* Platform links — Essential */}
         <section className="rounded-2xl p-5" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
-          <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-4">Music Platforms</h2>
+          <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-1">Music Platforms</h2>
+          <p className="text-xs text-mr-muted mb-4">Essential platforms fans use to find and listen to your music.</p>
           <div className="space-y-3">
             {[
               { key: 'youtubeUrl', label: 'YouTube Channel', placeholder: 'https://youtube.com/@channel' },
               { key: 'spotifyUrl', label: 'Spotify Artist', placeholder: 'https://open.spotify.com/artist/…' },
               { key: 'appleMusicUrl', label: 'Apple Music', placeholder: 'https://music.apple.com/artist/…' },
+              { key: 'soundcloudUrl', label: 'SoundCloud', placeholder: 'https://soundcloud.com/yourname' },
+              { key: 'bandcampUrl', label: 'Bandcamp', placeholder: 'https://yourname.bandcamp.com' },
+              { key: 'mixcloudUrl', label: 'Mixcloud', placeholder: 'https://mixcloud.com/yourname' },
+              { key: 'beatportUrl', label: 'Beatport', placeholder: 'https://beatport.com/artist/…' },
               { key: 'websiteUrl', label: 'Website', placeholder: 'https://yourwebsite.com' },
+            ].map(({ key, label, placeholder }) => (
+              <div key={key}>
+                <label className="block text-sm text-mr-muted mb-1.5">{label}</label>
+                <input type="url" value={(form as any)[key]} onChange={e => update(key, e.target.value)}
+                  placeholder={placeholder}
+                  className="w-full rounded-xl px-4 py-3 text-[0.9375rem] text-mr-white outline-none"
+                  style={{ background: '#07091a', border: '1px solid #1e2445' }} />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Community & support links */}
+        <section className="rounded-2xl p-5" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
+          <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-1">Community & Support</h2>
+          <p className="text-xs text-mr-muted mb-4">Connect fans to your community spaces and support channels.</p>
+          <div className="space-y-3">
+            {[
+              { key: 'patreonUrl', label: 'Patreon', placeholder: 'https://patreon.com/yourname' },
+              { key: 'discordUrl', label: 'Discord Server', placeholder: 'https://discord.gg/yourserver' },
+              { key: 'twitchUrl', label: 'Twitch', placeholder: 'https://twitch.tv/yourname' },
+              { key: 'reverbnationUrl', label: 'ReverbNation', placeholder: 'https://reverbnation.com/yourname' },
             ].map(({ key, label, placeholder }) => (
               <div key={key}>
                 <label className="block text-sm text-mr-muted mb-1.5">{label}</label>

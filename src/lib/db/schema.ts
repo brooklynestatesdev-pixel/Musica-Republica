@@ -46,6 +46,14 @@ export const artists = pgTable('artists', {
   spotifyUrl: text('spotify_url').default(''),
   appleMusicUrl: text('apple_music_url').default(''),
   websiteUrl: text('website_url').default(''),
+  soundcloudUrl: text('soundcloud_url').default(''),
+  bandcampUrl: text('bandcamp_url').default(''),
+  patreonUrl: text('patreon_url').default(''),
+  discordUrl: text('discord_url').default(''),
+  twitchUrl: text('twitch_url').default(''),
+  mixcloudUrl: text('mixcloud_url').default(''),
+  beatportUrl: text('beatport_url').default(''),
+  reverbnationUrl: text('reverbnation_url').default(''),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
