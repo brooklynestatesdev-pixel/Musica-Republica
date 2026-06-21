@@ -341,9 +341,6 @@ export default function BrowsePage() {
             )}
 
             <section>
-              <h2 className="font-display font-bold text-lg mb-4">
-                {browseLoading ? 'Loading…' : q || genre !== 'All' ? `${tracks.length} result${tracks.length !== 1 ? 's' : ''}` : 'Latest Tracks'}
-              </h2>
               {browseLoading ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                   {Array.from({ length: 10 }).map((_, i) => <div key={i} className="card overflow-hidden animate-pulse"><div className="aspect-square bg-mr-surface" /><div className="p-4 space-y-2"><div className="h-3 bg-mr-border rounded" /><div className="h-2 bg-mr-border rounded w-2/3" /></div></div>)}
@@ -360,11 +357,52 @@ export default function BrowsePage() {
                     </button>
                   )}
                 </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                  {tracks.map((track: any) => <TrackCard key={track.id} track={track} />)}
-                </div>
-              )}
+              ) : (() => {
+                const realTracks = tracks.filter((t: any) => !t.isDemo)
+                const demoTracks = tracks.filter((t: any) => t.isDemo)
+                return (
+                  <>
+                    {/* Real artist tracks — always first */}
+                    {realTracks.length > 0 && (
+                      <div style={{ marginBottom: 48 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
+                          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e' }} />
+                          <h2 className="font-display font-bold text-lg" style={{ margin: 0 }}>
+                            {q || genre !== 'All' ? `${realTracks.length} Artist Track${realTracks.length !== 1 ? 's' : ''}` : 'Artist Uploads'}
+                          </h2>
+                          <span style={{ fontSize: 11, fontWeight: 700, background: 'rgba(34,197,94,0.12)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.25)', padding: '2px 8px', borderRadius: 100 }}>Live</span>
+                        </div>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                          {realTracks.map((track: any) => <TrackCard key={track.id} track={track} />)}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Demo tracks — clearly separated and labelled */}
+                    {demoTracks.length > 0 && (
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                          <h2 className="font-display font-bold text-lg" style={{ margin: 0, color: 'rgba(255,255,255,0.6)' }}>Demo Content</h2>
+                          <span style={{ fontSize: 11, fontWeight: 700, background: 'rgba(245,158,11,0.12)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.25)', padding: '2px 8px', borderRadius: 100 }}>Free · Sample Tracks</span>
+                        </div>
+                        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', marginBottom: 18 }}>
+                          These are demonstration tracks only — not uploaded by platform artists. Free to play.
+                        </p>
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                          {demoTracks.map((track: any) => <TrackCard key={track.id} track={track} />)}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Combined heading when searching */}
+                    {realTracks.length === 0 && demoTracks.length === 0 && (
+                      <div style={{ textAlign: 'center', padding: '60px 0' }}>
+                        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 15 }}>No tracks found. Try a different search.</p>
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
             </section>
           </div>
         )}

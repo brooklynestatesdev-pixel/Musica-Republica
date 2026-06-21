@@ -153,8 +153,11 @@ function TrackPageInner() {
 
           {/* Info & player */}
           <div className="flex-1 min-w-0">
-            {/* Genre + date */}
+            {/* Genre + date + demo badge */}
             <div className="flex flex-wrap gap-2 items-center mb-3">
+              {track.isDemo && (
+                <span className="text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wide" style={{ background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}>Demo Track</span>
+              )}
               {track.genre && (
                 <span className="badge-purple px-3 py-1">{track.genre}</span>
               )}
@@ -192,41 +195,57 @@ function TrackPageInner() {
               </div>
             </div>
 
-            {/* Price + Buy */}
-            <div className="rounded-2xl p-5" style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.15)' }}>
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <p className="text-sm text-mr-muted mb-0.5">Price</p>
-                  <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
+            {/* Demo track notice OR Price + Buy */}
+            {track.isDemo ? (
+              <div className="rounded-2xl p-5" style={{ background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.2)' }}>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wide" style={{ background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}>Demo Content</span>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wide" style={{ background: 'rgba(34,197,94,0.12)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.25)' }}>Free to Play</span>
                 </div>
-                <div className="text-right text-sm text-mr-muted">
-                  <p>One-time purchase</p>
-                  <p className="text-mr-green-lt">Instant access</p>
-                </div>
-              </div>
-
-              <button
-                onClick={handlePurchase}
-                disabled={purchasing}
-                className="btn-primary flex items-center justify-center gap-2 w-full text-base py-3.5"
-              >
-                {purchasing ? (
-                  <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Processing…</>
-                ) : session ? (
-                  <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Buy Now — {formatCurrency(track.priceCents)}</>
-                ) : (
-                  <>Sign in to Purchase</>
-                )}
-              </button>
-
-              {!session && (
-                <p className="text-center text-sm text-mr-muted mt-3">
-                  <Link href={`/login?callbackUrl=/track/${id}`} className="text-mr-purple-lt hover:underline">Sign in</Link>
-                  {' '}or{' '}
-                  <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">create a free account</Link>
+                <p className="text-sm text-mr-muted mb-4 leading-relaxed">
+                  This is a <strong style={{ color: 'rgba(255,255,255,0.7)' }}>demonstration track</strong> — not uploaded by a platform artist. It is available for free playback and is not for sale.
                 </p>
-              )}
-            </div>
+                <p className="text-xs text-mr-muted">
+                  Looking for music to purchase?{' '}
+                  <Link href="/browse" className="text-mr-purple-lt hover:underline">Browse artist uploads →</Link>
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-2xl p-5" style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.15)' }}>
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <p className="text-sm text-mr-muted mb-0.5">Price</p>
+                    <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
+                  </div>
+                  <div className="text-right text-sm text-mr-muted">
+                    <p>One-time purchase</p>
+                    <p className="text-mr-green-lt">Instant access</p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={handlePurchase}
+                  disabled={purchasing}
+                  className="btn-primary flex items-center justify-center gap-2 w-full text-base py-3.5"
+                >
+                  {purchasing ? (
+                    <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Processing…</>
+                  ) : session ? (
+                    <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Buy Now — {formatCurrency(track.priceCents)}</>
+                  ) : (
+                    <>Sign in to Purchase</>
+                  )}
+                </button>
+
+                {!session && (
+                  <p className="text-center text-sm text-mr-muted mt-3">
+                    <Link href={`/login?callbackUrl=/track/${id}`} className="text-mr-purple-lt hover:underline">Sign in</Link>
+                    {' '}or{' '}
+                    <Link href="/signup/fan" className="text-mr-purple-lt hover:underline">create a free account</Link>
+                  </p>
+                )}
+              </div>
+            )}
 
             {error && (
               <div className="mt-4 rounded-xl px-4 py-3 text-sm" style={{ background: 'rgba(225,29,72,0.08)', border: '1px solid rgba(225,29,72,0.2)', color: '#fb7185' }}>

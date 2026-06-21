@@ -17,6 +17,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       coverUrl: tracks.coverUrl,
       playCount: tracks.playCount,
       salesCount: tracks.salesCount,
+      isDemo: tracks.isDemo,
       createdAt: tracks.createdAt,
       artist: {
         id: artists.id,

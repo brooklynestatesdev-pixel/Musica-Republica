@@ -5,6 +5,20 @@ import { eq, desc, count, sum } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
+export async function PATCH(req: NextRequest) {
+  const session = await getServerSession(authOptions)
+  if (!session || session.user.role !== 'admin') {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const body = await req.json()
+  const { trackId, isDemo } = body
+  if (!trackId || typeof isDemo !== 'boolean') {
+    return NextResponse.json({ error: 'trackId and isDemo required' }, { status: 400 })
+  }
+  await db.update(tracks).set({ isDemo }).where(eq(tracks.id, trackId))
+  return NextResponse.json({ ok: true })
+}
+
 export async function GET() {
   const session = await getServerSession(authOptions)
   if (!session || session.user.role !== 'admin') {
@@ -19,7 +33,7 @@ export async function GET() {
     db.select({
       id: tracks.id, title: tracks.title, genre: tracks.genre, priceCents: tracks.priceCents,
       salesCount: tracks.salesCount, playCount: tracks.playCount, isPublished: tracks.isPublished,
-      featured: tracks.featured, coverUrl: tracks.coverUrl, createdAt: tracks.createdAt,
+      featured: tracks.featured, isDemo: tracks.isDemo, coverUrl: tracks.coverUrl, createdAt: tracks.createdAt,
       artistId: tracks.artistId,
     }).from(tracks).orderBy(desc(tracks.createdAt)),
     db.select({

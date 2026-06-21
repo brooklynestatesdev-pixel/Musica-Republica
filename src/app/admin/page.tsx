@@ -188,9 +188,25 @@ export default function AdminPage() {
                   <span>{t.salesCount} sales</span>
                   <span>{t.playCount} plays</span>
                 </div>
-                <div className="text-right flex-shrink-0">
+                <div className="text-right flex-shrink-0 flex flex-col items-end gap-1.5">
                   <p className="text-[0.9375rem] font-semibold leading-snug" style={{ color: '#ea580c' }}>{formatCurrency(t.priceCents)}</p>
-                  <span className={`text-sm ${t.isPublished ? 'text-mr-green-lt' : 'text-mr-muted'}`}>{t.isPublished ? 'Live' : 'Draft'}</span>
+                  <div className="flex gap-1.5 items-center">
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${t.isPublished ? 'text-green-400' : 'text-mr-muted'}`} style={{ background: t.isPublished ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.05)' }}>{t.isPublished ? 'Live' : 'Draft'}</span>
+                    <button
+                      onClick={async () => {
+                        await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trackId: t.id, isDemo: !t.isDemo }) })
+                        window.location.reload()
+                      }}
+                      className="text-xs px-2 py-0.5 rounded-full font-semibold cursor-pointer border transition-all"
+                      style={t.isDemo
+                        ? { background: 'rgba(245,158,11,0.15)', color: '#f59e0b', borderColor: 'rgba(245,158,11,0.3)' }
+                        : { background: 'rgba(255,255,255,0.04)', color: '#6b7280', borderColor: 'rgba(255,255,255,0.08)' }
+                      }
+                      title={t.isDemo ? 'Click to mark as real artist track' : 'Click to mark as demo'}
+                    >
+                      {t.isDemo ? 'Demo' : 'Real'}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

@@ -70,6 +70,7 @@ export const tracks = pgTable('tracks', {
   playCount: integer('play_count').notNull().default(0),
   salesCount: integer('sales_count').notNull().default(0),
   isPublished: boolean('is_published').notNull().default(true),
+  isDemo: boolean('is_demo').notNull().default(false),
   downloadsEnabled: boolean('downloads_enabled').notNull().default(true),
   featured: boolean('featured').notNull().default(false),
   // Platform links

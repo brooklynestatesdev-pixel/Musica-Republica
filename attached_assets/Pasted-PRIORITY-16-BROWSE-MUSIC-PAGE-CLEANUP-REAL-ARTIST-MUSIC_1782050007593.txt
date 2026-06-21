@@ -1,0 +1,93 @@
+PRIORITY #16 – BROWSE MUSIC PAGE CLEANUP & REAL ARTIST MUSIC DISPLAY
+
+The Browse Music page currently contains too many demo songs and placeholder content.
+
+Before launch, perform a complete audit of all music displayed in:
+
+- Browse Music
+- Charts
+- Discover Music
+- Featured Music
+- Trending Music
+
+Requirements:
+
+1. Real Artist Music Priority
+
+Any music uploaded by actual artists on the platform should automatically appear within the Browse Music section.
+
+Real artist uploads should always take priority over demo content.
+
+2. Reduce Demo Music
+
+Remove the majority of demo tracks currently displayed.
+
+Keep only a small curated set of approximately 15 demo songs.
+
+3. Clearly Label Demo Content
+
+All demo songs must be clearly marked as:
+
+- Demo Music
+- Sample Track
+- Demo Content
+
+Users should never mistake demo songs for real artist uploads.
+
+4. Demo Music Playback
+
+Demo songs should:
+
+- Play immediately
+- Be available for free
+- Require no purchase
+- Be clearly identified as demonstration content
+
+5. Real Artist Music Playback & Purchase Flow
+
+Music uploaded by real artists should:
+
+- Appear in Browse Music
+- Appear on Artist Profiles
+- Appear in Discover sections
+- Appear in Charts when eligible
+
+When a user clicks a real artist track:
+
+- Show track details
+- Allow preview playback if enabled
+- Direct users to the purchase flow
+- Process payment through Stripe where applicable
+
+6. Music Classification System
+
+Create two categories:
+
+Category A
+
+Demo Music
+
+- Free playback
+- Clearly labelled
+- Demonstration only
+
+Category B
+
+Artist Music
+
+- Uploaded by actual artists
+- Associated with artist profiles
+- Eligible for sales
+- Eligible for charts
+- Eligible for discovery features
+
+7. Transparency
+
+The platform must clearly distinguish between:
+
+- Demo music
+- Real artist music
+
+so artists, fans, promoters, and visitors immediately understand which content is live artist content and which content is demonstration content.
+
+The goal is for Musica Republica to showcase real artist activity rather than relying heavily on demo content while still keeping a small number of demo tracks available for testing and demonstration purposes.

@@ -218,10 +218,17 @@ export default function DiscoverPage() {
           ))}
         </div>
 
-        <p style={{ marginTop: 32, fontSize: 13, color: 'rgba(255,255,255,0.28)', textAlign: 'center', lineHeight: 1.6 }}>
-          These are curated placeholder examples — click any card to play. Content sourced from YouTube via public embeds.<br />
-          Are you an independent artist? <Link href="/artist-apply" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' }}>Apply to be featured →</Link>
-        </p>
+        <div style={{ marginTop: 40, padding: '20px 24px', borderRadius: 16, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', textAlign: 'center' }}>
+          <p style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>About This Section</p>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 1.7, marginBottom: 12 }}>
+            These are <strong style={{ color: 'rgba(255,255,255,0.6)' }}>curated external showcases</strong> — not platform uploads.<br />
+            Videos are sourced from YouTube and feature independent artists from around the world. This is an editorial showcase, <em>not</em> demo music.
+          </p>
+          <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+            Are you an independent artist?{' '}
+            <Link href="/artist-apply" style={{ color: 'rgba(124,58,237,0.7)', textDecoration: 'underline' }}>Apply to be featured on Musica Republica →</Link>
+          </p>
+        </div>
       </main>
 
       <Footer />

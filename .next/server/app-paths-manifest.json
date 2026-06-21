@@ -1,7 +1,9 @@
 {
-  "/page": "app/page.js",
-  "/browse/page": "app/browse/page.js",
   "/api/curated/route": "app/api/curated/route.js",
+  "/founding-artists/page": "app/founding-artists/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/founding-artists/page": "app/founding-artists/page.js"
+  "/api/tracks/route": "app/api/tracks/route.js",
+  "/ai-music/page": "app/ai-music/page.js",
+  "/browse/page": "app/browse/page.js",
+  "/page": "app/page.js"
 }

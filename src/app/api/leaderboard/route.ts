@@ -15,6 +15,7 @@ export async function GET() {
       coverUrl: tracks.coverUrl,
       fileUrl: tracks.fileUrl,
       featured: tracks.featured,
+      isDemo: tracks.isDemo,
       createdAt: tracks.createdAt,
       artist: {
         id: artists.id,
@@ -30,13 +31,14 @@ export async function GET() {
     .where(eq(tracks.isPublished, true))
     .orderBy(desc(tracks.salesCount))
 
-  const topTracks = rows.slice(0, 20)
-  const topNew = [...rows].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 10)
-  const featured = rows.filter(r => r.featured).slice(0, 6)
+  const realRows = rows.filter(r => !r.isDemo)
+  const topTracks = realRows.slice(0, 20)
+  const topNew = [...realRows].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 10)
+  const featured = realRows.filter(r => r.featured).slice(0, 6)
 
   // Build artist leaderboard
   const artistMap = new Map<string, any>()
-  for (const row of rows) {
+  for (const row of realRows) {
     const a = row.artist
     if (!artistMap.has(a.id)) {
       artistMap.set(a.id, { ...a, trackCount: 0, totalSales: 0, totalPlays: 0 })

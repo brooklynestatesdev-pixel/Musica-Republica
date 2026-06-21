@@ -196,6 +196,11 @@ async function migrate() {
         END IF;
       END $$;
       DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='is_demo') THEN
+          ALTER TABLE tracks ADD COLUMN is_demo BOOLEAN NOT NULL DEFAULT false;
+        END IF;
+      END $$;
+      DO $$ BEGIN
         IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='youtube_url') THEN
           ALTER TABLE tracks ADD COLUMN youtube_url TEXT DEFAULT '';
         END IF;
