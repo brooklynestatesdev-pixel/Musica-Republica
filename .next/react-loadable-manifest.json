@@ -1,14 +1,14 @@
 {
   "components/Providers.tsx -> @/components/MiniPlayer": {
-    "id": 8415,
+    "id": "components/Providers.tsx -> @/components/MiniPlayer",
     "files": [
-      "static/chunks/8415.2e71a22025ae0cf7.js"
+      "static/chunks/_app-pages-browser_src_components_MiniPlayer_tsx.js"
     ]
   },
   "components/Providers.tsx -> @/components/PlayerSpacer": {
-    "id": 9432,
+    "id": "components/Providers.tsx -> @/components/PlayerSpacer",
     "files": [
-      "static/chunks/9432.20e81c1c0e6a41e4.js"
+      "static/chunks/_app-pages-browser_src_components_PlayerSpacer_tsx.js"
     ]
   }
 }
