@@ -176,8 +176,11 @@ export default function DiscoverPage() {
           <h1 style={{ fontSize: 'clamp(36px, 5vw, 62px)', fontWeight: 900, letterSpacing: '-0.025em', marginBottom: 16 }}>
             Discover Independent Music
           </h1>
-          <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.65)', lineHeight: 1.65, maxWidth: 560, marginBottom: 0 }}>
+          <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.65)', lineHeight: 1.65, maxWidth: 560, marginBottom: 8 }}>
             Curated selections across every corner of independent music — trending, emerging, AI-generated, and live.
+          </p>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.35)', lineHeight: 1.5, maxWidth: 560, marginBottom: 0, fontStyle: 'italic' }}>
+            The Artist&apos;s Digital Headquarters — where real music meets real fans.
           </p>
         </div>
       </section>

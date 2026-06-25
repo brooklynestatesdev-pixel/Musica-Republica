@@ -274,6 +274,19 @@ function FoundingArtistsInner() {
           </p>
         </div>
 
+        {/* P20 — Manifesto message block */}
+        <div style={{ textAlign: 'center', padding: '32px 28px', marginBottom: 40, background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.2)', borderRadius: 20 }}>
+          <p style={{ fontSize: 'clamp(16px,2.2vw,22px)', fontWeight: 800, color: '#fff', lineHeight: 1.55, marginBottom: 14 }}>
+            Be part of something bigger than a platform.
+          </p>
+          <p style={{ fontSize: 'clamp(14px,1.6vw,17px)', color: 'rgba(255,255,255,0.65)', lineHeight: 1.75, maxWidth: 520, margin: '0 auto 18px' }}>
+            Musica Republica is the Artist&apos;s Digital Headquarters — a complete music ecosystem where your entire career lives in one place.
+          </p>
+          <p style={{ fontSize: 'clamp(13px,1.4vw,15px)', fontWeight: 700, color: '#9d5cf7', letterSpacing: '0.05em', margin: 0 }}>
+            One Profile. One Login. One Public Page. Everything Connected.
+          </p>
+        </div>
+
         <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
             {paymentCancelled && (
               <div style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 28, color: '#fcd34d', fontSize: 14 }}>

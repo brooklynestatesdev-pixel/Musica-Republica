@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { PLATFORM_MESSAGES } from '@/lib/platformMessages'
 
 export default function Footer() {
   return (
@@ -21,10 +22,10 @@ export default function Footer() {
               <span className="font-display font-bold text-[0.9375rem] text-mr-white">Musica Republica</span>
             </Link>
             <p className="text-[0.9375rem] font-semibold text-mr-white leading-snug max-w-[220px] mb-1">
-              The Artist&apos;s Digital Headquarters
+              {PLATFORM_MESSAGES.tagline2}
             </p>
             <p className="text-[0.9375rem] text-mr-muted leading-relaxed max-w-[220px]">
-              Connect Your Entire Music World In One Place.
+              {PLATFORM_MESSAGES.primary}
             </p>
             <div className="flex gap-2.5 mt-5">
               <a
@@ -67,16 +68,27 @@ export default function Footer() {
           <div>
             <p className="text-sm font-semibold text-mr-white uppercase tracking-widest mb-5">Company</p>
             <ul className="flex flex-col gap-4">
-              <li><Link href="/roadmap"            className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Roadmap</Link></li>
-              <li><Link href="/legal"              className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Terms of Service</Link></li>
-              <li><Link href="/legal#privacy"      className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/promoters#contact"  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Contact Us</Link></li>
+              <li><Link href="/roadmap"                    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Roadmap</Link></li>
+              <li><Link href="/promoters-and-investors"    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Promoters &amp; Investors</Link></li>
+              <li><Link href="/legal"                      className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Terms of Service</Link></li>
+              <li><Link href="/legal#privacy"              className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/promoters-and-investors#contact" className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Contact Us</Link></li>
               <li><a href="mailto:legal@musicarepublica.com" className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Legal Enquiries</a></li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-mr-border pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        {/* Platform tagline row */}
+        <div className="border-t border-mr-border pt-6 pb-4 text-center">
+          <p className="text-sm font-semibold" style={{ color: '#c9a84c', letterSpacing: '0.04em' }}>
+            {PLATFORM_MESSAGES.shortName} — {PLATFORM_MESSAGES.primary}
+          </p>
+          <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.38)', letterSpacing: '0.06em' }}>
+            {PLATFORM_MESSAGES.tagline2}
+          </p>
+        </div>
+
+        <div className="border-t border-mr-border pt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[0.9375rem] text-mr-muted">
             © {new Date().getFullYear()} Musica Republica. All rights reserved.
           </p>

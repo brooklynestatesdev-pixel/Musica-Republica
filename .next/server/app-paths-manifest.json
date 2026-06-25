@@ -1,6 +1,9 @@
 {
-  "/api/tracks/[id]/route": "app/api/tracks/[id]/route.js",
-  "/api/curated/route": "app/api/curated/route.js",
   "/page": "app/page.js",
-  "/track/[id]/page": "app/track/[id]/page.js"
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/founding-artists/page": "app/founding-artists/page.js",
+  "/browse/page": "app/browse/page.js",
+  "/promoters-and-investors/page": "app/promoters-and-investors/page.js",
+  "/api/curated/route": "app/api/curated/route.js",
+  "/api/tracks/route": "app/api/tracks/route.js"
 }

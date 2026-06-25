@@ -65,6 +65,10 @@ export const tracks = pgTable('tracks', {
   genre: text('genre').default(''),
   priceCents: integer('price_cents').notNull().default(99),
   fileUrl: text('file_url').notNull(),
+  // Preview system (P18)
+  previewUrl: text('preview_url'),
+  previewDurationSeconds: integer('preview_duration_seconds').default(60),
+  fullAudioUrl: text('full_audio_url'),
   coverUrl: text('cover_url').default(''),
   duration: integer('duration').default(0),
   playCount: integer('play_count').notNull().default(0),
@@ -110,11 +114,11 @@ export const referralCommissions = pgTable('referral_commissions', {
   id: uuid('id').primaryKey().defaultRandom(),
   referralId: uuid('referral_id').references(() => referrals.id),
   recipientArtistId: uuid('recipient_artist_id').notNull().references(() => artists.id),
-  triggeringUserId: uuid('triggering_user_id').references(() => users.id), // the new artist who triggered this
-  level: integer('level').notNull(), // 1, 2, or 3
-  amountPence: integer('amount_pence').notNull(), // 1500, 500, 200
+  triggeringUserId: uuid('triggering_user_id').references(() => users.id),
+  level: integer('level').notNull(),
+  amountPence: integer('amount_pence').notNull(),
   currency: text('currency').notNull().default('GBP'),
-  status: text('status').notNull().default('pending'), // pending, approved, paid, rejected
+  status: text('status').notNull().default('pending'),
   stripeTransferId: text('stripe_transfer_id').default(''),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   paidAt: timestamp('paid_at'),
@@ -125,7 +129,7 @@ export const mailingList = pgTable('mailing_list', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').references(() => users.id),
   email: text('email').notNull().unique(),
-  userType: text('user_type').notNull().default('fan'), // artist, fan, lead
+  userType: text('user_type').notNull().default('fan'),
   source: text('source').notNull().default('signup'),
   subscribed: boolean('subscribed').notNull().default(true),
   unsubscribeToken: text('unsubscribe_token').notNull().default(''),
@@ -182,9 +186,22 @@ export const pendingFoundingArtists = pgTable('pending_founding_artists', {
   links: text('links').default(''),
   referralCode: text('referral_code').default(''),
   stripeSessionId: text('stripe_session_id').default(''),
-  status: text('status').notNull().default('awaiting_payment'), // awaiting_payment | completed | failed
+  status: text('status').notNull().default('awaiting_payment'),
   autoLoginToken: text('auto_login_token').default(''),
   autoLoginTokenExpiry: timestamp('auto_login_token_expiry'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Partner inquiries (promoters, investors, partners) — P19
+export const partnerInquiries = pgTable('partner_inquiries', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  company: text('company').notNull(),
+  email: text('email').notNull(),
+  type: text('type').notNull(),
+  message: text('message').notNull(),
+  source: text('source').default(''),
+  status: text('status').notNull().default('new'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -199,3 +216,5 @@ export type Follow = typeof follows.$inferSelect
 export type Notification = typeof notifications.$inferSelect
 export type Announcement = typeof announcements.$inferSelect
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect
+export type PendingFoundingArtist = typeof pendingFoundingArtists.$inferSelect
+export type PartnerInquiry = typeof partnerInquiries.$inferSelect

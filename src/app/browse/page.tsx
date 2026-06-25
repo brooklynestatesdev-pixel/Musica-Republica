@@ -347,8 +347,8 @@ export default function BrowsePage() {
           </h1>
           <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.48)', marginBottom: 28, marginTop: 0 }}>
             {tab === 'discover'
-              ? 'Independent artists on Musica Republica — real music, ready to play.'
-              : 'Search and filter tracks uploaded by our artist community.'}
+              ? 'Browse, preview, and support artists directly. Musica Republica — One Platform. Every Opportunity.'
+              : 'Search and filter tracks from our artist community. Musica Republica — One Platform. Every Opportunity.'}
           </p>
           <div style={{ display: 'flex', gap: 4, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 12, padding: 4, width: 'fit-content' }}>
             {([['discover', '🔥 Discover'], ['browse', '🔍 Browse All']] as const).map(([key, label]) => (

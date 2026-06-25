@@ -758,6 +758,9 @@ textarea.mr-input,
 .pointer-events-none {
   pointer-events: none;
 }
+.collapse {
+  visibility: collapse;
+}
 .fixed {
   position: fixed;
 }
@@ -838,6 +841,9 @@ textarea.mr-input,
 }
 .col-span-2 {
   grid-column: span 2 / span 2;
+}
+.m-0 {
+  margin: 0px;
 }
 .mx-1 {
   margin-left: 0.25rem;
@@ -1731,6 +1737,9 @@ textarea.mr-input,
 }
 .pt-8 {
   padding-top: 2rem;
+}
+.pt-5 {
+  padding-top: 1.25rem;
 }
 .text-left {
   text-align: left;

@@ -220,6 +220,22 @@ async function migrate() {
           ALTER TABLE tracks ADD COLUMN tiktok_url TEXT DEFAULT '';
         END IF;
       END $$;
+      -- P18: Preview system columns
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='preview_url') THEN
+          ALTER TABLE tracks ADD COLUMN preview_url TEXT;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='preview_duration_seconds') THEN
+          ALTER TABLE tracks ADD COLUMN preview_duration_seconds INTEGER DEFAULT 60;
+        END IF;
+      END $$;
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='full_audio_url') THEN
+          ALTER TABLE tracks ADD COLUMN full_audio_url TEXT;
+        END IF;
+      END $$;
 
       CREATE TABLE IF NOT EXISTS purchases (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -344,6 +360,22 @@ async function migrate() {
       );
       CREATE INDEX IF NOT EXISTS idx_pending_fa_session ON pending_founding_artists(stripe_session_id);
       CREATE INDEX IF NOT EXISTS idx_pending_fa_email ON pending_founding_artists(email);
+
+      -- P19: Partner inquiries table (promoters, investors, technology/venue/brand partners)
+      CREATE TABLE IF NOT EXISTS partner_inquiries (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        name TEXT NOT NULL,
+        company TEXT NOT NULL,
+        email TEXT NOT NULL,
+        type TEXT NOT NULL,
+        message TEXT NOT NULL,
+        source TEXT DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'new',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_partner_inquiries_email ON partner_inquiries(email);
+      CREATE INDEX IF NOT EXISTS idx_partner_inquiries_type ON partner_inquiries(type);
+      CREATE INDEX IF NOT EXISTS idx_partner_inquiries_status ON partner_inquiries(status);
     `)
     console.log('Migration complete')
   } catch (err) {

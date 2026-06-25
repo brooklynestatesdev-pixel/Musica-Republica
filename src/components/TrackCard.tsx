@@ -22,9 +22,10 @@ interface TrackCardProps {
       slug: string
     }
   }
+  isPurchased?: boolean
 }
 
-export default function TrackCard({ track }: TrackCardProps) {
+export default function TrackCard({ track, isPurchased }: TrackCardProps) {
   const { toggle } = usePlayer()
   const isDemo = !!track.isDemo
 
@@ -36,6 +37,9 @@ export default function TrackCard({ track }: TrackCardProps) {
     coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl,
     priceCents: isDemo ? 0 : track.priceCents,
+    isDemo,
+    isPurchased: isPurchased ?? false,
+    previewCapSeconds: isDemo ? undefined : 60,
   }
 
   const cardInner = (

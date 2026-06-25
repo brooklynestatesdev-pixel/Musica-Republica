@@ -11,6 +11,7 @@ import ShareButtons from '@/components/ShareButtons'
 import { formatDate } from '@/lib/utils'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
+import { PLATFORM_MESSAGES } from '@/lib/platformMessages'
 
 function SocialLink({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
   if (!href) return null
@@ -171,6 +172,18 @@ export default function ArtistProfilePage() {
         </div>
       </section>
 
+      {/* P20 — Platform attribution strip */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+        <div className="flex items-center gap-2.5 py-2.5 px-4 rounded-xl" style={{ background: 'rgba(124,58,237,0.05)', border: '1px solid rgba(124,58,237,0.14)' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(157,92,247,0.7)" strokeWidth="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span className="text-xs font-semibold" style={{ color: 'rgba(157,92,247,0.8)' }}>
+            {PLATFORM_MESSAGES.attributionStrip}
+          </span>
+          <span className="text-xs text-mr-muted hidden sm:inline">·</span>
+          <span className="text-xs text-mr-muted hidden sm:inline">{PLATFORM_MESSAGES.primary}</span>
+        </div>
+      </div>
+
       {/* Tracks */}
       <main className="max-w-5xl mx-auto px-4 sm:px-6">
         {tracks.length === 0 ? (
@@ -193,8 +206,8 @@ export default function ArtistProfilePage() {
         {/* Share section below tracks */}
         <div className="mt-10 mb-4">
           <div className="card p-5 mb-6" style={{ background: 'rgba(124,58,237,0.04)', borderColor: 'rgba(124,58,237,0.2)' }}>
-            <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#9d5cf7' }}>The Artist&apos;s Digital Headquarters</p>
-            <p className="text-sm text-mr-muted">Connect Your Entire Music World In One Place.</p>
+            <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#9d5cf7' }}>{PLATFORM_MESSAGES.tagline2}</p>
+            <p className="text-sm text-mr-muted">{PLATFORM_MESSAGES.primary}</p>
           </div>
           <h3 className="font-display font-semibold text-base mb-3 text-mr-white">Share {artist.artistName}&apos;s profile</h3>
           <ShareButtons url={profileUrl} artistName={artist.artistName} compact />
