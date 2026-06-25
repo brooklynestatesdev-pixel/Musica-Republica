@@ -13,7 +13,7 @@ function formatTime(s: number) {
 }
 
 export default function MiniPlayer() {
-  const { currentTrack, isPlaying, currentTime, duration, volume, toggle, seek, setVolume, close } = usePlayer()
+  const { currentTrack, isPlaying, currentTime, duration, volume, toggle, seek, setVolume, close, isError, errorTrackId } = usePlayer()
   const progressRef = useRef<HTMLDivElement>(null)
   const [showVolume, setShowVolume] = useState(false)
 
@@ -109,22 +109,29 @@ export default function MiniPlayer() {
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
 
-          <button
-            onClick={() => toggle()}
-            className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-            style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 16px rgba(124,58,237,0.4)' }}
-            aria-label={isPlaying ? 'Pause' : 'Play'}
-          >
-            {isPlaying ? (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
-                <rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" />
-              </svg>
-            ) : (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="white" style={{ marginLeft: 2 }}>
-                <path d="M5 3l14 9-14 9V3z" />
-              </svg>
-            )}
-          </button>
+          {isError && errorTrackId === currentTrack?.id ? (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold" style={{ background: 'rgba(225,29,72,0.15)', border: '1px solid rgba(225,29,72,0.3)', color: '#fb7185' }}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              File unavailable
+            </div>
+          ) : (
+            <button
+              onClick={() => toggle()}
+              className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+              style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 16px rgba(124,58,237,0.4)' }}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+            >
+              {isPlaying ? (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+                  <rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="white" style={{ marginLeft: 2 }}>
+                  <path d="M5 3l14 9-14 9V3z" />
+                </svg>
+              )}
+            </button>
+          )}
 
           <div className="relative hidden md:flex items-center">
             <button

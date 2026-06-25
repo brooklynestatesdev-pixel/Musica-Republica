@@ -23,6 +23,8 @@ interface PlayerContextValue {
   volume: number
   isPreviewEnded: boolean
   previewEndedTrackId: string | null
+  isError: boolean
+  errorTrackId: string | null
   play: (track: PlayerTrack) => void
   pause: () => void
   resume: () => void
@@ -43,6 +45,8 @@ const defaultContext: PlayerContextValue = {
   volume: 0.85,
   isPreviewEnded: false,
   previewEndedTrackId: null,
+  isError: false,
+  errorTrackId: null,
   play: noop,
   pause: noop,
   resume: noop,
@@ -68,6 +72,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolumeState] = useState(0.85)
   const [isPreviewEnded, setIsPreviewEnded] = useState(false)
   const [previewEndedTrackId, setPreviewEndedTrackId] = useState<string | null>(null)
+  const [isError, setIsError] = useState(false)
+  const [errorTrackId, setErrorTrackId] = useState<string | null>(null)
 
   // Ref to avoid stale closures in event handlers
   const currentTrackRef = useRef<PlayerTrack | null>(null)
@@ -97,8 +103,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
     const onDurationChange = () => setDuration(audio.duration || 0)
     const onEnded = () => setIsPlaying(false)
-    const onPlay = () => setIsPlaying(true)
+    const onPlay = () => { setIsPlaying(true); setIsError(false) }
     const onPause = () => setIsPlaying(false)
+    const onError = () => {
+      const track = currentTrackRef.current
+      if (track) {
+        setErrorTrackId(track.id)
+        setIsError(true)
+      }
+      setIsPlaying(false)
+    }
 
     audio.addEventListener('timeupdate', onTimeUpdate)
     audio.addEventListener('durationchange', onDurationChange)
@@ -106,6 +120,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     audio.addEventListener('ended', onEnded)
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
+    audio.addEventListener('error', onError)
 
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate)
@@ -114,6 +129,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       audio.removeEventListener('ended', onEnded)
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
+      audio.removeEventListener('error', onError)
     }
   }, [])
 
@@ -121,18 +137,26 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current
     if (!audio) return
     if (currentTrackRef.current?.id === track.id) {
-      audio.play().catch(console.error)
+      audio.play().catch(() => {
+        setIsError(true)
+        setErrorTrackId(track.id)
+      })
       return
     }
-    // Reset preview state for new track
+    // Reset state for new track
     setIsPreviewEnded(false)
     setPreviewEndedTrackId(null)
+    setIsError(false)
+    setErrorTrackId(null)
     setCurrentTrack(track)
     setCurrentTime(0)
     setDuration(0)
     audio.src = track.fileUrl
     audio.volume = volume
-    audio.play().catch(console.error)
+    audio.play().catch(() => {
+      setIsError(true)
+      setErrorTrackId(track.id)
+    })
   }, [volume])
 
   const pause = useCallback(() => {
@@ -140,7 +164,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const resume = useCallback(() => {
-    audioRef.current?.play().catch(console.error)
+    audioRef.current?.play().catch(() => {
+      const track = currentTrackRef.current
+      if (track) { setIsError(true); setErrorTrackId(track.id) }
+    })
   }, [])
 
   const toggle = useCallback((track?: PlayerTrack) => {
@@ -171,6 +198,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setDuration(0)
     setIsPreviewEnded(false)
     setPreviewEndedTrackId(null)
+    setIsError(false)
+    setErrorTrackId(null)
   }, [])
 
   const clearPreviewEnded = useCallback(() => {
@@ -182,6 +211,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     <PlayerContext.Provider value={{
       currentTrack, isPlaying, currentTime, duration, volume,
       isPreviewEnded, previewEndedTrackId,
+      isError, errorTrackId,
       play, pause, resume, toggle, seek, setVolume, close, clearPreviewEnded,
     }}>
       <audio ref={audioRef} preload="metadata" />

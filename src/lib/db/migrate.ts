@@ -376,6 +376,17 @@ async function migrate() {
       CREATE INDEX IF NOT EXISTS idx_partner_inquiries_email ON partner_inquiries(email);
       CREATE INDEX IF NOT EXISTS idx_partner_inquiries_type ON partner_inquiries(type);
       CREATE INDEX IF NOT EXISTS idx_partner_inquiries_status ON partner_inquiries(status);
+
+      -- Persistent file storage in DB (survives redeployment)
+      CREATE TABLE IF NOT EXISTS file_blobs (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        data BYTEA NOT NULL,
+        mime_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+        original_name TEXT NOT NULL DEFAULT '',
+        size_bytes INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_file_blobs_created ON file_blobs(created_at);
     `)
     console.log('Migration complete')
   } catch (err) {

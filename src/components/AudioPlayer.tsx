@@ -29,10 +29,12 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
   const {
     currentTrack, isPlaying, currentTime, duration,
     toggle, seek, isPreviewEnded, previewEndedTrackId, clearPreviewEnded,
+    isError, errorTrackId,
   } = usePlayer()
   const progressRef = useRef<HTMLDivElement>(null)
 
   const isActive = currentTrack?.id === track.id
+  const hasError = isError && errorTrackId === track.id
   const activeTime = isActive ? currentTime : 0
   const capSeconds = track.previewCapSeconds
   const activeDuration = isActive
@@ -58,6 +60,20 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
     clearPreviewEnded()
     seek(0)
     toggle(track)
+  }
+
+  if (hasError) {
+    return (
+      <div className="flex items-center gap-3 py-3">
+        <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(225,29,72,0.12)', border: '1px solid rgba(225,29,72,0.25)' }}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div>
+          <p className="text-sm font-semibold" style={{ color: '#fb7185' }}>Track file unavailable</p>
+          <p className="text-xs mt-0.5" style={{ color: 'rgba(251,113,133,0.65)' }}>The audio file could not be loaded. The artist may need to re-upload.</p>
+        </div>
+      </div>
+    )
   }
 
   return (

@@ -1,7 +1,6 @@
 {
-  "/page": "app/page.js",
-  "/browse/page": "app/browse/page.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/api/tracks/[id]/route": "app/api/tracks/[id]/route.js",
-  "/track/[id]/page": "app/track/[id]/page.js"
+  "/page": "app/page.js",
+  "/track/[id]/page": "app/track/[id]/page.js",
+  "/api/tracks/[id]/route": "app/api/tracks/[id]/route.js"
 }
