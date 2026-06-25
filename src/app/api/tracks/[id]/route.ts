@@ -2,12 +2,14 @@ export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { tracks, artists } from '@/lib/db/schema'
+import { tracks, artists, purchases } from '@/lib/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions)
+
   const [track] = await db
     .select({
       id: tracks.id,
@@ -38,7 +40,22 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 
   await db.update(tracks).set({ playCount: (track.playCount || 0) + 1 }).where(eq(tracks.id, params.id))
 
-  return NextResponse.json(track)
+  // Check if current user has purchased this track
+  let isPurchased = false
+  if (session?.user?.id) {
+    const [purchase] = await db
+      .select({ id: purchases.id })
+      .from(purchases)
+      .where(and(
+        eq(purchases.trackId, params.id),
+        eq(purchases.buyerUserId, session.user.id),
+        eq(purchases.status, 'completed'),
+      ))
+      .limit(1)
+    isPurchased = !!purchase
+  }
+
+  return NextResponse.json({ ...track, isPurchased })
 }
 
 export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {

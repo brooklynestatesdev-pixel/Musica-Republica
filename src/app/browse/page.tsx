@@ -138,6 +138,7 @@ function ArtistTrackCard({ track }: { track: any }) {
     id: track.id, title: track.title, artistName: track.artist.artistName,
     artistSlug: track.artist.slug, coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl, priceCents: track.priceCents,
+    isDemo: false, isPurchased: false, previewCapSeconds: 60,
   }
 
   return (
@@ -207,6 +208,7 @@ function DemoTrackCard({ track }: { track: any }) {
     id: track.id, title: track.title, artistName: track.artist.artistName,
     artistSlug: track.artist.slug, coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl, priceCents: 0,
+    isDemo: true, isPurchased: false, previewCapSeconds: undefined,
   }
 
   return (

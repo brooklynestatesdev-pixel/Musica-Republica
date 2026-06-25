@@ -7,11 +7,12 @@ import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 
 const NAV_LINKS = [
-  { href: '/',                 label: 'Home'             },
-  { href: '/browse',           label: 'Browse'           },
-  { href: '/founding-artists', label: 'Founding Artists' },
-  { href: '/ai-music',         label: 'AI Music'         },
-  { href: '/roadmap',          label: 'Roadmap'          },
+  { href: '/',                          label: 'Home'                    },
+  { href: '/browse',                    label: 'Browse'                  },
+  { href: '/founding-artists',          label: 'Founding Artists'        },
+  { href: '/ai-music',                  label: 'AI Music'                },
+  { href: '/promoters-and-investors',   label: 'Promoters & Investors'   },
+  { href: '/roadmap',                   label: 'Roadmap'                 },
 ]
 
 const MORE_LINKS = [

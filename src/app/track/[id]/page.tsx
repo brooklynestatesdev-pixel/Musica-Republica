@@ -88,6 +88,9 @@ function TrackPageInner() {
     coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl,
     priceCents: track.priceCents,
+    isDemo: track.isDemo ?? false,
+    isPurchased: track.isPurchased ?? false,
+    previewCapSeconds: (track.isDemo || track.isPurchased) ? undefined : 60,
   }
 
   return (
