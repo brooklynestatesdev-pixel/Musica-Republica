@@ -1,0 +1,465 @@
+I want you to create a completely new **About Us** page for Musica Republica and also create a condensed **About Musica Republica** section on the homepage (positioned as either the second or third section, directly after the Hero section).
+
+This is not just another information page. I want it to become one of the strongest trust-building pages on the entire platform. When visitors arrive here, they should immediately understand that Musica Republica is a serious, long-term company built by experienced professionals who genuinely care about artists and the future of the music industry.
+
+The design must feel premium, modern, elegant and corporate, comparable to companies like Spotify, Stripe, Apple, Airbnb or Notion—not flashy or cluttered. Use subtle animations, premium typography, smooth gradients where appropriate, elegant spacing, professional cards, timelines, statistics, icons, glassmorphism where suitable, hover effects and scroll animations. Everything must be fully responsive for desktop, tablet and mobile.
+
+---
+
+# HOMEPAGE ABOUT SECTION (SECOND OR THIRD SECTION)
+
+Create a premium About section on the homepage immediately after the Hero section.
+
+This section should instantly build trust and encourage visitors to continue exploring the platform.
+
+## Layout
+
+Create a beautiful two-column layout.
+
+### Left Side
+
+Include:
+
+Headline:
+
+**About Musica Republica**
+
+A powerful paragraph explaining that Musica Republica is an artist-first global music ecosystem built to help creators earn fairly, grow their careers, own their future and connect directly with fans worldwide.
+
+Explain briefly why the platform was created and why artists should trust it.
+
+Add a premium **"Learn More About Us"** button that links directly to the About Us page.
+
+---
+
+### Right Side
+
+Display two premium founder profile cards.
+
+The images will be uploaded in this order:
+
+**First uploaded image = Founder & CEO**
+
+**Second uploaded image = Co-Founder & CTO**
+
+Display the cards side-by-side on desktop and stacked vertically on mobile.
+
+---
+
+## Founder Card
+
+Name:
+
+**Padriag Hughes**
+
+Title:
+
+Founder & CEO
+
+Short Bio:
+
+An experienced entrepreneur with an extensive background in banking, commercial property, hospitality, strategic finance, renewable energy, artificial intelligence and international business development. His vision for Musica Republica is to build an artist-first ecosystem that creates lasting value, encourages innovation and gives independent musicians greater opportunities around the world.
+
+---
+
+## Co-Founder Card
+
+Name:
+
+**Yomi Raymond**
+
+Title:
+
+Co-Founder & Chief Technology Officer
+
+Short Bio:
+
+An internationally experienced software engineer and digital product specialist who has helped more than 50 businesses and entrepreneurs worldwide transform their ideas into successful digital products. With expertise in website development, mobile app development, UI/UX, branding, social media design and graphic design, he built Musica Republica from the ground up and now serves as Co-Founder, leading the platform's technology and innovation with the goal of helping artists achieve financial freedom through technology.
+
+---
+
+Below both founder cards add a premium trust statement.
+
+Example:
+
+**"Built by experienced entrepreneurs and technology professionals with one shared vision — creating a fairer future for artists worldwide."**
+
+Include elegant trust icons such as:
+
+• Leadership
+
+• Innovation
+
+• Transparency
+
+• Global Vision
+
+The homepage About section should immediately communicate professionalism, credibility and trust.
+
+---
+
+# FULL ABOUT US PAGE
+
+---
+
+## Hero Section
+
+Create a premium hero section.
+
+Headline:
+
+**Empowering Artists. Transforming the Future of Music.**
+
+Subheading:
+
+Musica Republica is building an artist-first global music ecosystem where creators own their future, keep more of what they earn, connect directly with fans and build sustainable careers without relying solely on traditional music industry models.
+
+Use a premium music-inspired background with elegant animations.
+
+---
+
+# Our Story
+
+Create an engaging storytelling section.
+
+Explain how Musica Republica was born.
+
+This platform wasn't created simply to become another music streaming service.
+
+It was created because independent artists deserve:
+
+• Financial Freedom
+
+• Fair Opportunities
+
+• Ownership
+
+• Better Income
+
+• Global Exposure
+
+• Direct Fan Relationships
+
+Explain that today's music industry often leaves artists underpaid and overlooked.
+
+Musica Republica was built to change that.
+
+---
+
+# Our Mission
+
+Display beautiful premium icon cards.
+
+Include:
+
+🎵 Empower Independent Artists
+
+💰 Help Artists Earn More
+
+🌍 Build Global Communities
+
+🤝 Connect Artists Directly With Fans
+
+🚀 Support Career Growth
+
+💡 Encourage Innovation
+
+Each card should contain a professional explanation.
+
+---
+
+# Our Vision
+
+Explain that Musica Republica aims to become one of the world's leading artist-first ecosystems.
+
+Not only for music.
+
+But also:
+
+• Artist Branding
+
+• AI
+
+• Community
+
+• Education
+
+• Collaboration
+
+• Events
+
+• Investment Opportunities
+
+• Creator Economy
+
+---
+
+# Meet Our Leadership
+
+Create one of the most premium sections on the website.
+
+Large profile cards with professional layouts.
+
+Elegant animations.
+
+Excellent spacing.
+
+---
+
+## Founder & CEO
+
+The first uploaded image belongs to:
+
+**Padriag Hughes**
+
+Founder & CEO
+
+Organise his biography professionally.
+
+Highlight his experience in:
+
+• Banking
+
+• Commercial Property
+
+• Hospitality
+
+• Strategic Finance
+
+• Renewable Energy
+
+• Hydrogen
+
+• Artificial Intelligence
+
+• Business Strategy
+
+• Digital Innovation
+
+• Corporate Finance
+
+• International Business
+
+Explain that Musica Republica reflects his vision of building innovative businesses that generate long-term value while empowering communities.
+
+Display his personal motto beautifully.
+
+**"Building businesses that create sustainable value, encourage innovation and contribute positively to society."**
+
+Create expandable professional sections for Experience, Skills and Leadership.
+
+---
+
+## Co-Founder & Chief Technology Officer
+
+The second uploaded image belongs to:
+
+**Yomi Raymond**
+
+Co-Founder & Chief Technology Officer
+
+Create a professional biography.
+
+Explain that Yomi Raymond is the technical architect behind Musica Republica.
+
+Originally from Indonesia and having lived in Africa, he developed an international understanding of technology, entrepreneurship and digital innovation.
+
+Before becoming Co-Founder he built an impressive freelancing career.
+
+Highlight:
+
+• Fiverr Level Two Seller
+
+• Strong Upwork reputation
+
+• More than 50 successful international projects
+
+• Website Development
+
+• Mobile App Development
+
+• UI/UX Design
+
+• Graphic Design
+
+• Social Media Design
+
+• Brand Identity
+
+• Digital Product Development
+
+Explain that he has helped entrepreneurs from around the world bring their ideas to life.
+
+Explain that he fully believes artists deserve financial independence, transparent earnings and ownership of their work.
+
+He is no longer simply the platform developer.
+
+He is now Co-Founder and continues shaping the future of Musica Republica through technology and innovation.
+
+---
+
+# Why Trust Musica Republica
+
+Create elegant trust cards.
+
+Include:
+
+✅ Experienced Leadership
+
+✅ Global Vision
+
+✅ Artist-First Philosophy
+
+✅ Transparent Platform
+
+✅ Secure Technology
+
+✅ Continuous Innovation
+
+✅ Community-Driven Growth
+
+✅ Long-Term Commitment
+
+Each card should include a professional explanation.
+
+---
+
+# What Makes Us Different
+
+Create premium comparison cards.
+
+Do NOT compare negatively against competitors.
+
+Instead explain that Musica Republica focuses on:
+
+• Creator Ownership
+
+• Fair Monetisation
+
+• Direct Artist-to-Fan Relationships
+
+• Innovation
+
+• Global Accessibility
+
+• Long-Term Artist Success
+
+Keep the messaging positive and inspiring.
+
+---
+
+# Core Values
+
+Create an elegant icon grid.
+
+Include:
+
+Integrity
+
+Transparency
+
+Innovation
+
+Creativity
+
+Community
+
+Empowerment
+
+Trust
+
+Collaboration
+
+Fairness
+
+Growth
+
+Each value should include a short description.
+
+---
+
+# Future Roadmap
+
+Create a beautiful timeline.
+
+Phase 1
+
+Artist Platform
+
+Phase 2
+
+Global Community
+
+Phase 3
+
+Mobile Applications
+
+Phase 4
+
+Artificial Intelligence
+
+Phase 5
+
+Global Events
+
+Phase 6
+
+Creator Economy Expansion
+
+Use premium timeline animations.
+
+---
+
+# Final Call To Action
+
+Large premium closing section.
+
+Headline:
+
+**Join the Future of Music**
+
+Subheading:
+
+Become part of a growing global movement where artists have greater control, stronger opportunities and a platform designed with creators at its heart.
+
+Buttons:
+
+Become an Artist
+
+Explore Music
+
+Learn More
+
+---
+
+# Technical Requirements
+
+• Fully responsive
+
+• SEO optimised
+
+• Accessible
+
+• Fast loading
+
+• Semantic HTML
+
+• Clean reusable components
+
+• Smooth animations
+
+• Glassmorphism where appropriate
+
+• Premium typography
+
+• Elegant spacing
+
+• Beautiful hover effects
+
+• Scroll animations
+
+• Professional iconography
+
+• High-end UI comparable to Spotify, Stripe, Apple, Airbnb and Notion
+
+The entire About experience should make visitors immediately trust Musica Republica, understand its mission, believe in its leadership, and feel confident that this is a serious global platform built for the long-term success of artists.

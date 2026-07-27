@@ -223,7 +223,150 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* ═══ 3. MISSION STRIP ═══ */}
+      {/* ═══ 3. ABOUT MUSICA REPUBLICA ═══ */}
+      <section style={{ background: '#07091a', padding: '100px 24px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', top: '30%', left: '5%', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(233,30,140,0.06) 0%, transparent 65%)' }} />
+          <div style={{ position: 'absolute', bottom: '10%', right: '5%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(124,58,237,0.07) 0%, transparent 65%)' }} />
+        </div>
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: 1180, margin: '0 auto' }}>
+          <style>{`
+            .mr-about-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+            .mr-about-founders-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+            .mr-about-trust-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+            @media (max-width: 1023px) {
+              .mr-about-home-grid { grid-template-columns: 1fr !important; gap: 56px !important; }
+              .mr-about-trust-icons { grid-template-columns: repeat(2, 1fr) !important; }
+            }
+            @media (max-width: 600px) {
+              .mr-about-founders-row { grid-template-columns: 1fr !important; }
+              .mr-about-trust-icons { grid-template-columns: repeat(2, 1fr) !important; }
+            }
+          `}</style>
+          <div className="mr-about-home-grid">
+            {/* Left — text */}
+            <FadeIn>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 100, padding: '6px 18px', marginBottom: 28 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.18em', textTransform: 'uppercase' }}>About Musica Republica</span>
+              </div>
+              <h2 style={{ fontSize: 'clamp(30px, 4vw, 52px)', fontWeight: 900, letterSpacing: '-0.025em', lineHeight: 1.1, marginBottom: 24 }}>
+                An Artist-First<br />Global Music Ecosystem
+              </h2>
+              <p style={{ fontSize: 'clamp(16px, 1.8vw, 18px)', color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, marginBottom: 20 }}>
+                Musica Republica is built to help creators earn fairly, grow their careers, own their future and connect directly with fans worldwide — without relying on gatekeepers or traditional industry models that leave artists underpaid and overlooked.
+              </p>
+              <p style={{ fontSize: 'clamp(15px, 1.6vw, 17px)', color: 'rgba(255,255,255,0.5)', lineHeight: 1.8, marginBottom: 36 }}>
+                This platform was created by experienced entrepreneurs and technology professionals who believe independent artists deserve financial freedom, fair opportunities and the tools to build truly sustainable careers on their own terms.
+              </p>
+              <Link href="/about" style={{
+                display: 'inline-flex', alignItems: 'center', gap: 10, height: 54, padding: '0 30px', borderRadius: 13,
+                background: 'linear-gradient(135deg, rgba(233,30,140,0.18), rgba(124,58,237,0.18))',
+                border: '1.5px solid rgba(233,30,140,0.45)', color: '#fff',
+                fontSize: 16, fontWeight: 700, textDecoration: 'none', backdropFilter: 'blur(8px)',
+              }}>
+                Learn More About Us
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </Link>
+
+              {/* Trust icons */}
+              <div className="mr-about-trust-icons" style={{ marginTop: 40 }}>
+                {[
+                  { icon: '👑', label: 'Leadership', color: '#f59e0b' },
+                  { icon: '💡', label: 'Innovation', color: '#9d5cf7' },
+                  { icon: '🔍', label: 'Transparency', color: '#22c55e' },
+                  { icon: '🌍', label: 'Global Vision', color: '#60a5fa' },
+                ].map(({ icon, label, color }) => (
+                  <div key={label} style={{
+                    background: `${color}0d`, border: `1px solid ${color}25`,
+                    borderRadius: 14, padding: '16px 14px', textAlign: 'center',
+                  }}>
+                    <div style={{ fontSize: 22, marginBottom: 8 }}>{icon}</div>
+                    <p style={{ fontSize: 12, fontWeight: 700, color, margin: 0, letterSpacing: '0.04em' }}>{label}</p>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
+
+            {/* Right — founder cards */}
+            <FadeIn delay={120}>
+              <div className="mr-about-founders-row">
+                {/* Padriag Hughes */}
+                <div style={{
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(233,30,140,0.2)',
+                  borderRadius: 24, overflow: 'hidden',
+                  backdropFilter: 'blur(10px)',
+                }}>
+                  <div style={{ position: 'relative', aspectRatio: '3/3.5', overflow: 'hidden' }}>
+                    <Image
+                      src="/images/founder-padriag.jpeg"
+                      alt="Padriag Hughes"
+                      fill
+                      style={{ objectFit: 'cover', objectPosition: 'center top' }}
+                      sizes="(max-width: 768px) 100vw, 260px"
+                    />
+                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10,5,20,0.85) 0%, transparent 55%)' }} />
+                    <div style={{ position: 'absolute', top: 12, right: 12 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: 'rgba(233,30,140,0.8)', padding: '4px 10px', borderRadius: 8, letterSpacing: '0.06em', backdropFilter: 'blur(8px)' }}>CEO</span>
+                    </div>
+                  </div>
+                  <div style={{ padding: '20px 20px 22px' }}>
+                    <p style={{ fontSize: 16, fontWeight: 800, color: '#fff', margin: '0 0 4px' }}>Padriag Hughes</p>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: '#e91e8c', margin: '0 0 12px', letterSpacing: '0.06em' }}>Founder & CEO</p>
+                    <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', lineHeight: 1.65, margin: 0 }}>
+                      Entrepreneur with expertise in banking, commercial property, strategic finance, renewable energy and AI.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Yomi Raymond */}
+                <div style={{
+                  background: 'rgba(255,255,255,0.03)',
+                  border: '1px solid rgba(124,58,237,0.2)',
+                  borderRadius: 24, overflow: 'hidden',
+                  backdropFilter: 'blur(10px)',
+                }}>
+                  <div style={{ position: 'relative', aspectRatio: '3/3.5', overflow: 'hidden' }}>
+                    <Image
+                      src="/images/cofounder-raymond.jpeg"
+                      alt="Yomi Raymond"
+                      fill
+                      style={{ objectFit: 'cover', objectPosition: 'center top' }}
+                      sizes="(max-width: 768px) 100vw, 260px"
+                    />
+                    <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10,5,20,0.85) 0%, transparent 55%)' }} />
+                    <div style={{ position: 'absolute', top: 12, right: 12 }}>
+                      <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: 'rgba(124,58,237,0.8)', padding: '4px 10px', borderRadius: 8, letterSpacing: '0.06em', backdropFilter: 'blur(8px)' }}>CTO</span>
+                    </div>
+                  </div>
+                  <div style={{ padding: '20px 20px 22px' }}>
+                    <p style={{ fontSize: 16, fontWeight: 800, color: '#fff', margin: '0 0 4px' }}>Yomi Raymond</p>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: '#9d5cf7', margin: '0 0 12px', letterSpacing: '0.06em' }}>Co-Founder & CTO</p>
+                    <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', lineHeight: 1.65, margin: 0 }}>
+                      Software engineer & digital product specialist with 50+ international projects delivered.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Trust statement */}
+              <div style={{
+                marginTop: 20,
+                background: 'rgba(255,255,255,0.03)',
+                border: '1px solid rgba(255,255,255,0.09)',
+                borderRadius: 18, padding: '20px 24px',
+                backdropFilter: 'blur(8px)',
+              }}>
+                <p style={{ fontSize: 14, fontStyle: 'italic', color: 'rgba(255,255,255,0.65)', lineHeight: 1.65, margin: 0, textAlign: 'center' }}>
+                  &ldquo;Built by experienced entrepreneurs and technology professionals with one shared vision — creating a fairer future for artists worldwide.&rdquo;
+                </p>
+              </div>
+            </FadeIn>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ 4. MISSION STRIP ═══ */}
       <section style={{ background: '#06040f', padding: '80px 24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 700, height: 400, background: 'radial-gradient(ellipse, rgba(245,158,11,0.07) 0%, transparent 65%)', pointerEvents: 'none' }} />
         <div style={{ position: 'relative', zIndex: 2, maxWidth: 760, margin: '0 auto' }}>
