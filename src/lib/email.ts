@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 
-const ADMIN_EMAILS = ['padraig.winningedge@gmail.com', 'wdesigner483@gmail.com']
+const ADMIN_EMAILS = ['padraighughes@icloud.com', 'wdesigner483@gmail.com']
 
 interface MailOptions {
   to: string | string[]
