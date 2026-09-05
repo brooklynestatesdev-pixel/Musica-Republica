@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Musica Republica</string>
+    <string name="app_logo_description">Musica Republica logo</string>
+    <string name="web_content_description">Musica Republica website</string>
+    <string name="connection_error_title">Unable to connect</string>
+    <string name="connection_error_message">Musica Republica could not be reached. Check your connection and try again.</string>
+    <string name="offline_message">You appear to be offline. Connect to the internet and try again.</string>
+    <string name="retry">Try again</string>
+    <string name="choose_file">Choose a file</string>
+    <string name="no_app_for_link">No application is available to open this link.</string>
+    <string name="insecure_download_blocked">For your security, only HTTPS downloads are allowed.</string>
+    <string name="download_description">Downloading from Musica Republica</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed">The download could not be started.</string>
+</resources>
