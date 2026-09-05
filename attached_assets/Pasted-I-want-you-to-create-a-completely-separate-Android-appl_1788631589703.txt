@@ -1,0 +1,296 @@
+I want you to create a completely separate Android application for my existing Musica Republica website so I can publish it on the Google Play Store.
+
+THIS IS A CRITICAL REQUIREMENT:
+
+DO NOT MODIFY, EDIT, DELETE, RENAME, REFACTOR, RECONFIGURE, OR REPLACE ANY PART OF THE EXISTING MUSICA REPUBLICA WEBSITE OR ITS BACKEND.
+
+The existing website is already completed and working. It must remain exactly as it is.
+
+Before doing anything, understand and follow these rules:
+
+==================================================
+1. PROTECT THE EXISTING WEBSITE
+==================================================
+
+The existing Next.js application is production work and must not be changed.
+
+DO NOT modify:
+
+- Existing Next.js source code
+- app/
+- pages/
+- components/
+- server code
+- API routes
+- database code
+- authentication
+- registration
+- artist dashboard
+- fan functionality
+- music functionality
+- audio functionality
+- video functionality
+- file uploads
+- Stripe integration
+- payment functionality
+- referral system
+- email/SMTP functionality
+- environment variables
+- secrets
+- package.json
+- package-lock.json
+- npm configuration
+- Next.js configuration
+- Tailwind configuration
+- TypeScript configuration
+- Replit configuration
+- deployment configuration
+- existing routes
+- existing URLs
+- existing database
+- existing production deployment
+
+DO NOT install Android-related packages into the existing Next.js application.
+
+DO NOT change existing dependencies.
+
+DO NOT change the existing website's design.
+
+DO NOT change the existing website's layout.
+
+DO NOT "improve" or refactor existing code.
+
+DO NOT make any changes to the existing website simply to make the Android app easier to build.
+
+==================================================
+2. CREATE A COMPLETELY SEPARATE ANDROID PROJECT
+==================================================
+
+Create the Android application as a completely independent project in a new directory:
+
+/android-app
+
+The Android project must be isolated from the existing Next.js project.
+
+The Android project must have its own:
+
+- Gradle configuration
+- AndroidManifest.xml
+- source files
+- resources
+- icons
+- splash screen
+- build configuration
+- dependencies
+- package/application ID
+- signing configuration structure
+
+The existing website must continue running exactly as it does now.
+
+The Android project must not require modifications to the existing website source code.
+
+==================================================
+3. USE THE EXISTING DEPLOYED WEBSITE
+==================================================
+
+The Android application should connect to the existing deployed Musica Republica website rather than copying or rebuilding the website.
+
+Use the existing production website URL:
+
+https://musica-republica.replit.app
+
+Do not create a second version of the website.
+
+Do not duplicate the website's backend.
+
+Do not duplicate the database.
+
+Do not create a second authentication system.
+
+The Android application should act as a professional mobile application interface for the existing production website.
+
+==================================================
+4. ANDROID APPLICATION
+==================================================
+
+Create a production-quality Android application suitable for Google Play Store submission.
+
+Use an appropriate modern Android architecture for securely displaying and interacting with the existing web application.
+
+The application should:
+
+- Open the Musica Republica website inside the Android application
+- Provide a professional mobile-app experience
+- Keep normal Musica Republica navigation inside the application
+- Correctly handle the Android back button
+- Support HTTPS
+- Support JavaScript where required
+- Support cookies and secure authentication sessions
+- Support audio playback
+- Support video playback
+- Support file uploads
+- Support downloads where appropriate
+- Support HTML forms
+- Support camera/file chooser functionality when required
+- Correctly handle external links
+- Correctly handle payment pages and other external services
+- Prevent unnecessary redirects to the user's browser
+- Handle network errors gracefully
+- Display a useful offline/network error screen when the website cannot be reached
+
+Do not remove or disable any existing Musica Republica functionality.
+
+==================================================
+5. SECURITY
+==================================================
+
+The Android application must NEVER contain:
+
+- Stripe secret keys
+- API secret keys
+- database passwords
+- SMTP passwords
+- authentication secrets
+- Replit secrets
+- private tokens
+- private environment variables
+- server credentials
+
+All sensitive credentials must remain on the existing server.
+
+Do not expose environment variables inside the Android application.
+
+Use HTTPS only for communication with the production website.
+
+==================================================
+6. BRANDING
+==================================================
+
+Use the existing Musica Republica branding.
+
+Use the existing Musica Republica logo as the Android launcher icon if the existing project contains a suitable logo asset.
+
+Create a professional Android splash screen using the Musica Republica branding.
+
+Do not change the website's existing branding or design.
+
+==================================================
+7. GOOGLE PLAY REQUIREMENTS
+==================================================
+
+Configure the Android application for Google Play production release.
+
+Use a unique application ID:
+
+com.musicarepublica.app
+
+Unless you discover that this exact application ID is already registered or already being used by another Android application.
+
+Target the current Android SDK/API level required by Google Play at the time of building.
+
+Use a current stable Android Gradle Plugin and compatible Gradle version.
+
+Use an Android App Bundle (.aab) as the production output.
+
+Configure the project so that I can generate a properly signed release AAB for Google Play.
+
+Do not put signing passwords or private signing keys into source code.
+
+Do not commit secrets to the project.
+
+==================================================
+8. DO NOT CHANGE THE WEBSITE TO MAKE THIS WORK
+==================================================
+
+This rule is absolute.
+
+If you encounter a problem that would require changing the existing website, STOP.
+
+Do not modify the website.
+
+Instead, explain the problem to me and propose a solution that can be implemented entirely inside /android-app.
+
+If something cannot be solved without changing the website, tell me before making any changes.
+
+==================================================
+9. FILE ISOLATION
+==================================================
+
+Before creating files, inspect the project structure.
+
+Create ONLY the new Android project inside:
+
+/android-app
+
+Do not overwrite any existing files.
+
+Do not move existing files.
+
+Do not rename existing files.
+
+Do not delete existing files.
+
+Do not modify existing files.
+
+Do not modify package.json.
+
+Do not modify the existing build scripts.
+
+Do not modify the existing deployment configuration.
+
+==================================================
+10. BUILD AND TEST
+==================================================
+
+Build the Android application.
+
+Fix Android-specific build errors ONLY inside /android-app.
+
+Do not fix Android build errors by modifying the existing Next.js project.
+
+Test that:
+
+- The Android app launches
+- The website loads
+- Navigation works
+- Android back button works
+- Login works
+- Registration works
+- User sessions work
+- Artist dashboard works
+- Fan functionality works
+- Audio works
+- Video works
+- Forms work
+- File upload works
+- External links work correctly
+- Payment links work correctly
+- HTTPS works
+- The app handles network failures properly
+
+Do not alter the production website while testing.
+
+==================================================
+11. FINAL OUTPUT
+==================================================
+
+At the end, provide:
+
+1. Confirmation that the existing website was NOT modified.
+2. The exact location of the Android project.
+3. The Android application ID.
+4. The Android SDK/API target used.
+5. The exact command to build the release AAB.
+6. The location of the generated .aab file.
+7. Instructions for signing the app if signing has not already been configured.
+8. Instructions for uploading the AAB to Google Play Console.
+9. A list of everything created inside /android-app.
+10. A list confirming that no existing website files were changed.
+
+IMPORTANT:
+
+DO NOT START MAKING CHANGES YET.
+
+FIRST inspect the existing project and create a detailed plan for building the isolated Android application.
+
+Show me the plan and wait for my approval before making ANY changes.
