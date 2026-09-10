@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import PasswordInput from '@/components/PasswordInput'
 import PasswordStrength from '@/components/PasswordStrength'
+import { trackEvent } from '@/lib/analytics'
 
 const GENRES = ['Hip-Hop', 'R&B', 'Pop', 'Rock', 'Electronic', 'Jazz', 'Classical', 'Country', 'Latin', 'Afrobeats', 'Soul', 'Indie', 'Metal', 'Reggae', 'Other']
 
@@ -132,6 +133,12 @@ function ArtistSignupForm() {
       return
     }
 
+    trackEvent('signup_completed', {
+      role: 'artist',
+      genre: form.genre || 'not_selected',
+      referral_source: referralSource || 'none',
+      has_referral: Boolean(trimmedCode),
+    })
     router.push('/artist/dashboard')
     router.refresh()
   }

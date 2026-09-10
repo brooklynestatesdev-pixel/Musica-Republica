@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
+import { trackEvent } from '@/lib/analytics'
 import Footer from '@/components/Footer'
 import { useState } from 'react'
 
@@ -91,13 +92,21 @@ export default function ComingSoonPage() {
     if (!email) return
     setSubmitting(true)
     try {
-      await fetch('/api/mailing-list', {
+      const response = await fetch('/api/mailing-list', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, source: `coming_soon_${feature}` }),
       })
-      setSubmitted(true)
-    } catch { setSubmitted(true) }
+      if (response.ok) {
+        trackEvent('mailing_list_signup', {
+          source: 'coming_soon',
+          feature,
+        })
+        setSubmitted(true)
+      }
+    } catch {
+      // Keep the form available so the user can retry.
+    }
     setSubmitting(false)
   }
 

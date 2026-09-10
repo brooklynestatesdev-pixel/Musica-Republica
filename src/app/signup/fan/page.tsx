@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import PasswordInput from '@/components/PasswordInput'
 import PasswordStrength from '@/components/PasswordStrength'
+import { trackEvent } from '@/lib/analytics'
 
 function getCookie(name: string): string {
   if (typeof document === 'undefined') return ''
@@ -118,6 +119,11 @@ function FanSignupForm() {
       return
     }
 
+    trackEvent('signup_completed', {
+      role: 'fan',
+      referral_source: referralSource || 'none',
+      has_referral: Boolean(referralCode.trim()),
+    })
     router.push('/browse')
     router.refresh()
   }

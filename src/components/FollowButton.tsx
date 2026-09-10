@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { trackEvent } from '@/lib/analytics'
 
 interface Props {
   artistId: string
@@ -45,6 +46,10 @@ export default function FollowButton({ artistId, artistSlug }: Props) {
       if (res.ok) {
         setFollowing(data.following)
         setCount(data.followerCount)
+        trackEvent('artist_follow_changed', {
+          action: data.following ? 'follow' : 'unfollow',
+          location: 'artist_profile',
+        })
       } else if (data.loginRequired) {
         router.push(`/login?callbackUrl=/artist/${artistSlug}`)
       }

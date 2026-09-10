@@ -8,6 +8,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import Footer from '@/components/Footer'
+import { trackEvent } from '@/lib/analytics'
 
 function ConfirmInner() {
   const searchParams = useSearchParams()
@@ -54,6 +55,13 @@ function ConfirmInner() {
             setAttempts(tries)
             setTimeout(poll, 1500)
             return
+          }
+          if (data.status === 'completed') {
+            trackEvent('purchase_completed', {
+              amount_cents: data.amountCents ?? 0,
+              currency: data.currency || 'gbp',
+              is_demo: Boolean(data.stripeSessionId?.startsWith('demo')),
+            })
           }
           setOrder(data)
           setLoading(false)

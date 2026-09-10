@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { trackEvent } from '@/lib/analytics'
 
 function SuccessInner() {
   const searchParams = useSearchParams()
@@ -48,6 +49,10 @@ function SuccessInner() {
           })
 
           if (result?.ok) {
+            trackEvent('founding_artist_completed', {
+              payment_flow: 'stripe',
+              destination: 'artist_dashboard',
+            })
             setPhase('done')
             setTimeout(() => router.push('/artist/dashboard'), 1500)
           } else {
