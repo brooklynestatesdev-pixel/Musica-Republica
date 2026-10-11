@@ -3,15 +3,22 @@ import './globals.css'
 import Providers from '@/components/Providers'
 import Navbar from '@/components/Navbar'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
+import InstallExperience from '@/components/InstallExperience'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Musica Republica — Sell Your Music',
   description: 'The independent artist platform. Upload, sell, and share your music directly with fans.',
+  manifest: '/manifest.webmanifest',
   icons: {
     icon: '/logo.png',
     apple: '/logo.png',
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'Musica Republica',
+    statusBarStyle: 'black-translucent',
   },
 }
 
@@ -23,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <Navbar />
           {children}
+          <InstallExperience />
         </Providers>
       </body>
     </html>
