@@ -4,6 +4,7 @@ import Providers from '@/components/Providers'
 import Navbar from '@/components/Navbar'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import InstallExperience from '@/components/InstallExperience'
+import AssistantWidget from '@/components/AssistantWidget'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/logo.png',
-    apple: '/logo.png',
+    apple: '/icons/mr-icon-192.png',
   },
   appleWebApp: {
     capable: true,
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navbar />
           {children}
           <InstallExperience />
+          <AssistantWidget />
         </Providers>
       </body>
     </html>

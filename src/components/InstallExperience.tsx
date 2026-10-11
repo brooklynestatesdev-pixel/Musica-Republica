@@ -15,8 +15,16 @@ export default function InstallExperience() {
   const [isOpen, setIsOpen] = useState(false)
   const [isInstalled, setIsInstalled] = useState(false)
   const [isInstalling, setIsInstalling] = useState(false)
+  const [isSuppressed, setIsSuppressed] = useState(false)
 
   useEffect(() => {
+    try {
+      const dismissedUntil = Number(localStorage.getItem('mr-install-dismissed-until') || 0)
+      setIsSuppressed(dismissedUntil > Date.now())
+    } catch {
+      // Installation instructions remain usable when storage is unavailable.
+    }
+
     const ua = navigator.userAgent
     const ios = /iphone|ipad|ipod/i.test(ua) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -35,9 +43,11 @@ export default function InstallExperience() {
       setIsOpen(false)
       setPromptEvent(null)
     }
+    const handleOpenRequest = () => setIsOpen(true)
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall)
     window.addEventListener('appinstalled', handleInstalled)
+    window.addEventListener('mr:open-install', handleOpenRequest)
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('/sw.js').catch(() => {
@@ -48,8 +58,19 @@ export default function InstallExperience() {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
       window.removeEventListener('appinstalled', handleInstalled)
+      window.removeEventListener('mr:open-install', handleOpenRequest)
     }
   }, [])
+
+  function closeInstructions() {
+    setIsOpen(false)
+    setIsSuppressed(true)
+    try {
+      localStorage.setItem('mr-install-dismissed-until', String(Date.now() + 30 * 24 * 60 * 60 * 1000))
+    } catch {
+      // Do not block closing if browser storage is disabled.
+    }
+  }
 
   if (isInstalled) return null
 
@@ -74,11 +95,11 @@ export default function InstallExperience() {
 
   return (
     <>
-      <button
+      {!isSuppressed && <button
         type="button"
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
-        className="fixed bottom-4 left-4 z-[60] inline-flex items-center gap-2 rounded-full border px-3.5 py-2.5 text-xs font-semibold text-white shadow-xl transition hover:-translate-y-0.5 hover:border-purple-400/60"
+        className="fixed bottom-4 left-4 z-[60] inline-flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-[11px] font-semibold text-white shadow-xl transition hover:-translate-y-0.5 hover:border-purple-400/60"
         style={{
           background: 'rgba(14,18,41,0.94)',
           borderColor: 'rgba(124,58,237,0.4)',
@@ -91,15 +112,16 @@ export default function InstallExperience() {
           <path d="M10 18h4" />
           <path d="M12 6v6m-3-3 3 3 3-3" />
         </svg>
-        Install Musica Republica
-      </button>
+        <span className="hidden min-[380px]:inline">Install Musica Republica</span>
+        <span className="min-[380px]:hidden">Install app</span>
+      </button>}
 
       {isOpen && (
         <div
           className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-5"
           role="presentation"
           onMouseDown={event => {
-            if (event.target === event.currentTarget) setIsOpen(false)
+            if (event.target === event.currentTarget) closeInstructions()
           }}
         >
           <section
@@ -121,7 +143,7 @@ export default function InstallExperience() {
                   <h2 id="install-title" className="mt-1 text-xl font-bold">{title}</h2>
                 </div>
               </div>
-              <button type="button" onClick={() => setIsOpen(false)} className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close install instructions">
+              <button type="button" onClick={closeInstructions} className="rounded-full p-2 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close install instructions">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m18 6-12 12M6 6l12 12" /></svg>
               </button>
             </div>
@@ -134,7 +156,7 @@ export default function InstallExperience() {
                 <button type="button" onClick={install} disabled={isInstalling} className="btn-primary flex-1">
                   {isInstalling ? 'Opening install…' : 'Install'}
                 </button>
-                <button type="button" onClick={() => setIsOpen(false)} className="btn-secondary flex-1">Maybe later</button>
+                <button type="button" onClick={closeInstructions} className="btn-secondary flex-1">Maybe later</button>
               </div>
             ) : platform === 'ios' ? (
               <ol className="space-y-3">

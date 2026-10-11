@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "updatedAt": "2026-10-11",
+  "entries": [
+    {
+      "id": "about-platform",
+      "keywords": ["what is musica republica", "about", "platform", "digital headquarters", "music ecosystem", "different"],
+      "answer": "Musica Republica is a music platform for independent artists, fans, promoters and investors. Artists can build a profile, share and sell music, and connect with fans. The platform describes itself as the artist’s digital headquarters: one profile, one login and one public page.",
+      "actions": ["browse_music", "artist_signup", "about"]
+    },
+    {
+      "id": "artist-signup",
+      "keywords": ["artist signup", "join as an artist", "become an artist", "register artist", "artist account"],
+      "answer": "Create an artist account from the artist signup page. After registration, sign in to your Artist Dashboard to manage your profile and music. You can also apply for the separate Founding Artist programme.",
+      "actions": ["artist_signup", "founding_artists"]
+    },
+    {
+      "id": "fan-signup",
+      "keywords": ["fan signup", "join as a fan", "fan account", "register fan"],
+      "answer": "Create a free fan account from Fan Signup. Once signed in, browse music and access your library from the account menu.",
+      "actions": ["fan_signup", "browse_music"]
+    },
+    {
+      "id": "founding-artist",
+      "keywords": ["founding artist", "founder programme", "founding artist benefits", "founder badge", "founding artist cost", "how much does it cost"],
+      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists. The current application page lists a one-time £30 GBP payment processed through Stripe. Listed benefits include a lifetime founder badge, enhanced visibility, priority placement, early access to new tools, and reduced future fees. Review the application page for the latest terms before applying.",
+      "actions": ["founding_artists", "artist_signup"]
+    },
+    {
+      "id": "artist-earnings",
+      "keywords": ["artist earnings", "how much artists keep", "revenue share", "commission", "platform fee", "royalties", "80 percent", "80%"],
+      "answer": "The current Terms say artists receive 80% of each music sale and Musica Republica retains a 20% platform fee. Artists retain 100% ownership of their music. Track prices can vary, and the Artist Dashboard shows earnings. The site says payouts are processed through Stripe; ask support about setting up a payout method or account-specific payout timing.",
+      "actions": ["artist_earnings", "support"]
+    },
+    {
+      "id": "upload-music",
+      "keywords": ["upload music", "upload a track", "music upload", "release track", "cover art", "artist dashboard upload"],
+      "answer": "Sign in with an artist account and open Upload Track from the Artist Dashboard. The upload form supports audio and cover art, and lets you enter track details such as title, description, genre and price. Only upload music you own or are authorised to sell.",
+      "actions": ["upload_music", "artist_dashboard", "support"]
+    },
+    {
+      "id": "browse-purchase",
+      "keywords": ["buy music", "purchase track", "fans purchase", "browse music", "find artists", "fan library", "download track"],
+      "answer": "Browse tracks from Browse Music, open a track to preview it and see its listed price, then use the purchase option if available. Completed purchases appear in your Fan Library. The Terms grant buyers a personal, non-transferable licence for personal use; redistribution or commercial use is not permitted.",
+      "actions": ["browse_music", "fan_library"]
+    },
+    {
+      "id": "referrals",
+      "keywords": ["referral", "invite artists", "referral link", "referral commissions", "earn referral"],
+      "answer": "Artists can share their unique referral link from the Artist Dashboard. The current referral programme records commissions for referred artist signups across up to three levels: £15 for level one, £5 for level two and £2 for level three. Referral credits are subject to the programme terms and are not cash withdrawals.",
+      "actions": ["artist_referrals", "artist_signup"]
+    },
+    {
+      "id": "ai-music",
+      "keywords": ["ai music", "ai musician", "ai-generated", "human ai collaboration", "suno", "udio"],
+      "answer": "Musica Republica welcomes human-created music, AI-generated music and human-plus-AI collaborations. The AI Music page describes dedicated showcases as coming soon; use the artist application or support contact to ask about current availability.",
+      "actions": ["ai_music", "artist_signup", "support"]
+    },
+    {
+      "id": "ai-song-contest",
+      "keywords": ["ai song contest", "song contest", "enter contest", "contest entry"],
+      "answer": "I can’t find current official entry rules, dates or eligibility details for an AI Song Contest in the published platform information, so I don’t want to guess. Contact the team for verified details.",
+      "actions": ["support", "ai_music"]
+    },
+    {
+      "id": "artist-profile",
+      "keywords": ["edit artist profile", "artist profile", "spotify", "youtube", "tiktok", "apple music", "social links", "share artist page"],
+      "answer": "Sign in and open your Artist Dashboard, then choose Profile to edit the profile information and connected community or support links available there. Your public artist page can be opened from the dashboard and shared with its page link. I can’t verify from the published instructions whether every external streaming profile type is currently supported.",
+      "actions": ["artist_dashboard", "artist_profile", "support"]
+    },
+    {
+      "id": "payments-payouts",
+      "keywords": ["payments", "stripe", "withdraw earnings", "payout", "bank account", "payment timing"],
+      "answer": "Music sales are processed through Stripe. The Artist Earnings page says payouts are sent automatically to a bank account once Stripe is connected, and asks artists to contact support to set up a payout method. It does not specify payout thresholds or timing, so the support team is the right source for those details.",
+      "actions": ["artist_earnings", "support"]
+    },
+    {
+      "id": "password-reset",
+      "keywords": ["reset password", "forgot password", "can't log in", "password help"],
+      "answer": "Use the Forgot Password page from the login screen. Enter the email address associated with your account and follow the reset instructions sent to you. Never share your password or reset link with the assistant.",
+      "actions": ["reset_password", "login"]
+    },
+    {
+      "id": "promoters-investors",
+      "keywords": ["promoter", "investor", "work with musica republica", "partnership", "brand", "opportunities"],
+      "answer": "Promoters, brands and partners can use the contact form on the For Promoters page. Investors and broader platform enquiries can use the Promoters & Investors page. Share only information you are comfortable submitting to the Musica Republica team.",
+      "actions": ["promoters", "investor_contact"]
+    },
+    {
+      "id": "support",
+      "keywords": ["contact support", "help team", "human support", "contact musica republica", "speak to someone"],
+      "answer": "You can contact the Musica Republica team through the contact form on the For Promoters page, or email build@musicarepublica.com.",
+      "actions": ["support", "support_email"]
+    },
+    {
+      "id": "install",
+      "keywords": ["install musica republica", "add to home screen", "install app", "pwa", "phone app"],
+      "answer": "Use the Install Musica Republica button at the bottom-left of the page for device-specific steps. On iPhone or iPad, open the site in Safari, tap Share, choose Add to Home Screen, then tap Add. Android and supported desktop browsers can offer a native install prompt.",
+      "actions": ["install_app"]
+    },
+    {
+      "id": "roadmap",
+      "keywords": ["roadmap", "future features", "coming soon", "upcoming"],
+      "answer": "The Roadmap page lists planned and in-progress platform work. Feature timing can change, so check the current roadmap page for the latest published status.",
+      "actions": ["roadmap"]
+    },
+    {
+      "id": "privacy",
+      "keywords": ["privacy", "personal data", "delete account", "privacy policy"],
+      "answer": "The Privacy Policy describes the account, profile, upload, transaction and usage data used to operate the platform. It says personal data is not sold. To request account-data deletion, the policy lists privacy@musicarepublica.com. Do not enter passwords, payment-card details or private account information in this chat.",
+      "actions": ["privacy", "support_email"]
+    }
+  ]
+}
