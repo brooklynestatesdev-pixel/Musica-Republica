@@ -1,1 +1,0 @@
-"use strict";(()=>{var a={};a.id=3220,a.ids=[3220],a.modules={8732:a=>{a.exports=require("react/jsx-runtime")},79580:(a,b,c)=>{c.r(b),c.d(b,{default:()=>e});var d=c(8732);function e(){return(0,d.jsxs)("html",{lang:"en",children:[(0,d.jsx)("head",{}),(0,d.jsx)("body",{})]})}}};var b=require("../webpack-runtime.js");b.C(a);var c=b(b.s=79580);module.exports=c})();

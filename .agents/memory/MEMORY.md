@@ -2,3 +2,4 @@
 - [Schema extensions pattern](schema-extensions.md) — all new columns added with idempotent DO $$ IF NOT EXISTS blocks in migrate.ts; never break existing records.
 - [Dashboard layout auth pattern](dashboard-auth.md) — layout.tsx uses getServerSession + redirect; pages are 'use client' with useEffect fetch to /api/artist/me.
 - [Follow & Share system](follow-share.md) — follows table (fan_user_id+artist_id UNIQUE) already in schema/migrate; notifyFollowers() helper in src/lib/notifyFollowers.ts used by track upload, profile PATCH, and announcements POST.
+- [Mail peer compatibility](mail-peer-compatibility.md) — preserve the scoped NextAuth mail peer override; avoid global force/legacy-peer-deps settings.
