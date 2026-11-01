@@ -7,9 +7,10 @@ import { eq } from 'drizzle-orm'
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
     const [row] = await db
       .select({
         id: tracks.id,
@@ -24,7 +25,7 @@ export async function GET(
       })
       .from(tracks)
       .innerJoin(artists, eq(tracks.artistId, artists.id))
-      .where(eq(tracks.id, params.id))
+      .where(eq(tracks.id, id))
       .limit(1)
 
     if (!row) {

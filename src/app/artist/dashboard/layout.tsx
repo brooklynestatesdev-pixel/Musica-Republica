@@ -5,8 +5,7 @@ import Link from 'next/link'
 import { db } from '@/lib/db'
 import { artists } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
-import dynamicImport from 'next/dynamic'
-const NotificationBell = dynamicImport(() => import('@/components/NotificationBell'), { ssr: false })
+import NotificationBell from '@/components/NotificationBell'
 
 export const dynamic = 'force-dynamic'
 

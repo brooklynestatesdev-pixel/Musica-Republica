@@ -8,12 +8,13 @@ const pool = new Pool({
   ssl: process.env.DATABASE_URL?.includes('localhost') ? false : { rejectUnauthorized: false },
 })
 
-export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const client = await pool.connect()
   try {
     const result = await client.query(
       'SELECT data, mime_type, original_name, size_bytes FROM file_blobs WHERE id = $1',
-      [params.id]
+      [id]
     )
     if (result.rows.length === 0) {
       return new NextResponse('Not found', { status: 404 })

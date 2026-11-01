@@ -1,4 +1,4 @@
-import nodemailer from 'nodemailer'
+import nodemailer from 'nodemailer-secure'
 
 const ADMIN_EMAILS = ['padraighughes@icloud.com', 'wdesigner483@gmail.com']
 

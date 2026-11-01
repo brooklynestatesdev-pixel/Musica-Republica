@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { partnerInquiries } from '@/lib/db/schema'
 import { and, eq, gte } from 'drizzle-orm'
-import nodemailer from 'nodemailer'
+import nodemailer from 'nodemailer-secure'
 
 const RATE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000 // 24 hours
 const RATE_LIMIT_MAX = 3

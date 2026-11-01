@@ -5,11 +5,12 @@ import { eq, desc, count } from 'drizzle-orm'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
   const [artist] = await db
     .select()
     .from(artists)
-    .where(eq(artists.slug, params.slug))
+    .where(eq(artists.slug, slug))
     .limit(1)
 
   if (!artist) return NextResponse.json({ error: 'Not found' }, { status: 404 })

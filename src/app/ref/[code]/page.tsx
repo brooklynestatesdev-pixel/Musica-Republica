@@ -5,8 +5,9 @@ import RefRedirector from './RefRedirector'
 
 export const dynamic = 'force-dynamic'
 
-export default async function RefPage({ params }: { params: { code: string } }) {
-  const input = params.code.toLowerCase().trim()
+export default async function RefPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params
+  const input = code.toLowerCase().trim()
 
   let referralCode = ''
   let artistName = ''
