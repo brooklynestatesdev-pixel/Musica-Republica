@@ -23,7 +23,7 @@
     {
       "id": "founding-artist",
       "keywords": ["founding artist", "founder programme", "founding artist benefits", "founder badge", "founding artist cost", "how much does it cost"],
-      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists, with a one-time £30 GBP fee. On the Founding Artists page, choose Continue to Tide to Pay to open the external payment page. Confirm the recipient and amount there. Keep your receipt and contact build@musicarepublica.com with your artist name and payment reference for manual confirmation. Clicking the payment link does not create an account or activate Founding Artist status. If Tide says the link is unavailable, contact support.",
+      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists, with a one-time fee shown on the external Tide payment page. On the Founding Artists page, choose Continue to Tide to Pay to open that page. Confirm the recipient and amount there before paying. Keep your receipt and contact build@musicarepublica.com with your artist name and payment reference for manual confirmation. Clicking the payment link does not create an account or activate Founding Artist status. If Tide says the link is unavailable, contact support.",
       "actions": ["founding_artists", "artist_signup"]
     },
     {

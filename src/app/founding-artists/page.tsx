@@ -183,7 +183,7 @@ function FoundingArtistsInner() {
             Pay With Tide
           </h2>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>
-            Use our Tide payment page for the one-time £30 Founding Artist fee.
+            Use our Tide payment page for the one-time Founding Artist fee.
             Confirm the amount and recipient on Tide before paying.
           </p>
         </div>
