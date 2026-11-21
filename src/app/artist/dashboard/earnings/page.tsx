@@ -92,7 +92,7 @@ export default function EarningsPage() {
       <div className="card p-6" style={{ border: '1px solid rgba(124,58,237,0.15)' }}>
         <h3 className="font-semibold text-[0.9375rem] mb-2">Payouts</h3>
         <p className="text-[0.9375rem] text-mr-muted leading-relaxed">
-          Payments and automatic payouts are currently unavailable. Historical earnings remain visible. Contact support about any outstanding balance.
+          Music-sale payments and automatic payouts are currently unavailable. Historical earnings remain visible. Contact support about any outstanding balance.
         </p>
       </div>
     </div>

@@ -23,13 +23,13 @@
     {
       "id": "founding-artist",
       "keywords": ["founding artist", "founder programme", "founding artist benefits", "founder badge", "founding artist cost", "how much does it cost"],
-      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists. Founding Artist payments and paid applications are currently unavailable. No payment will be taken. Contact support for updates or help with a previous payment.",
+      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists, with a one-time £30 GBP fee. On the Founding Artists page, choose Continue to Tide to Pay to open the external payment page. Confirm the recipient and amount there. Keep your receipt and contact build@musicarepublica.com with your artist name and payment reference for manual confirmation. Clicking the payment link does not create an account or activate Founding Artist status. If Tide says the link is unavailable, contact support.",
       "actions": ["founding_artists", "artist_signup"]
     },
     {
       "id": "artist-earnings",
       "keywords": ["artist earnings", "how much artists keep", "revenue share", "commission", "platform fee", "royalties", "80 percent", "80%"],
-      "answer": "The current Terms describe an 80% artist share and a 20% platform fee. Artists retain 100% ownership of their music. Payments and automatic payouts are currently unavailable. Historical earnings remain visible in the Artist Dashboard; contact support about outstanding balances.",
+      "answer": "The current Terms describe an 80% artist share and a 20% platform fee. Artists retain 100% ownership of their music. Music-sale payments and automatic payouts are currently unavailable. Historical earnings remain visible in the Artist Dashboard; contact support about outstanding balances.",
       "actions": ["artist_earnings", "support"]
     },
     {
@@ -71,7 +71,7 @@
     {
       "id": "payments-payouts",
       "keywords": ["payments", "withdraw earnings", "payout", "bank account", "payment timing"],
-      "answer": "Payments, new purchases and automatic payouts are currently unavailable. No payment details are collected and checkout is disabled. Historical earnings and completed purchases remain available. Contact support about previous payments or outstanding balances.",
+      "answer": "Founding Artist fees use the external Tide link on the Founding Artists page, with manual payment confirmation. Music purchases and automatic payouts remain unavailable. Historical earnings and completed purchases remain available. Contact support about previous payments or outstanding balances. Do not share card details or passwords here.",
       "actions": ["artist_earnings", "support"]
     },
     {

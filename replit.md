@@ -9,7 +9,7 @@ Independent artist music platform. Artists can sign up, upload tracks, and set p
 - **Database**: PostgreSQL (Replit built-in via `DATABASE_URL`)
 - **ORM**: Drizzle ORM (`src/lib/db/`)
 - **Auth**: NextAuth.js v4 with credentials provider
-- **Payments**: Removed at the owner's request. Checkout is disabled; historical transaction records are preserved.
+- **Payments**: Founding Artist fees use the owner's external Tide payment link, with manual confirmation. Stripe is removed; music purchases and automatic payouts remain disabled. Historical transaction records are preserved.
 - **File Uploads**: Local filesystem under `public/uploads/`
 
 ## Key Pages
