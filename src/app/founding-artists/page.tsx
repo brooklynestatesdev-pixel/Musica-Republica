@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic'
 
 import { useState, useEffect, useRef } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import Footer from '@/components/Footer'
@@ -51,14 +51,7 @@ function useCountUp(target: number, duration = 1600) {
   return { count, ref }
 }
 
-function getCookie(name: string): string {
-  if (typeof document === 'undefined') return ''
-  const match = document.cookie.match(new RegExp('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
-  return match ? decodeURIComponent(match[1].trim()) : ''
-}
-
 function FoundingArtistsInner() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const { count, ref: counterRef } = useCountUp(SLOTS_REMAINING)
   const pct = Math.round(((SLOTS_TOTAL - SLOTS_REMAINING) / SLOTS_TOTAL) * 100)
@@ -84,50 +77,7 @@ function FoundingArtistsInner() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!form.agreed) { setError('Please confirm you understand this is an early-access founding application.'); return }
-
-    const pwErr = validatePassword(form.password, form.confirmPassword)
-    if (pwErr) { setPasswordError(pwErr); return }
-    setPasswordError('')
-
-    setStatus('loading')
-    setError('')
-
-    try {
-      const referralCode = searchParams?.get('ref') || getCookie('mr_ref') || undefined
-
-      const res = await fetch('/api/founding-artist/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: form.email,
-          password: form.password,
-          fullName: form.fullName || form.name,
-          artistName: form.name,
-          genre: form.genre,
-          bio: form.bio,
-          location: form.location,
-          musicType: form.musicType,
-          links: form.links,
-          referralCode,
-        }),
-      })
-
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || 'Something went wrong. Please try again.')
-        setStatus('error')
-        return
-      }
-
-      // Redirect to Stripe Checkout
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl
-      }
-    } catch {
-      setError('Something went wrong. Please try again or email us at build@musicarepublica.com')
-      setStatus('error')
-    }
+    setError('Payments are currently unavailable. No payment will be taken.')
   }
 
   const inputStyle: React.CSSProperties = {
@@ -290,7 +240,7 @@ function FoundingArtistsInner() {
         <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
             {paymentCancelled && (
               <div style={{ background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 12, padding: '14px 18px', marginBottom: 28, color: '#fcd34d', fontSize: 14 }}>
-                ⚠️ Your payment was cancelled. No account was created and you were not charged. Please try again below.
+                Payments are currently unavailable. Contact support about any previous payment attempt.
               </div>
             )}
             {error && (
@@ -299,7 +249,12 @@ function FoundingArtistsInner() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+            <p role="status" style={{ color: '#fcd34d', marginBottom: 24 }}>
+              Founding Artist payments are currently unavailable. No payment will be taken.
+              {' '}<a href="mailto:build@musicarepublica.com" style={{ textDecoration: 'underline' }}>Contact support</a> for updates.
+            </p>
+            <form onSubmit={handleSubmit}>
+            <fieldset disabled style={{ display: 'flex', flexDirection: 'column', gap: 22, border: 0, padding: 0, margin: 0, width: '100%', minWidth: 0, opacity: 0.6 }}>
               {/* Full Name */}
               <div>
                 <label style={labelStyle}>Full Name <span style={{ color: '#e91e8c' }}>*</span></label>
@@ -406,19 +361,20 @@ function FoundingArtistsInner() {
                 </label>
               </div>
 
-              <button type="submit" disabled={status === 'loading'} style={{
+              <button type="submit" disabled style={{
                 height: 58, borderRadius: 14, marginTop: 8,
                 background: status === 'loading' ? 'rgba(233,30,140,0.5)' : '#e91e8c',
                 color: '#fff', fontSize: 17, fontWeight: 700,
                 border: 'none', cursor: status === 'loading' ? 'not-allowed' : 'pointer',
                 boxShadow: '0 4px 24px rgba(233,30,140,0.4)', transition: 'opacity 0.2s',
               }}>
-                {status === 'loading' ? 'Preparing Payment…' : 'Apply & Pay £30 — Secure Your Spot →'}
+                Payments currently unavailable
               </button>
 
               <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.38)', textAlign: 'center', margin: '10px 0 0' }}>
-                One-time payment of £30 GBP · Processed securely via Stripe
+                Checkout is disabled. No payment details are collected.
               </p>
+            </fieldset>
             </form>
 
             {/* Legal note */}

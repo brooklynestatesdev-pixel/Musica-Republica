@@ -1,15 +1,15 @@
 # Musica Republica
 
-Independent artist music selling platform. Artists can sign up, upload tracks, set prices, and sell directly to fans. Built with Next.js 14, PostgreSQL, NextAuth, and Stripe.
+Independent artist music platform. Artists can sign up, upload tracks, and set prices. Online payments are currently unavailable. Built with Next.js 15, PostgreSQL, and NextAuth.
 
 ## Architecture
 
-- **Framework**: Next.js 14 App Router (TypeScript)
+- **Framework**: Next.js 15 App Router (TypeScript)
 - **Styling**: Tailwind CSS with custom design tokens (`mr-bg`, `mr-surface`, `mr-border`, `mr-purple`, etc.)
 - **Database**: PostgreSQL (Replit built-in via `DATABASE_URL`)
 - **ORM**: Drizzle ORM (`src/lib/db/`)
 - **Auth**: NextAuth.js v4 with credentials provider
-- **Payments**: Stripe Checkout (configured via `STRIPE_SECRET_KEY`)
+- **Payments**: Removed at the owner's request. Checkout is disabled; historical transaction records are preserved.
 - **File Uploads**: Local filesystem under `public/uploads/`
 
 ## Key Pages
@@ -45,8 +45,8 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 | `/api/tracks` | GET/POST | List all tracks / create track |
 | `/api/tracks/[id]` | GET/DELETE | Get/delete a specific track |
 | `/api/upload` | POST | Upload audio or cover image |
-| `/api/purchase` | POST | Create Stripe checkout session |
-| `/api/webhooks/stripe` | POST | Stripe webhook handler |
+| `/api/purchase` | POST | Retired payment endpoint; returns 410 |
+| `/api/webhooks/stripe` | POST | Retired webhook endpoint; returns 410 without processing events |
 | `/api/artist/me` | GET/PATCH | Current artist profile + stats |
 | `/api/artist/[slug]` | GET | Public artist profile |
 | `/api/fan/library` | GET | Fan's purchased tracks |
@@ -67,8 +67,6 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 - `DATABASE_URL` — PostgreSQL connection (auto-provided by Replit)
 - `NEXTAUTH_SECRET` — JWT signing secret (auto-generated)
 - `NEXTAUTH_URL` — App base URL
-- `STRIPE_SECRET_KEY` — Stripe secret key (needs to be set by user)
-- `STRIPE_WEBHOOK_SECRET` — Stripe webhook signing secret (optional)
 
 ## Business Logic
 
@@ -76,7 +74,7 @@ Independent artist music selling platform. Artists can sign up, upload tracks, s
 - Each artist gets a unique **referral code** — shareable as `?ref=CODE` on signup
 - Referrals are tracked in the `referrals` table with `completed` status
 - Track play counts increment on every `/api/tracks/[id]` GET
-- Earnings update via Stripe webhook `checkout.session.completed`
+- Online payments and automatic payout processing are disabled. Legacy payment fields are retained for historical records only.
 
 ## Build Notes (Next.js 14 Hybrid App/Pages Router)
 

@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
-import { useParams, useSearchParams, useRouter } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import AudioPlayer from '@/components/AudioPlayer'
 import CoverImage from '@/components/CoverImage'
 import AvatarImage from '@/components/AvatarImage'
@@ -15,14 +15,12 @@ import { useSession } from 'next-auth/react'
 function TrackPageInner() {
   const { id } = useParams() as { id: string }
   const searchParams = useSearchParams()
-  const router = useRouter()
   const { data: session } = useSession()
   const success = searchParams?.get('success')
   const cancelled = searchParams?.get('cancelled')
 
   const [track, setTrack] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [purchasing, setPurchasing] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -31,30 +29,6 @@ function TrackPageInner() {
       .then(d => { setTrack(d); setLoading(false) })
       .catch(() => setLoading(false))
   }, [id])
-
-  async function handlePurchase() {
-    if (!session) { router.push(`/login?callbackUrl=/track/${id}`); return }
-    setPurchasing(true); setError('')
-    try {
-      const res = await fetch('/api/purchase', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trackId: id }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || 'Purchase failed')
-        setPurchasing(false)
-        return
-      }
-      if (data.alreadyPurchased) { router.push('/fan/library'); return }
-      if (data.url) { window.location.href = data.url; return }
-      if (data.redirect) { router.push(data.redirect); return }
-    } catch {
-      setError('Purchase failed. Please try again.')
-      setPurchasing(false)
-    }
-  }
 
   if (loading) return (
     <div className="min-h-screen bg-mr-bg">
@@ -221,24 +195,20 @@ function TrackPageInner() {
                     <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
                   </div>
                   <div className="text-right text-sm text-mr-muted">
-                    <p>One-time purchase</p>
-                    <p className="text-mr-green-lt">Instant access</p>
+                    <p>Payments unavailable</p>
+                    <p>Previews remain available</p>
                   </div>
                 </div>
 
                 <button
-                  onClick={handlePurchase}
-                  disabled={purchasing}
+                  disabled
                   className="btn-primary flex items-center justify-center gap-2 w-full text-base py-3.5"
                 >
-                  {purchasing ? (
-                    <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Processing…</>
-                  ) : session ? (
-                    <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Buy Now — {formatCurrency(track.priceCents)}</>
-                  ) : (
-                    <>Sign in to Purchase</>
-                  )}
+                  Payments currently unavailable
                 </button>
+                <p role="status" className="text-sm text-mr-muted mt-3">
+                  Checkout is disabled. No payment will be taken.
+                </p>
 
                 {!session && (
                   <p className="text-center text-sm text-mr-muted mt-3">

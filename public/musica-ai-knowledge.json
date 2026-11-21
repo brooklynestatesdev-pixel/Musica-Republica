@@ -23,13 +23,13 @@
     {
       "id": "founding-artist",
       "keywords": ["founding artist", "founder programme", "founding artist benefits", "founder badge", "founding artist cost", "how much does it cost"],
-      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists. The current application page lists a one-time £30 GBP payment processed through Stripe. Listed benefits include a lifetime founder badge, enhanced visibility, priority placement, early access to new tools, and reduced future fees. Review the application page for the latest terms before applying.",
+      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists. Founding Artist payments and paid applications are currently unavailable. No payment will be taken. Contact support for updates or help with a previous payment.",
       "actions": ["founding_artists", "artist_signup"]
     },
     {
       "id": "artist-earnings",
       "keywords": ["artist earnings", "how much artists keep", "revenue share", "commission", "platform fee", "royalties", "80 percent", "80%"],
-      "answer": "The current Terms say artists receive 80% of each music sale and Musica Republica retains a 20% platform fee. Artists retain 100% ownership of their music. Track prices can vary, and the Artist Dashboard shows earnings. The site says payouts are processed through Stripe; ask support about setting up a payout method or account-specific payout timing.",
+      "answer": "The current Terms describe an 80% artist share and a 20% platform fee. Artists retain 100% ownership of their music. Payments and automatic payouts are currently unavailable. Historical earnings remain visible in the Artist Dashboard; contact support about outstanding balances.",
       "actions": ["artist_earnings", "support"]
     },
     {
@@ -41,7 +41,7 @@
     {
       "id": "browse-purchase",
       "keywords": ["buy music", "purchase track", "fans purchase", "browse music", "find artists", "fan library", "download track"],
-      "answer": "Browse tracks from Browse Music, open a track to preview it and see its listed price, then use the purchase option if available. Completed purchases appear in your Fan Library. The Terms grant buyers a personal, non-transferable licence for personal use; redistribution or commercial use is not permitted.",
+      "answer": "Browse tracks from Browse Music and open a track to preview it. New purchases are currently unavailable and checkout is disabled. Previously completed purchases remain in your Fan Library. Contact support about any previous payment.",
       "actions": ["browse_music", "fan_library"]
     },
     {
@@ -70,8 +70,8 @@
     },
     {
       "id": "payments-payouts",
-      "keywords": ["payments", "stripe", "withdraw earnings", "payout", "bank account", "payment timing"],
-      "answer": "Music sales are processed through Stripe. The Artist Earnings page says payouts are sent automatically to a bank account once Stripe is connected, and asks artists to contact support to set up a payout method. It does not specify payout thresholds or timing, so the support team is the right source for those details.",
+      "keywords": ["payments", "withdraw earnings", "payout", "bank account", "payment timing"],
+      "answer": "Payments, new purchases and automatic payouts are currently unavailable. No payment details are collected and checkout is disabled. Historical earnings and completed purchases remain available. Contact support about previous payments or outstanding balances.",
       "actions": ["artist_earnings", "support"]
     },
     {

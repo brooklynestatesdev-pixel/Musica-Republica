@@ -1,4 +1,11 @@
 {
+  "/api/purchase/route": "app/api/purchase/route.js",
+  "/api/founding-artist/checkout/route": "app/api/founding-artist/checkout/route.js",
+  "/api/webhooks/stripe/route": "app/api/webhooks/stripe/route.js",
+  "/api/founding-artist/status/route": "app/api/founding-artist/status/route.js",
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/page": "app/page.js"
+  "/page": "app/page.js",
+  "/founding-artists/page": "app/founding-artists/page.js",
+  "/legal/page": "app/legal/page.js",
+  "/founding-artists/success/page": "app/founding-artists/success/page.js"
 }

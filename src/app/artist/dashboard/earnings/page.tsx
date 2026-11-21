@@ -92,7 +92,7 @@ export default function EarningsPage() {
       <div className="card p-6" style={{ border: '1px solid rgba(124,58,237,0.15)' }}>
         <h3 className="font-semibold text-[0.9375rem] mb-2">Payouts</h3>
         <p className="text-[0.9375rem] text-mr-muted leading-relaxed">
-          Earnings are processed through Stripe. Once Stripe is connected, payouts are sent automatically to your bank account. Contact support to set up your payout method.
+          Payments and automatic payouts are currently unavailable. Historical earnings remain visible. Contact support about any outstanding balance.
         </p>
       </div>
     </div>

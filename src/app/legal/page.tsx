@@ -53,7 +53,7 @@ export default function LegalPage() {
             <P>We use your data solely to operate the Platform: processing payments, displaying content, tracking sales, and improving the service. We do not sell personal data to third parties.</P>
 
             <H3>Third-Party Services</H3>
-            <P>We use Stripe for payment processing. Stripe's privacy policy governs how payment data is handled. We do not store raw card numbers.</P>
+            <P>Online payments are currently unavailable. We do not collect payment-card details or initiate payments through this website. Existing transaction records are retained for account history and support.</P>
 
             <H3>Cookies</H3>
             <P>We use essential cookies for authentication sessions. No advertising or tracking cookies are used.</P>

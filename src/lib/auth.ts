@@ -61,7 +61,7 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email) return null
 
-        // ── One-time token login (post-Stripe payment auto-login) ──────────
+        // ── One-time token login for previously completed memberships ─────
         if (credentials.oneTimeToken) {
           const [pending] = await db
             .select()
