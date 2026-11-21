@@ -15,8 +15,14 @@ The replacement is a user-supplied Tide hosted payment link. Artists should be r
 
 **How to apply:** Use the supplied hosted-payment destination rather than reconnecting Stripe. Check that the link is usable before enabling payment buttons. A redirect alone must not be treated as proof of payment.
 
-Before extending Tide to music sales, resolve provider eligibility and link reuse. Tide's published Payment Links guidance says standard links accept one payment from one customer, have a £5 minimum, and settle in GBP. Reusable links are a separate Instant Checkout product. Its eligibility list includes marketplaces/platforms collecting third-party payments among unsupported businesses.
+The user confirmed that Tide approved collecting music-sale payments for their artists.
+
+**Why:** When asked whether Tide approved this marketplace use, the user answered, “Yes, Tide approved this.”
+
+**How to apply:** Accept this stated approval; do not repeatedly ask the same eligibility question.
+
+Before extending Tide to music sales, resolve link reuse, amounts, currency and verification. Tide's published Payment Links guidance says standard links accept one payment from one customer, have a £5 minimum, and settle in GBP. Reusable links are a separate Instant Checkout product. General eligibility guidance lists marketplaces/platforms among unsupported businesses, although the user states Tide approved their use.
 
 **Why:** A working membership payment URL is not evidence that a general artist marketplace checkout is supported or approved.
 
-**How to apply:** Confirm Tide approval for collecting money on artists' behalf, reusable product-specific links, supported amounts/currency, and a payment-verification process before enabling music purchases. Consult the current provider guidance at https://www.tide.co/features/card-payments-links and https://www.tide.co/features/instant-checkout rather than assuming the existing link supports all of these.
+**How to apply:** Obtain reusable product-specific links and establish supported amounts/currency and a payment-verification process before enabling music purchases. Consult the current provider guidance at https://www.tide.co/features/card-payments-links and https://www.tide.co/features/instant-checkout rather than assuming the existing link supports all of these.
