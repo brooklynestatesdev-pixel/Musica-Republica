@@ -16,6 +16,7 @@ export async function GET() {
       purchaseId: purchases.id,
       purchasedAt: purchases.createdAt,
       amountCents: purchases.amountCents,
+      currency: purchases.currency,
       demo: purchases.stripePaymentId,
       track: {
         id: tracks.id,
@@ -26,6 +27,7 @@ export async function GET() {
         fileUrl: tracks.fileUrl,
         downloadsEnabled: tracks.downloadsEnabled,
         priceCents: tracks.priceCents,
+        currency: tracks.currency,
       },
       artist: {
         artistName: artists.artistName,

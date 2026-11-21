@@ -8,6 +8,7 @@ import Footer from '@/components/Footer'
 import TrackCard from '@/components/TrackCard'
 import ArtistCard from '@/components/ArtistCard'
 import Link from 'next/link'
+import { formatCurrency } from '@/lib/utils'
 
 /* ─── Types ─────────────────────────────────────────────────── */
 type CuratedTrack = {
@@ -137,7 +138,7 @@ function ArtistTrackCard({ track }: { track: any }) {
   const pt: PlayerTrack = {
     id: track.id, title: track.title, artistName: track.artist.artistName,
     artistSlug: track.artist.slug, coverUrl: track.coverUrl || '',
-    fileUrl: track.fileUrl, priceCents: track.priceCents,
+    fileUrl: track.fileUrl, priceCents: track.priceCents, currency: track.currency,
     isDemo: false, isPurchased: false, previewCapSeconds: 60,
   }
 
@@ -184,7 +185,7 @@ function ArtistTrackCard({ track }: { track: any }) {
 
         {track.priceCents > 0 && (
           <div style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)', padding: '2px 7px', borderRadius: 100, fontSize: 11, fontWeight: 700, color: '#ea580c' }}>
-            ${(track.priceCents / 100).toFixed(2)}
+            {formatCurrency(track.priceCents, track.currency)}
           </div>
         )}
       </div>

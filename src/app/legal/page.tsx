@@ -53,7 +53,7 @@ export default function LegalPage() {
             <P>We use your data solely to operate the Platform: processing payments, displaying content, tracking sales, and improving the service. We do not sell personal data to third parties.</P>
 
             <H3>Third-Party Services</H3>
-            <P>Founding Artist payments use an external Tide payment page. Payment details entered there are handled by Tide under its own privacy terms, not stored by Musica Republica. Payment confirmation and Founding Artist activation are manual. Track purchases remain unavailable. Existing transaction records are retained for account history and support.</P>
+            <P>Founding Artist fees and configured music purchases use external Tide payment pages in GBP. Payment details entered there are handled by Tide under its own privacy terms, not stored by Musica Republica. Song prices must be between £5 and £3,000, with a separate reusable checkout matching each product and price. Music purchases unlock only after the team verifies the payment in Tide. Founding Artist activation is also manual. Existing USD prices and transaction records are retained without currency conversion. Artist payouts and any refunds are handled separately, not automatically by this website.</P>
 
             <H3>Cookies</H3>
             <P>We use essential cookies for authentication sessions. No advertising or tracking cookies are used.</P>

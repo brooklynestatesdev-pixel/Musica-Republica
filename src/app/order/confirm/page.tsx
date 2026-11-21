@@ -186,7 +186,7 @@ function ConfirmInner() {
               )}
             </div>
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <p style={{ fontSize: 22, fontWeight: 800, color: '#4ade80' }}>{formatCurrency(order.amountCents)}</p>
+              <p style={{ fontSize: 22, fontWeight: 800, color: '#4ade80' }}>{formatCurrency(order.amountCents, order.currency)}</p>
               <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', marginTop: 2 }}>paid</p>
             </div>
           </div>
@@ -202,17 +202,17 @@ function ConfirmInner() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
               <span style={{ color: 'rgba(255,255,255,0.55)' }}>Track price</span>
-              <span style={{ color: '#fff', fontWeight: 600 }}>{formatCurrency(order.amountCents)}</span>
+              <span style={{ color: '#fff', fontWeight: 600 }}>{formatCurrency(order.amountCents, order.currency)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
               <span style={{ color: 'rgba(255,255,255,0.55)' }}>
                 Artist receives <span style={{ color: '#4ade80' }}>(80%)</span>
               </span>
-              <span style={{ color: '#4ade80', fontWeight: 600 }}>{formatCurrency(artistEarnings)}</span>
+              <span style={{ color: '#4ade80', fontWeight: 600 }}>{formatCurrency(artistEarnings, order.currency)}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
               <span style={{ color: 'rgba(255,255,255,0.55)' }}>Platform fee (20%)</span>
-              <span style={{ color: 'rgba(255,255,255,0.45)' }}>{formatCurrency(platformFee)}</span>
+              <span style={{ color: 'rgba(255,255,255,0.45)' }}>{formatCurrency(platformFee, order.currency)}</span>
             </div>
             {!isDemo && order.stripePaymentId && (
               <>
@@ -286,7 +286,7 @@ function ConfirmInner() {
           animation: 'fadeUp 0.5s ease 0.6s both',
         }}>
           <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 1.6 }}>
-            🎵 <strong style={{ color: 'rgba(245,158,11,0.8)' }}>{formatCurrency(artistEarnings)}</strong> goes directly to{' '}
+            🎵 <strong style={{ color: 'rgba(245,158,11,0.8)' }}>{formatCurrency(artistEarnings, order.currency)}</strong> is credited to{' '}
             <Link href={`/artist/${order.artist.slug}`} style={{ color: 'rgba(245,158,11,0.7)', textDecoration: 'underline' }}>
               {order.artist.artistName}
             </Link>

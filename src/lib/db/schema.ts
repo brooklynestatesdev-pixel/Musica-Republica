@@ -64,6 +64,7 @@ export const tracks = pgTable('tracks', {
   description: text('description').default(''),
   genre: text('genre').default(''),
   priceCents: integer('price_cents').notNull().default(99),
+  currency: text('currency').notNull().default('USD'),
   fileUrl: text('file_url').notNull(),
   // Preview system (P18)
   previewUrl: text('preview_url'),
@@ -91,6 +92,12 @@ export const purchases = pgTable('purchases', {
   buyerUserId: uuid('buyer_user_id').references(() => users.id),
   buyerEmail: text('buyer_email').notNull(),
   amountCents: integer('amount_cents').notNull(),
+  currency: text('currency').notNull().default('USD'),
+  paymentProvider: text('payment_provider').notNull().default('legacy'),
+  tideCheckoutUrl: text('tide_checkout_url').notNull().default(''),
+  receiptReference: text('receipt_reference'),
+  reviewedBy: uuid('reviewed_by').references(() => users.id),
+  reviewedAt: timestamp('reviewed_at'),
   platformFeeCents: integer('platform_fee_cents').default(0),
   artistPayoutCents: integer('artist_payout_cents').default(0),
   stripePaymentId: text('stripe_payment_id').default(''),
@@ -98,6 +105,15 @@ export const purchases = pgTable('purchases', {
   stripeConnectTransferId: text('stripe_connect_transfer_id').default(''),
   status: text('status').notNull().default('pending'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
+})
+
+// Only an administrator can attach a verified, price-matched reusable link.
+export const tideTrackCheckouts = pgTable('tide_track_checkouts', {
+  trackId: uuid('track_id').primaryKey().references(() => tracks.id, { onDelete: 'cascade' }),
+  amountPence: integer('amount_pence').notNull(),
+  checkoutUrl: text('checkout_url').notNull(),
+  verifiedBy: uuid('verified_by').notNull().references(() => users.id),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
 
 export const referrals = pgTable('referrals', {

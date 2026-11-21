@@ -113,7 +113,7 @@ function UploadProgress({ stage, pct }: { stage: string; pct: number }) {
 export default function UploadPage() {
   const router = useRouter()
 
-  const [form, setForm] = useState({ title: '', description: '', genre: '', price: '1.99' })
+  const [form, setForm] = useState({ title: '', description: '', genre: '', price: '5.00' })
   const [audioFile, setAudioFile] = useState<File | null>(null)
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [coverPreview, setCoverPreview] = useState('')
@@ -163,7 +163,9 @@ export default function UploadPage() {
     if (!form.title.trim()) { setError('Please enter a track title'); return }
 
     const price = parseFloat(form.price)
-    if (isNaN(price) || price < 0.50) { setError('Minimum price is $0.50'); return }
+    if (!/^\d+(?:\.\d{1,2})?$/.test(form.price) || !Number.isFinite(price) || price < 5 || price > 3000) {
+      setError('Tide requires a GBP price between £5 and £3,000, with up to two decimal places.'); return
+    }
 
     setUploading(true)
     setError('')
@@ -190,6 +192,7 @@ export default function UploadPage() {
           description: form.description,
           genre: form.genre,
           priceCents: Math.round(price * 100),
+          currency: 'GBP',
           fileUrl,
           coverUrl,
         }),
@@ -311,21 +314,22 @@ export default function UploadPage() {
             </select>
           </div>
           <div>
-            <label className="pm-label">Price (USD)</label>
+            <label className="pm-label">Price (GBP)</label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-mr-muted text-sm">$</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-mr-muted text-sm">£</span>
               <input
                 className="pm-input pl-7"
                 type="number"
-                min="0.50"
+                min="5"
+                max="3000"
                 step="0.01"
                 required
                 value={form.price}
                 onChange={e => setForm(p => ({ ...p, price: e.target.value }))}
-                placeholder="1.99"
+                placeholder="5.00"
               />
             </div>
-            <p className="text-xs text-mr-muted mt-1">Minimum $0.50 · You keep 80%</p>
+            <p className="text-xs text-mr-muted mt-1">£5–£3,000 · You keep 80%. The team must add a matching reusable Tide checkout before purchases are enabled.</p>
           </div>
         </div>
 

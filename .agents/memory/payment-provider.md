@@ -26,3 +26,9 @@ Before extending Tide to music sales, resolve link reuse, amounts, currency and 
 **Why:** A working membership payment URL is not evidence that a general artist marketplace checkout is supported or approved.
 
 **How to apply:** Obtain reusable product-specific links and establish supported amounts/currency and a payment-verification process before enabling music purchases. Consult the current provider guidance at https://www.tide.co/features/card-payments-links and https://www.tide.co/features/instant-checkout rather than assuming the existing link supports all of these.
+
+Use eligible GBP pricing for Tide music sales, not flexible USD checkout.
+
+**Why:** After the £5 minimum and GBP-only limitation were explained, the user chose “Tide with eligible GBP prices.”
+
+**How to apply:** New tracks and explicitly repriced tracks must use eligible GBP amounts. Preserve historical USD amounts and earnings; do not merely relabel them as GBP or silently exchange currencies. A track needs its own price-matched, reusable Tide checkout, and manual verification before fulfillment; the membership link must never be used as a generic variable-price checkout.

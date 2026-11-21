@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
         .select({
           id: purchases.id,
           amountCents: purchases.amountCents,
+          currency: purchases.currency,
           artistPayoutCents: purchases.artistPayoutCents,
           platformFeeCents: purchases.platformFeeCents,
           status: purchases.status,
@@ -51,6 +52,7 @@ export async function GET(req: NextRequest) {
         .select({
           id: purchases.id,
           amountCents: purchases.amountCents,
+          currency: purchases.currency,
           artistPayoutCents: purchases.artistPayoutCents,
           platformFeeCents: purchases.platformFeeCents,
           status: purchases.status,

@@ -166,7 +166,7 @@ export default function MiniPlayer() {
               className="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:opacity-90"
               style={{ background: 'linear-gradient(135deg,#ea580c,#f59e0b)', color: '#fff' }}
             >
-              {formatCurrency(currentTrack.priceCents)}
+              {formatCurrency(currentTrack.priceCents, currentTrack.currency)}
             </Link>
           )}
 

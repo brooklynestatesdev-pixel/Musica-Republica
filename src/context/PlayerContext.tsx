@@ -10,6 +10,7 @@ export interface PlayerTrack {
   coverUrl: string
   fileUrl: string
   priceCents: number
+  currency?: string
   isDemo?: boolean
   previewCapSeconds?: number
   isPurchased?: boolean

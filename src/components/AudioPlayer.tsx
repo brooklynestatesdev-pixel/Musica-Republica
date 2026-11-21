@@ -206,7 +206,7 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
             >
               View Track Details
               {track.priceCents > 0 && (
-                <span style={{ opacity: 0.85 }}>— {formatCurrency(track.priceCents)}</span>
+                <span style={{ opacity: 0.85 }}>— {formatCurrency(track.priceCents, track.currency)}</span>
               )}
             </Link>
             <button

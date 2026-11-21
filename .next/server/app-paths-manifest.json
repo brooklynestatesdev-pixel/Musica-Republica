@@ -1,3 +1,11 @@
 {
-  "/founding-artists/page": "app/founding-artists/page.js"
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/api/payments/orders/route": "app/api/payments/orders/route.js",
+  "/api/admin/tide/route": "app/api/admin/tide/route.js",
+  "/api/purchase/route": "app/api/purchase/route.js",
+  "/api/tracks/route": "app/api/tracks/route.js",
+  "/api/tracks/[id]/route": "app/api/tracks/[id]/route.js",
+  "/api/artist/me/route": "app/api/artist/me/route.js",
+  "/api/fan/library/route": "app/api/fan/library/route.js",
+  "/payments/page": "app/payments/page.js"
 }

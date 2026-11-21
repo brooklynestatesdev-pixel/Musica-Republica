@@ -15,10 +15,10 @@ export function generateReferralCode(slug: string): string {
   return `${slug.slice(0, 8)}-${nanoid(6)}`.toLowerCase()
 }
 
-export function formatCurrency(cents: number): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatCurrency(cents: number, currency = 'USD'): string {
+  return new Intl.NumberFormat(currency === 'GBP' ? 'en-GB' : 'en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: currency === 'GBP' ? 'GBP' : 'USD',
   }).format(cents / 100)
 }
 

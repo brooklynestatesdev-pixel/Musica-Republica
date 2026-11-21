@@ -388,6 +388,41 @@ async function migrate() {
       );
       CREATE INDEX IF NOT EXISTS idx_file_blobs_created ON file_blobs(created_at);
     `)
+    // Keep legacy USD amounts unchanged. Only explicitly priced new/updated tracks use GBP.
+    await client.query(`
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='tracks' AND column_name='currency') THEN
+          ALTER TABLE tracks ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='currency') THEN
+          ALTER TABLE purchases ADD COLUMN currency TEXT NOT NULL DEFAULT 'USD';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='payment_provider') THEN
+          ALTER TABLE purchases ADD COLUMN payment_provider TEXT NOT NULL DEFAULT 'legacy';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='tide_checkout_url') THEN
+          ALTER TABLE purchases ADD COLUMN tide_checkout_url TEXT NOT NULL DEFAULT '';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='receipt_reference') THEN
+          ALTER TABLE purchases ADD COLUMN receipt_reference TEXT;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='reviewed_by') THEN
+          ALTER TABLE purchases ADD COLUMN reviewed_by UUID REFERENCES users(id);
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='purchases' AND column_name='reviewed_at') THEN
+          ALTER TABLE purchases ADD COLUMN reviewed_at TIMESTAMP;
+        END IF;
+      END $$;
+      CREATE UNIQUE INDEX IF NOT EXISTS purchases_tide_receipt_unique
+        ON purchases (lower(receipt_reference)) WHERE payment_provider = 'tide' AND receipt_reference IS NOT NULL;
+      CREATE TABLE IF NOT EXISTS tide_track_checkouts (
+        track_id UUID PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+        amount_pence INTEGER NOT NULL CHECK (amount_pence BETWEEN 500 AND 300000),
+        checkout_url TEXT NOT NULL,
+        verified_by UUID NOT NULL REFERENCES users(id),
+        updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `)
     console.log('Migration complete')
   } catch (err) {
     console.error('Migration error:', err)

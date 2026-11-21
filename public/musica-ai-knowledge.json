@@ -29,19 +29,19 @@
     {
       "id": "artist-earnings",
       "keywords": ["artist earnings", "how much artists keep", "revenue share", "commission", "platform fee", "royalties", "80 percent", "80%"],
-      "answer": "The current Terms describe an 80% artist share and a 20% platform fee. Artists retain 100% ownership of their music. Music-sale payments and automatic payouts are currently unavailable. Historical earnings remain visible in the Artist Dashboard; contact support about outstanding balances.",
+      "answer": "Artists retain 100% ownership of their music and receive an 80% share of verified music sales; the platform retains 20%. Tide song purchases use GBP, with prices from £5 to £3,000 and manual payment confirmation. GBP earnings and historical USD earnings are kept separate. Artist payouts are arranged separately, not automatically sent by the website. Contact support about outstanding balances.",
       "actions": ["artist_earnings", "support"]
     },
     {
       "id": "upload-music",
       "keywords": ["upload music", "upload a track", "music upload", "release track", "cover art", "artist dashboard upload"],
-      "answer": "Sign in with an artist account and open Upload Track from the Artist Dashboard. The upload form supports audio and cover art, and lets you enter track details such as title, description, genre and price. Only upload music you own or are authorised to sell.",
+      "answer": "Sign in with an artist account and open Upload Track from the Artist Dashboard. Upload audio and cover art, enter the track details, and set a GBP price between £5 and £3,000. Existing USD-priced tracks must be explicitly repriced in Track Prices; no currency conversion is performed. The team must add a separate reusable Tide checkout matching the track and price before purchases are enabled. Only upload music you own or are authorised to sell.",
       "actions": ["upload_music", "artist_dashboard", "support"]
     },
     {
       "id": "browse-purchase",
       "keywords": ["buy music", "purchase track", "fans purchase", "browse music", "find artists", "fan library", "download track"],
-      "answer": "Browse tracks from Browse Music and open a track to preview it. New purchases are currently unavailable and checkout is disabled. Previously completed purchases remain in your Fan Library. Contact support about any previous payment.",
+      "answer": "Open a track to preview it. When a price-matched Tide checkout is configured, choose Pay via Tide, sign in and open your order. Pay the exact GBP amount on Tide, then submit your Tide transaction reference on the order page. The team must verify payment before music unlocks in your Fan Library. Opening checkout or submitting a reference does not confirm payment. Tracks without an eligible GBP price or matching checkout cannot be purchased yet. Pending orders are listed under My Payment Orders.",
       "actions": ["browse_music", "fan_library"]
     },
     {
@@ -71,7 +71,7 @@
     {
       "id": "payments-payouts",
       "keywords": ["payments", "withdraw earnings", "payout", "bank account", "payment timing"],
-      "answer": "Founding Artist fees use the external Tide link on the Founding Artists page, with manual payment confirmation. Music purchases and automatic payouts remain unavailable. Historical earnings and completed purchases remain available. Contact support about previous payments or outstanding balances. Do not share card details or passwords here.",
+      "answer": "Founding Artist fees use the separate Tide link on the Founding Artists page. Music purchases use price-matched reusable Tide checkout links in GBP (£5–£3,000), and each order stays pending until the team verifies its Tide payment. An artist cannot use the £25 membership link for differently priced tracks. Automatic payouts and refunds are not implemented; contact support about outstanding balances or refund requests. Never share card details or passwords here.",
       "actions": ["artist_earnings", "support"]
     },
     {

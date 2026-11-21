@@ -12,6 +12,7 @@ interface TrackCardProps {
     title: string
     genre: string
     priceCents: number
+    currency?: string
     coverUrl: string
     fileUrl: string
     playCount: number
@@ -37,6 +38,7 @@ export default function TrackCard({ track, isPurchased }: TrackCardProps) {
     coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl,
     priceCents: isDemo ? 0 : track.priceCents,
+    currency: track.currency,
     isDemo,
     isPurchased: isPurchased ?? false,
     previewCapSeconds: isDemo ? undefined : 60,
@@ -80,7 +82,7 @@ export default function TrackCard({ track, isPurchased }: TrackCardProps) {
               Free · Demo
             </span>
           ) : (
-            <span className="text-[0.9375rem] font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</span>
+            <span className="text-[0.9375rem] font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents, track.currency)}</span>
           )}
           {track.genre && <span className="text-sm text-mr-muted">{track.genre}</span>}
         </div>

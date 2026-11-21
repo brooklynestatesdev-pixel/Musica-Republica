@@ -78,6 +78,7 @@ export default function FanLibraryPage() {
       </section>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6">
+        <Link href="/payments" className="block text-mr-purple-lt underline mb-6">View pending Tide payments and submit payment references →</Link>
         {library.length === 0 ? (
           <div className="card p-16 text-center">
             <div className="w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center" style={{ background: 'rgba(124,58,237,0.1)', border: '1px solid rgba(124,58,237,0.2)' }}>
@@ -103,6 +104,7 @@ export default function FanLibraryPage() {
                 coverUrl: item.track.coverUrl || '',
                 fileUrl: item.track.fileUrl,
                 priceCents: item.track.priceCents,
+                currency: item.track.currency,
               }
               return (
                 <div key={item.purchaseId} className="card p-4 sm:p-5 flex items-center gap-4 hover:border-mr-purple/20 transition-all">

@@ -61,6 +61,7 @@ export default function AdminPage() {
             <h1 className="section-title">Control Panel</h1>
           </div>
           <p className="text-mr-muted text-sm">Platform overview and management.</p>
+          <Link href="/admin/payments" className="inline-block mt-3 text-mr-purple-lt underline">Manage Tide checkouts and verify payments →</Link>
         </div>
 
         {/* Tab bar */}
@@ -87,8 +88,8 @@ export default function AdminPage() {
             {/* KPI cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { label: 'Total Revenue', value: formatCurrency(stats.totalRevenue), sub: 'All completed sales', color: '#ea580c' },
-                { label: 'Platform Revenue', value: formatCurrency(stats.platformRevenue), sub: '20% commission', color: '#7c3aed' },
+                { label: 'Historical USD Revenue', value: formatCurrency(stats.totalRevenue), sub: 'GBP totals are in Tide payments', color: '#ea580c' },
+                { label: 'USD Platform Revenue', value: formatCurrency(stats.platformRevenue), sub: '20% commission · USD only', color: '#7c3aed' },
                 { label: 'Total Users', value: stats.totalUsers, sub: `${stats.totalArtists} artists · ${stats.totalFans} fans`, color: '#2563eb' },
                 { label: 'Total Sales', value: stats.totalSales, sub: 'Completed purchases', color: '#16a34a' },
               ].map(k => (
@@ -111,7 +112,7 @@ export default function AdminPage() {
                         <p className="text-sm text-mr-white truncate">{p.buyerEmail}</p>
                         <p className="text-sm text-mr-muted">{formatDate(p.createdAt)}</p>
                       </div>
-                      <span className="font-semibold text-sm flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents)}</span>
+                      <span className="font-semibold text-sm flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents, p.currency)}</span>
                     </div>
                   ))}
                   {purchases.filter((p: any) => p.status === 'completed').length === 0 && <p className="text-sm text-mr-muted card p-4 text-center">No sales yet.</p>}
@@ -189,7 +190,7 @@ export default function AdminPage() {
                   <span>{t.playCount} plays</span>
                 </div>
                 <div className="text-right flex-shrink-0 flex flex-col items-end gap-1.5">
-                  <p className="text-[0.9375rem] font-semibold leading-snug" style={{ color: '#ea580c' }}>{formatCurrency(t.priceCents)}</p>
+                  <p className="text-[0.9375rem] font-semibold leading-snug" style={{ color: '#ea580c' }}>{formatCurrency(t.priceCents, t.currency)}</p>
                   <div className="flex gap-1.5 items-center">
                     <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${t.isPublished ? 'text-green-400' : 'text-mr-muted'}`} style={{ background: t.isPublished ? 'rgba(34,197,94,0.12)' : 'rgba(255,255,255,0.05)' }}>{t.isPublished ? 'Live' : 'Draft'}</span>
                     <button
@@ -224,7 +225,7 @@ export default function AdminPage() {
                   <p className="text-sm text-mr-muted leading-snug">{formatDate(p.createdAt)}</p>
                 </div>
                 <span className={`badge flex-shrink-0 ${p.status === 'completed' ? 'badge-green' : 'badge-gold'}`}>{p.status}</span>
-                <p className="text-[0.9375rem] font-semibold flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents)}</p>
+                <p className="text-[0.9375rem] font-semibold flex-shrink-0" style={{ color: '#ea580c' }}>{formatCurrency(p.amountCents, p.currency)}</p>
               </div>
             ))}
             {purchases.length === 0 && <p className="card p-8 text-center text-mr-muted text-sm">No sales yet.</p>}

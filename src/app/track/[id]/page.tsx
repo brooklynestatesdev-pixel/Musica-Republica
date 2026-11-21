@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import AudioPlayer from '@/components/AudioPlayer'
+import TideTrackPurchase from '@/components/TideTrackPurchase'
 import CoverImage from '@/components/CoverImage'
 import AvatarImage from '@/components/AvatarImage'
 import { formatCurrency, formatDate } from '@/lib/utils'
@@ -62,6 +63,7 @@ function TrackPageInner() {
     coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl,
     priceCents: track.priceCents,
+    currency: track.currency,
     isDemo: track.isDemo ?? false,
     isPurchased: track.isPurchased ?? false,
     previewCapSeconds: (track.isDemo || track.isPurchased) ? undefined : 60,
@@ -192,23 +194,15 @@ function TrackPageInner() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <p className="text-sm text-mr-muted mb-0.5">Price</p>
-                    <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
+                    <p className="font-display font-bold text-3xl" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents, track.currency)}</p>
                   </div>
                   <div className="text-right text-sm text-mr-muted">
-                    <p>Payments unavailable</p>
-                    <p>Previews remain available</p>
+                    <p>{track.checkoutReady ? 'Tide payment' : 'Checkout awaiting setup'}</p>
+                    <p>Manual payment verification</p>
                   </div>
                 </div>
 
-                <button
-                  disabled
-                  className="btn-primary flex items-center justify-center gap-2 w-full text-base py-3.5"
-                >
-                  Payments currently unavailable
-                </button>
-                <p role="status" className="text-sm text-mr-muted mt-3">
-                  Checkout is disabled. No payment will be taken.
-                </p>
+                <TideTrackPurchase track={track} />
 
                 {!session && (
                   <p className="text-center text-sm text-mr-muted mt-3">

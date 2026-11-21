@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { artists, tracks, referrals, referralCommissions, users, follows } from '@/lib/db/schema'
-import { eq, desc, count } from 'drizzle-orm'
+import { artists, tracks, referrals, referralCommissions, users, follows, purchases } from '@/lib/db/schema'
+import { eq, desc, count, and, sum } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyFollowers } from '@/lib/notifyFollowers'
@@ -22,6 +22,12 @@ export async function GET() {
     .from(tracks)
     .where(eq(tracks.artistId, artist.id))
     .orderBy(desc(tracks.createdAt))
+
+  const gbpSales = await db.select({ trackId: purchases.trackId, earnings: sum(purchases.artistPayoutCents) })
+    .from(purchases).innerJoin(tracks, eq(purchases.trackId, tracks.id))
+    .where(and(eq(tracks.artistId, artist.id), eq(purchases.currency, 'GBP'), eq(purchases.status, 'completed')))
+    .groupBy(purchases.trackId)
+  const totalEarningsGbp = gbpSales.reduce((total, row) => total + Number(row.earnings || 0), 0)
 
   const myReferrals = await db
     .select({
@@ -90,7 +96,7 @@ export async function GET() {
 
   return NextResponse.json({
     artist,
-    tracks: myTracks,
+    tracks: myTracks.map(track => ({ ...track, verifiedGbpEarnings: Number(gbpSales.find(s => s.trackId === track.id)?.earnings || 0) })),
     referrals: myReferrals,
     commissions,
     followers: followerRows,
@@ -99,6 +105,7 @@ export async function GET() {
       totalPlays: myTracks.reduce((s, t) => s + (t.playCount || 0), 0),
       totalSales: myTracks.reduce((s, t) => s + (t.salesCount || 0), 0),
       totalEarnings: artist.totalEarnings,
+      totalEarningsGbp,
       referralCount: completedReferrals.length,
       newReferrals,
       l1Referrals: l1,

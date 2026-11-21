@@ -97,7 +97,7 @@ function SkeletonRow() {
 function ChartRow({ track, rank, showSales, showNew }: { track: any; rank: number; showSales?: boolean; showNew?: boolean }) {
   const pt: PlayerTrack = {
     id: track.id, title: track.title, artistName: track.artist.artistName,
-    artistSlug: track.artist.slug, coverUrl: track.coverUrl || '', fileUrl: track.fileUrl, priceCents: track.priceCents,
+    artistSlug: track.artist.slug, coverUrl: track.coverUrl || '', fileUrl: track.fileUrl, priceCents: track.priceCents, currency: track.currency,
   }
   return (
     <div className="card p-4 flex items-center gap-4 hover:border-mr-purple/20 transition-all">
@@ -112,7 +112,7 @@ function ChartRow({ track, rank, showSales, showNew }: { track: any; rank: numbe
       <div className="hidden sm:flex items-center gap-4 text-right flex-shrink-0">
         {showSales && <div><p className="text-sm text-mr-muted leading-snug">Sales</p><p className="text-[0.9375rem] font-semibold text-mr-white">{track.salesCount}</p></div>}
         {showNew && <div><p className="text-sm text-mr-muted leading-snug">Plays</p><p className="text-[0.9375rem] font-semibold text-mr-white">{track.playCount}</p></div>}
-        <div><p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p></div>
+        <div><p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents, track.currency)}</p></div>
       </div>
       <PlayButton track={pt} size="sm" />
     </div>

@@ -5,6 +5,8 @@ import { eq, desc } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyFollowers } from '@/lib/notifyFollowers'
+import { isEligibleTidePrice } from '@/lib/payments'
+import { getPaymentUser } from '@/lib/payment-user'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,6 +23,7 @@ export async function GET(req: NextRequest) {
       description: tracks.description,
       genre: tracks.genre,
       priceCents: tracks.priceCents,
+      currency: tracks.currency,
       fileUrl: tracks.fileUrl,
       coverUrl: tracks.coverUrl,
       playCount: tracks.playCount,
@@ -51,14 +54,17 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
+  const user = await getPaymentUser()
+  if (!user || user.role !== 'artist') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   try {
     const body = await req.json()
     const { title, description, genre, priceCents, fileUrl, coverUrl } = body
+    if (body.currency !== 'GBP' || !isEligibleTidePrice(priceCents)) {
+      return NextResponse.json({ error: 'Set a GBP price between £5 and £3,000, in whole pence.' }, { status: 400 })
+    }
 
     if (!title || !fileUrl) {
       return NextResponse.json({ error: 'Title and file are required' }, { status: 400 })
@@ -67,15 +73,17 @@ export async function POST(req: NextRequest) {
     const [artist] = await db
       .select()
       .from(artists)
-      .where(eq(artists.id, session.user.artistId!))
+      .where(eq(artists.userId, user.id))
       .limit(1)
+    if (!artist) return NextResponse.json({ error: 'Artist profile not found.' }, { status: 404 })
 
     const [track] = await db.insert(tracks).values({
-      artistId: session.user.artistId!,
+      artistId: artist.id,
       title,
       description: description || '',
       genre: genre || '',
-      priceCents: Math.max(50, Number(priceCents) || 99),
+      priceCents,
+      currency: 'GBP',
       fileUrl,
       coverUrl: coverUrl || '',
     }).returning()

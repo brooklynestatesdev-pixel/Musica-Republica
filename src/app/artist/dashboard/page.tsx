@@ -152,6 +152,11 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <div className="card p-5 mb-8 space-y-3">
+        <p className="font-semibold">Tide music sales (GBP): {formatCurrency(stats.totalEarningsGbp || 0, 'GBP')} earned</p>
+        <p className="text-sm text-mr-muted">GBP sales are separate from historical USD earnings. Only payments verified by the team count as sales.</p>
+        <Link href="/artist/dashboard/pricing" className="inline-block text-mr-purple-lt underline">Manage track prices in GBP →</Link>
+      </div>
       {/* Referral card */}
       <div className="card p-5 mb-8" style={{ border: '1px solid rgba(124,58,237,0.2)', background: 'rgba(124,58,237,0.04)' }}>
         <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -246,7 +251,7 @@ export default function DashboardPage() {
                   <p className="text-sm text-mr-muted leading-snug">{track.genre || 'No genre'} · {formatDate(track.createdAt)}</p>
                 </div>
                 <div className="text-right flex-shrink-0 hidden sm:block">
-                  <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents)}</p>
+                  <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents, track.currency)}</p>
                   <p className="text-sm text-mr-muted">{track.salesCount} sold · {track.playCount} plays</p>
                 </div>
                 <Link href={`/track/${track.id}`} className="text-mr-muted hover:text-mr-white transition-colors flex-shrink-0 p-1" title="View track page">

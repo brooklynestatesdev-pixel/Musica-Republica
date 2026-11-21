@@ -1,6 +1,6 @@
 # Musica Republica
 
-Independent artist music platform. Artists can sign up, upload tracks, and set prices. Online payments are currently unavailable. Built with Next.js 15, PostgreSQL, and NextAuth.
+Independent artist music platform. Artists can sign up, upload tracks, and set GBP prices. Tide checkout is available for tracks with an admin-configured, price-matched reusable payment link. Built with Next.js 15, PostgreSQL, and NextAuth.
 
 ## Architecture
 
@@ -9,7 +9,7 @@ Independent artist music platform. Artists can sign up, upload tracks, and set p
 - **Database**: PostgreSQL (Replit built-in via `DATABASE_URL`)
 - **ORM**: Drizzle ORM (`src/lib/db/`)
 - **Auth**: NextAuth.js v4 with credentials provider
-- **Payments**: Founding Artist fees use the owner's external Tide payment link, with manual confirmation. Stripe is removed; music purchases and automatic payouts remain disabled. Historical transaction records are preserved.
+- **Payments**: Tide only. New/explicitly repriced tracks use GBP (£5–£3,000). Admins configure separate reusable Tide links and verify payment before music unlocks. Founding Artist fees use the owner's separate link. Existing USD prices, orders and earnings are preserved without conversion; GBP income is reported separately. No automatic payouts or refunds.
 - **File Uploads**: Local filesystem under `public/uploads/`
 
 ## Key Pages
@@ -45,7 +45,7 @@ Independent artist music platform. Artists can sign up, upload tracks, and set p
 | `/api/tracks` | GET/POST | List all tracks / create track |
 | `/api/tracks/[id]` | GET/DELETE | Get/delete a specific track |
 | `/api/upload` | POST | Upload audio or cover image |
-| `/api/purchase` | POST | Retired payment endpoint; returns 410 |
+| `/api/purchase` | POST | Create/reuse a pending Tide music order; authenticated buyer only |
 | `/api/webhooks/stripe` | POST | Retired webhook endpoint; returns 410 without processing events |
 | `/api/artist/me` | GET/PATCH | Current artist profile + stats |
 | `/api/artist/[slug]` | GET | Public artist profile |
@@ -74,7 +74,10 @@ Independent artist music platform. Artists can sign up, upload tracks, and set p
 - Each artist gets a unique **referral code** — shareable as `?ref=CODE` on signup
 - Referrals are tracked in the `referrals` table with `completed` status
 - Track play counts increment on every `/api/tracks/[id]` GET
-- Online payments and automatic payout processing are disabled. Legacy payment fields are retained for historical records only.
+- `/artist/dashboard/pricing` lets artists explicitly reprice their tracks in GBP. Price changes invalidate prior checkout configuration.
+- `/admin/payments` configures price-matched links and verifies receipt references against Tide. `/payments` lists a buyer's own orders. Payment admin authority is checked against the database, not client-updatable token roles.
+- Never grant access on a redirect, button click, or receipt submission alone. Confirmation is a transaction-safe admin action after checking Tide. A single receipt cannot be reused.
+- Legacy payment fields are retained for historical records only. Database migrations run before production startup and in the post-merge script.
 
 ## Build Notes (Next.js 14 Hybrid App/Pages Router)
 

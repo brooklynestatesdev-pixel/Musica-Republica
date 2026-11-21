@@ -41,9 +41,9 @@ export default function EarningsPage() {
       {/* Stat cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
         <div className="card p-6 md:col-span-1" style={{ border: '1px solid rgba(234,88,12,0.2)', background: 'rgba(234,88,12,0.04)' }}>
-          <p className="text-sm text-mr-muted mb-2 font-medium">Total Earnings (80%)</p>
-          <p className="font-display font-bold text-4xl" style={{ color: '#ea580c' }}>{formatCurrency(stats.totalEarnings)}</p>
-          <p className="text-sm text-mr-muted mt-2">Platform fee: 20%</p>
+          <p className="text-sm text-mr-muted mb-2 font-medium">Verified Tide Earnings (80%)</p>
+          <p className="font-display font-bold text-4xl" style={{ color: '#ea580c' }}>{formatCurrency(stats.totalEarningsGbp || 0, 'GBP')}</p>
+          <p className="text-sm text-mr-muted mt-2">Historical USD earnings: {formatCurrency(stats.totalEarnings)} · Platform fee: 20%</p>
         </div>
         <div className="card p-6">
           <p className="text-sm text-mr-muted mb-2 font-medium">Total Sales</p>
@@ -79,7 +79,7 @@ export default function EarningsPage() {
                   <p className="text-sm text-mr-muted leading-snug">{track.genre} · {formatDate(track.createdAt)}</p>
                 </div>
                 <div className="text-right flex-shrink-0 space-y-0.5">
-                  <p className="text-[0.9375rem] font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(Math.floor(track.priceCents * track.salesCount * 0.8))}</p>
+                  <p className="text-[0.9375rem] font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.verifiedGbpEarnings || 0, 'GBP')}</p>
                   <p className="text-sm text-mr-muted">{track.salesCount} sales</p>
                 </div>
               </div>
@@ -92,7 +92,7 @@ export default function EarningsPage() {
       <div className="card p-6" style={{ border: '1px solid rgba(124,58,237,0.15)' }}>
         <h3 className="font-semibold text-[0.9375rem] mb-2">Payouts</h3>
         <p className="text-[0.9375rem] text-mr-muted leading-relaxed">
-          Music-sale payments and automatic payouts are currently unavailable. Historical earnings remain visible. Contact support about any outstanding balance.
+          Tide payments are verified manually by the team before sales and GBP earnings are credited. Artist payouts are arranged separately; confirming a payment does not transfer money to your bank account. Historical USD earnings are shown separately. Contact support about outstanding balances.
         </p>
       </div>
     </div>

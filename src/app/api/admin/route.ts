@@ -33,13 +33,13 @@ export async function GET() {
     db.select({ id: artists.id, artistName: artists.artistName, slug: artists.slug, genre: artists.genre, totalEarnings: artists.totalEarnings, createdAt: artists.createdAt })
       .from(artists).orderBy(desc(artists.createdAt)),
     db.select({
-      id: tracks.id, title: tracks.title, genre: tracks.genre, priceCents: tracks.priceCents,
+      id: tracks.id, title: tracks.title, genre: tracks.genre, priceCents: tracks.priceCents, currency: tracks.currency,
       salesCount: tracks.salesCount, playCount: tracks.playCount, isPublished: tracks.isPublished,
       featured: tracks.featured, isDemo: tracks.isDemo, coverUrl: tracks.coverUrl, createdAt: tracks.createdAt,
       artistId: tracks.artistId,
     }).from(tracks).orderBy(desc(tracks.createdAt)),
     db.select({
-      id: purchases.id, amountCents: purchases.amountCents, status: purchases.status,
+      id: purchases.id, amountCents: purchases.amountCents, status: purchases.status, currency: purchases.currency,
       buyerEmail: purchases.buyerEmail, createdAt: purchases.createdAt,
       trackId: purchases.trackId,
     }).from(purchases).orderBy(desc(purchases.createdAt)),
@@ -48,7 +48,7 @@ export async function GET() {
   ])
 
   const completedPurchases = allPurchases.filter(p => p.status === 'completed')
-  const totalRevenue = completedPurchases.reduce((s, p) => s + p.amountCents, 0)
+  const totalRevenue = completedPurchases.filter(p => p.currency === 'USD').reduce((s, p) => s + p.amountCents, 0)
   const platformRevenue = Math.floor(totalRevenue * 0.2) // 20% platform cut
 
   return NextResponse.json({

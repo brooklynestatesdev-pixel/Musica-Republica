@@ -12,6 +12,7 @@ export async function GET() {
       title: tracks.title,
       genre: tracks.genre,
       priceCents: tracks.priceCents,
+      currency: tracks.currency,
       salesCount: tracks.salesCount,
       playCount: tracks.playCount,
       coverUrl: tracks.coverUrl,
