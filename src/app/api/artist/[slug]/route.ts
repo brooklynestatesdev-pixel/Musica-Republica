@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { artists, tracks, follows } from '@/lib/db/schema'
-import { eq, desc, count } from 'drizzle-orm'
+import { eq, desc, count, getTableColumns } from 'drizzle-orm'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  // Payment references and verification identities must never enter public profiles.
+  const {
+    membershipPaymentStatus: _status, membershipReceiptReference: _reference,
+    membershipVerifiedBy: _reviewer, membershipVerifiedAt: _reviewedAt, ...publicColumns
+  } = getTableColumns(artists)
   const [artist] = await db
-    .select()
+    .select(publicColumns)
     .from(artists)
     .where(eq(artists.slug, slug))
     .limit(1)

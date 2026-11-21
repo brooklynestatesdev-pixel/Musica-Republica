@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, artistId, artistSlug })
+    return NextResponse.json({ success: true, artistId, artistSlug, redirect: role === 'artist' ? '/artist/payment' : '/fan/library' })
   } catch (err: any) {
     console.error('[complete-profile]', err)
     return NextResponse.json({ error: err.message || 'Failed to save profile' }, { status: 500 })

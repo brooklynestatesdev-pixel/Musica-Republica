@@ -1,21 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { announcements, artists } from '@/lib/db/schema'
+import { announcements } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { notifyFollowers } from '@/lib/notifyFollowers'
+import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const [artist] = await db.select().from(artists).where(eq(artists.userId, session.user.id)).limit(1)
-  if (!artist) return NextResponse.json({ error: 'Artist not found' }, { status: 404 })
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
+  const artist = access.artist!
 
   const list = await db
     .select()
@@ -28,13 +24,10 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const [artist] = await db.select().from(artists).where(eq(artists.userId, session.user.id)).limit(1)
-  if (!artist) return NextResponse.json({ error: 'Artist not found' }, { status: 404 })
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
+  const artist = access.artist!
 
   const { content } = await req.json()
   if (!content?.trim()) {

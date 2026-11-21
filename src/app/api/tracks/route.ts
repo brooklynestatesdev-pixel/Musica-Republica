@@ -2,11 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { tracks, artists } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { notifyFollowers } from '@/lib/notifyFollowers'
 import { isEligibleTidePrice } from '@/lib/payments'
-import { getPaymentUser } from '@/lib/payment-user'
+import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,10 +52,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = await getPaymentUser()
-  if (!user || user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
 
   try {
     const body = await req.json()
@@ -70,12 +67,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Title and file are required' }, { status: 400 })
     }
 
-    const [artist] = await db
-      .select()
-      .from(artists)
-      .where(eq(artists.userId, user.id))
-      .limit(1)
-    if (!artist) return NextResponse.json({ error: 'Artist profile not found.' }, { status: 404 })
+    const artist = access.artist!
 
     const [track] = await db.insert(tracks).values({
       artistId: artist.id,

@@ -1,9 +1,8 @@
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { Pool } from 'pg'
+import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -11,10 +10,8 @@ const pool = new Pool({
 })
 
 export async function POST(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const denied = artistAccessError(await getArtistAccess())
+  if (denied) return denied
 
   try {
     const formData = await req.formData()

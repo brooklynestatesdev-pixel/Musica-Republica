@@ -5,7 +5,6 @@ export const dynamic = 'force-dynamic'
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
-import { FOUNDING_ARTIST_PAYMENT_URL } from '@/lib/payments'
 import { trackEvent } from '@/lib/analytics'
 
 const SLOTS_TOTAL = 1000
@@ -204,19 +203,19 @@ function FoundingArtistsInner() {
         <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
             <h3 style={{ fontSize: 24, fontWeight: 800, marginBottom: 16 }}>Continue to payment</h3>
             <p style={{ color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: 24 }}>
-              You&apos;ll leave Musica Republica and open Tide in this tab to enter your payment details.
-              Keep your payment receipt and reference.
+              Sign in or create your artist account first, then pay the £25 membership fee through Tide.
+              Keep your payment receipt and submit its transaction reference on your artist payment page.
             </p>
-            <a href={FOUNDING_ARTIST_PAYMENT_URL} referrerPolicy="no-referrer"
+            <Link href="/artist/payment"
               onClick={() => trackEvent('founding_artist_payment_clicked', { provider: 'tide', source: 'founding_artists' })}
               className="btn-primary"
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 58, borderRadius: 14, background: '#e91e8c', color: '#fff', fontSize: 17, fontWeight: 700, textAlign: 'center', padding: '14px 20px' }}>
-              Continue to Tide to Pay →
-            </a>
+              Continue to artist payment →
+            </Link>
             <div style={{ marginTop: 24, color: 'rgba(255,255,255,0.75)', fontSize: 14, lineHeight: 1.7 }}>
-              <p>Payment confirmation and Founding Artist activation are manual. Clicking this link does not create an account or confirm payment.</p>
+              <p>The dashboard and artist management tools stay locked until the team verifies your payment in Tide. Clicking a link or submitting a reference does not unlock access.</p>
               <p style={{ marginTop: 12 }}>
-                After paying, contact <a href="mailto:build@musicarepublica.com" style={{ color: '#f9a8d4', textDecoration: 'underline' }}>build@musicarepublica.com</a> with your artist name and payment reference. Never send card details or passwords.
+                If you already paid, sign in and submit your reference—do not pay again. For help contact <a href="mailto:build@musicarepublica.com" style={{ color: '#f9a8d4', textDecoration: 'underline' }}>build@musicarepublica.com</a>. Never send card details or passwords.
               </p>
               <p style={{ marginTop: 12 }}>If Tide says the link is unavailable, contact us before attempting another payment.</p>
               <Link href="/signup/artist" style={{ display: 'inline-block', marginTop: 16, color: '#f9a8d4', textDecoration: 'underline' }}>Create an artist account</Link>

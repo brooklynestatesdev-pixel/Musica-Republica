@@ -139,7 +139,7 @@ function ArtistSignupForm() {
       referral_source: referralSource || 'none',
       has_referral: Boolean(trimmedCode),
     })
-    router.push('/artist/dashboard')
+    router.push('/artist/payment')
     router.refresh()
   }
 
@@ -148,7 +148,7 @@ function ArtistSignupForm() {
       <div className="w-full max-w-md">
         <div className="card p-8 sm:p-10">
           <h1 className="font-display font-bold text-2xl mb-1.5">Start selling your music</h1>
-          <p className="text-sm text-mr-muted mb-8">Create your artist account. Free to join.</p>
+          <p className="text-sm text-mr-muted mb-8">Create your account, then pay the one-time £25 artist membership fee through Tide. Dashboard access starts only after your payment is verified.</p>
 
           {(referralSource === 'url' || referralSource === 'cookie') && referralCode && (
             <div className="form-info mb-6">

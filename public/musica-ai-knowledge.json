@@ -23,7 +23,7 @@
     {
       "id": "founding-artist",
       "keywords": ["founding artist", "founder programme", "founding artist benefits", "founder badge", "founding artist cost", "how much does it cost"],
-      "answer": "The Founding Artist programme is an early-access programme for the first 1,000 participating artists, with a one-time fee shown on the external Tide payment page. On the Founding Artists page, choose Continue to Tide to Pay to open that page. Confirm the recipient and amount there before paying. Keep your receipt and contact build@musicarepublica.com with your artist name and payment reference for manual confirmation. Clicking the payment link does not create an account or activate Founding Artist status. If Tide says the link is unavailable, contact support.",
+      "answer": "Artist dashboard access requires a verified one-time £25 GBP artist membership payment. Create or sign in to an artist account, open /artist/payment, pay using Tide, and submit the Tide transaction reference there. The dashboard, uploads and management tools stay locked until the team verifies the successful payment directly in Tide. Clicking a payment link, returning from Tide, a founder badge, and submitting a reference are not proof of payment. This also applies to existing artists without recorded verified payment; their accounts and music are preserved. Already paid? Submit the original reference rather than paying again. The Founding Artist programme is for the first 1,000 participating artists. Contact build@musicarepublica.com for payment help.",
       "actions": ["founding_artists", "artist_signup"]
     },
     {
@@ -35,7 +35,7 @@
     {
       "id": "upload-music",
       "keywords": ["upload music", "upload a track", "music upload", "release track", "cover art", "artist dashboard upload"],
-      "answer": "Sign in with an artist account and open Upload Track from the Artist Dashboard. Upload audio and cover art, enter the track details, and set a GBP price between £5 and £3,000. Existing USD-priced tracks must be explicitly repriced in Track Prices; no currency conversion is performed. The team must add a separate reusable Tide checkout matching the track and price before purchases are enabled. Only upload music you own or are authorised to sell.",
+      "answer": "First sign in with an artist account and complete the £25 GBP membership payment and manual verification at /artist/payment. Unpaid artists cannot access the dashboard or upload tools. After verification, open Upload Track from the Artist Dashboard. Upload audio and cover art, enter the track details, and set a GBP price between £5 and £3,000. Existing USD-priced tracks must be explicitly repriced in Track Prices; no currency conversion is performed. The team must add a separate reusable Tide checkout matching the track and price before purchases are enabled. Only upload music you own or are authorised to sell.",
       "actions": ["upload_music", "artist_dashboard", "support"]
     },
     {

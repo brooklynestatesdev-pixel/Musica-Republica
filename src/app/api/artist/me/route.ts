@@ -2,20 +2,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { artists, tracks, referrals, referralCommissions, users, follows, purchases } from '@/lib/db/schema'
 import { eq, desc, count, and, sum } from 'drizzle-orm'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { notifyFollowers } from '@/lib/notifyFollowers'
+import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const [artist] = await db.select().from(artists).where(eq(artists.userId, session.user.id)).limit(1)
-  if (!artist) return NextResponse.json({ error: 'Artist not found' }, { status: 404 })
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
+  const artist = access.artist!
 
   const myTracks = await db
     .select()
@@ -122,13 +118,10 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  const [artist] = await db.select().from(artists).where(eq(artists.userId, session.user.id)).limit(1)
-  if (!artist) return NextResponse.json({ error: 'Artist not found' }, { status: 404 })
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
+  const artist = access.artist!
 
   const body = await req.json()
   const {
@@ -163,7 +156,7 @@ export async function PATCH(req: NextRequest) {
   const [updated] = await db
     .update(artists)
     .set(updateData)
-    .where(eq(artists.userId, session.user.id))
+    .where(eq(artists.id, artist.id))
     .returning()
 
   // Notify followers of profile update (fire-and-forget)

@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { eq, desc } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { tracks, purchases, tideTrackCheckouts } from '@/lib/db/schema'
+import { tracks, purchases, tideTrackCheckouts, artists, users } from '@/lib/db/schema'
 import { getPaymentUser } from '@/lib/payment-user'
 import { configureTideCheckout, reviewTidePurchase, PaymentError } from '@/lib/tide-orders'
+import { reviewArtistMembership } from '@/lib/artist-membership'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const user = await getPaymentUser()
   if (user?.role !== 'admin') return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 })
-  const [catalogue, orders] = await Promise.all([
+  const [catalogue, orders, memberships] = await Promise.all([
     db.select({ id: tracks.id, title: tracks.title, priceCents: tracks.priceCents,
       currency: tracks.currency, checkoutUrl: tideTrackCheckouts.checkoutUrl,
       configuredPrice: tideTrackCheckouts.amountPence,
@@ -21,8 +22,12 @@ export async function GET() {
       status: purchases.status, reference: purchases.receiptReference, createdAt: purchases.createdAt,
     }).from(purchases).innerJoin(tracks, eq(purchases.trackId, tracks.id))
       .where(eq(purchases.paymentProvider, 'tide')).orderBy(desc(purchases.createdAt)).limit(200),
+    db.select({ id: artists.id, artistName: artists.artistName, email: users.email,
+      status: artists.membershipPaymentStatus, reference: artists.membershipReceiptReference,
+      verifiedAt: artists.membershipVerifiedAt,
+    }).from(artists).innerJoin(users, eq(artists.userId, users.id)).orderBy(desc(artists.createdAt)),
   ])
-  return NextResponse.json({ tracks: catalogue, orders })
+  return NextResponse.json({ tracks: catalogue, orders, memberships })
 }
 
 export async function PATCH(req: NextRequest) {
@@ -30,7 +35,11 @@ export async function PATCH(req: NextRequest) {
   if (user?.role !== 'admin') return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 })
   try {
     const body = await req.json()
-    if (body.action === 'configure') {
+    if (body.action === 'approve_membership' || body.action === 'reject_membership') {
+      const approve = body.action === 'approve_membership'
+      if (approve && body.verified !== true) throw new PaymentError('Check the successful £25 GBP artist payment in Tide first.')
+      await reviewArtistMembership(user.id, body.artistId, approve, body.amountPence)
+    } else if (body.action === 'configure') {
       await configureTideCheckout(user.id, body.trackId, body.url, body.amountPence, body.verified === true)
     } else if (body.action === 'approve' || body.action === 'reject') {
       if (body.action === 'approve' && body.verified !== true) throw new PaymentError('Verify receipt, GBP amount and buyer in Tide first.')

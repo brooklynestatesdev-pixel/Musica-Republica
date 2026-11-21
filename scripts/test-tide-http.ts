@@ -54,7 +54,8 @@ async function main() {
     await db.insert(users).values(ids.map((id, i) => ({ id, email: email(i), fullName: 'Tide HTTP synthetic test',
       role: i === 0 ? 'admin' : i === 1 ? 'artist' : 'fan', passwordHash: hash })))
     await db.insert(artists).values({ id: artistId, userId: artistUserId, artistName: 'Tide HTTP test',
-      slug: `tide-http-${suffix}`, referralCode: `http-${suffix}`, totalEarnings: 1234 })
+      slug: `tide-http-${suffix}`, referralCode: `http-${suffix}`, totalEarnings: 1234,
+      membershipPaymentStatus: 'paid', membershipVerifiedBy: adminId, membershipVerifiedAt: new Date() })
     await db.insert(tracks).values([
       { id: trackId, artistId, title: `Tide HTTP ${suffix}`, priceCents: 500, currency: 'GBP', fileUrl: '/offline.html' },
       { id: legacyId, artistId, title: `Legacy HTTP ${suffix}`, priceCents: 300, currency: 'USD', fileUrl: '/offline.html' },

@@ -31,6 +31,10 @@ export const artists = pgTable('artists', {
   referralCode: text('referral_code').notNull().unique(),
   referredBy: uuid('referred_by'),
   totalEarnings: integer('total_earnings').notNull().default(0),
+  membershipPaymentStatus: text('membership_payment_status').notNull().default('unpaid'),
+  membershipReceiptReference: text('membership_receipt_reference'),
+  membershipVerifiedBy: uuid('membership_verified_by').references(() => users.id),
+  membershipVerifiedAt: timestamp('membership_verified_at'),
   stripeConnectAccountId: text('stripe_connect_account_id').default(''),
   stripeConnectOnboarded: boolean('stripe_connect_onboarded').notNull().default(false),
   // Founding Artist Programme

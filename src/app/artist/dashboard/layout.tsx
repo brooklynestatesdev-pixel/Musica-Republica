@@ -1,20 +1,17 @@
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { db } from '@/lib/db'
-import { artists } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
 import NotificationBell from '@/components/NotificationBell'
+import { getArtistAccess } from '@/lib/artist-access'
+import { hasPaidArtistAccess } from '@/lib/payments'
 
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') redirect('/login?callbackUrl=/artist/dashboard')
-
-  const [artist] = await db.select({ foundingArtist: artists.foundingArtist, foundingArtistNumber: artists.foundingArtistNumber })
-    .from(artists).where(eq(artists.userId, session.user.id)).limit(1)
+  const { user, artist } = await getArtistAccess()
+  if (!user) redirect('/login?callbackUrl=/artist/dashboard')
+  if (user.role !== 'artist') redirect('/')
+  if (!artist) redirect('/auth/complete-profile')
+  if (!hasPaidArtistAccess(artist)) redirect('/artist/payment')
 
   return (
     <div className="min-h-screen bg-mr-bg">

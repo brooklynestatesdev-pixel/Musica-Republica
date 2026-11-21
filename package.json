@@ -9,6 +9,7 @@
     "prestart": "npm run db:migrate",
     "test:tide": "esbuild scripts/test-tide-payments.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-tide-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-tide-tests.cjs",
     "test:tide:http": "esbuild scripts/test-tide-http.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-tide-http-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-tide-http-tests.cjs",
+    "test:artist-payment": "esbuild scripts/test-artist-payment.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-artist-payment-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-artist-payment-tests.cjs",
     "db:migrate": "node -r esbuild-register src/lib/db/migrate.ts"
   },
   "dependencies": {

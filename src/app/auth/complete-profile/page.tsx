@@ -69,7 +69,7 @@ export default function CompleteProfilePage() {
         artistSlug: data.artistSlug,
       })
 
-      if (role === 'artist') router.replace('/artist/dashboard')
+      if (role === 'artist') router.replace('/artist/payment')
       else router.replace('/browse')
     } catch (err: any) {
       setError(err.message)

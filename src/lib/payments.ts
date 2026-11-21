@@ -1,5 +1,15 @@
 // Owner-provided hosted checkout. This is not a payment-verification API.
 export const FOUNDING_ARTIST_PAYMENT_URL = 'https://pay.tide.co/1dd0bf1a-eac8-44d8-8d8d-a40d3b597068'
+export const ARTIST_MEMBERSHIP_FEE_PENCE = 2500
+
+export function hasPaidArtistAccess(artist: {
+  membershipPaymentStatus?: string
+  membershipVerifiedBy?: string | null
+  membershipVerifiedAt?: Date | string | null
+} | null | undefined): boolean {
+  return !!artist && artist.membershipPaymentStatus === 'paid' &&
+    !!artist.membershipVerifiedBy && !!artist.membershipVerifiedAt
+}
 
 export const TIDE_MIN_PENCE = 500
 export const TIDE_MAX_PENCE = 300000

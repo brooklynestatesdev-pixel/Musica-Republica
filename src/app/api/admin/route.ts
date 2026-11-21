@@ -4,12 +4,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { users, artists, tracks, purchases, referrals } from '@/lib/db/schema'
 import { eq, desc, count, sum } from 'drizzle-orm'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { getPaymentUser } from '@/lib/payment-user'
 
 export async function PATCH(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'admin') {
+  const user = await getPaymentUser()
+  if (user?.role !== 'admin') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const body = await req.json()
@@ -22,8 +21,8 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function GET() {
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'admin') {
+  const user = await getPaymentUser()
+  if (user?.role !== 'admin') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

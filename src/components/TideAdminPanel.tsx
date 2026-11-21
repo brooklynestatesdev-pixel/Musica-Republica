@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { formatCurrency } from '@/lib/utils'
+import { ARTIST_MEMBERSHIP_FEE_PENCE } from '@/lib/payments'
 
 export default function TideAdminPanel() {
   const [data, setData] = useState<any>(null)
@@ -30,6 +31,12 @@ export default function TideAdminPanel() {
     {message && <p role="status" className="text-green-300">{message}</p>}
     {!data && !error && <p>Loading…</p>}
     <section className="space-y-4">
+      <h2 className="text-xl font-bold">Artist dashboard access</h2>
+      <p className="text-mr-muted">All artists are locked out until their membership payment is verified. Confirm the successful £25 GBP payment, account email and unique reference in Tide before granting access. A founder badge is not proof of payment.</p>
+      {data?.memberships?.map((member: any) => <MembershipReview key={`${member.id}-${member.status}-${member.reference}`} member={member} busy={busy} save={save} />)}
+      {data?.memberships?.length === 0 && <p>No artist accounts yet.</p>}
+    </section>
+    <section className="space-y-4">
       <h2 className="text-xl font-bold">Price-matched track checkouts</h2>
       <p className="text-mr-muted">Create a separate reusable Tide Instant Checkout link for each track. Verify the product, recipient and exact GBP price in Tide. Do not reuse the artist joining-fee link. The website cannot create links or verify payments automatically.</p>
       {data?.tracks.map((track: any) => <CheckoutSetting key={`${track.id}-${track.configuredPrice}-${track.checkoutUrl}`} track={track} busy={busy} save={save} />)}
@@ -42,6 +49,25 @@ export default function TideAdminPanel() {
       {data?.orders.map((order: any) => <ReceiptReview key={`${order.id}-${order.status}`} order={order} busy={busy} save={save} />)}
       {data?.orders.length === 0 && <p>No Tide music orders yet.</p>}
     </section>
+  </div>
+}
+
+function MembershipReview({ member, busy, save }: any) {
+  const [verified, setVerified] = useState(false)
+  return <div className="card p-5 space-y-3">
+    <h3 className="font-bold">{member.artistName} — {formatCurrency(ARTIST_MEMBERSHIP_FEE_PENCE, 'GBP')}</h3>
+    <p className="break-all">{member.email}</p>
+    <p>Status: <strong>{member.status}</strong> · {member.status === 'paid' ? 'Dashboard unlocked' : 'Dashboard locked'}</p>
+    <p className="break-all">Payment reference: {member.reference || 'Not submitted'}</p>
+    {member.status === 'pending' && <>
+      <label className="flex gap-2"><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} /> I verified this successful £25 GBP membership payment in Tide, including recipient, artist email and unique reference.</label>
+      <button disabled={busy || !verified} className="btn-primary" onClick={() => save({
+        action: 'approve_membership', artistId: member.id, amountPence: ARTIST_MEMBERSHIP_FEE_PENCE, verified,
+      })}>Verify payment and unlock artist dashboard</button>
+      <button type="button" disabled={busy} className="block underline text-sm" onClick={() => {
+        if (window.confirm('Reject this reference? Artist access will stay locked. This does not issue a refund.')) save({ action: 'reject_membership', artistId: member.id })
+      }}>Reject reference — keep dashboard locked</button>
+    </>}
   </div>
 }
 

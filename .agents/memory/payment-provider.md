@@ -32,3 +32,9 @@ Use eligible GBP pricing for Tide music sales, not flexible USD checkout.
 **Why:** After the £5 minimum and GBP-only limitation were explained, the user chose “Tide with eligible GBP prices.”
 
 **How to apply:** New tracks and explicitly repriced tracks must use eligible GBP amounts. Preserve historical USD amounts and earnings; do not merely relabel them as GBP or silently exchange currencies. A track needs its own price-matched, reusable Tide checkout, and manual verification before fulfillment; the membership link must never be used as a generic variable-price checkout.
+
+Artists must not have dashboard access until they pay. This applies to existing accounts too; do not grandfather accounts using a role or founder badge as payment evidence.
+
+**Why:** The user explicitly required, “artists must not have dashboard access until they pay.”
+
+**How to apply:** Require verified membership payment for artist pages and management actions. Preserve accounts and music while access is locked. A redirect, receipt submission or client-controlled status must never grant access. Tide payment confirmation remains manual unless a supported, trusted provider confirmation mechanism is connected.

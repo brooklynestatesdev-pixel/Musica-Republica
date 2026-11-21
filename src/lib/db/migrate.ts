@@ -423,6 +423,26 @@ async function migrate() {
         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
     `)
+    // Never infer paid membership from a role, founder badge or client request.
+    await client.query(`
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='membership_payment_status') THEN
+          ALTER TABLE artists ADD COLUMN membership_payment_status TEXT NOT NULL DEFAULT 'unpaid';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='membership_receipt_reference') THEN
+          ALTER TABLE artists ADD COLUMN membership_receipt_reference TEXT;
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='membership_verified_by') THEN
+          ALTER TABLE artists ADD COLUMN membership_verified_by UUID REFERENCES users(id);
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='membership_verified_at') THEN
+          ALTER TABLE artists ADD COLUMN membership_verified_at TIMESTAMP;
+        END IF;
+      END $$;
+      CREATE UNIQUE INDEX IF NOT EXISTS artists_membership_receipt_unique
+        ON artists (lower(membership_receipt_reference))
+        WHERE membership_receipt_reference IS NOT NULL;
+    `)
     console.log('Migration complete')
   } catch (err) {
     console.error('Migration error:', err)

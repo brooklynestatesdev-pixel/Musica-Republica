@@ -77,6 +77,9 @@ Independent artist music platform. Artists can sign up, upload tracks, and set G
 - `/artist/dashboard/pricing` lets artists explicitly reprice their tracks in GBP. Price changes invalidate prior checkout configuration.
 - `/admin/payments` configures price-matched links and verifies receipt references against Tide. `/payments` lists a buyer's own orders. Payment admin authority is checked against the database, not client-updatable token roles.
 - Never grant access on a redirect, button click, or receipt submission alone. Confirmation is a transaction-safe admin action after checking Tide. A single receipt cannot be reused.
+- Every artist, including existing artists, requires a verified £25 membership payment before accessing `/artist/dashboard` or artist management APIs. Founder badges and roles are not proof of payment. Unpaid/pending/rejected accounts are preserved but blocked.
+- `/artist/payment` is outside the protected dashboard. Artists submit a Tide reference there; trusted database-backed admins verify it in `/admin/payments`. After approval, the payment screen detects paid status and opens the dashboard. There is no Tide payment webhook configured, so actual payment verification remains manual.
+- Membership payment references are private and cannot be reused for another membership or a music purchase. Public artist profiles exclude membership verification data.
 - Legacy payment fields are retained for historical records only. Database migrations run before production startup and in the post-merge script.
 
 ## Build Notes (Next.js 14 Hybrid App/Pages Router)

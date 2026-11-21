@@ -2,10 +2,9 @@ import { and, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { users, artists, tracks, purchases, tideTrackCheckouts } from '@/lib/db/schema'
 import { FOUNDING_ARTIST_PAYMENT_URL, isEligibleTidePrice, isTideCheckoutUrl, isUuid } from '@/lib/payments'
-
-export class PaymentError extends Error {
-  constructor(message: string, public status = 400) { super(message) }
-}
+import { PaymentError } from '@/lib/payment-errors'
+import { reserveTideReference } from '@/lib/tide-receipts'
+export { PaymentError } from '@/lib/payment-errors'
 
 export async function configureTideCheckout(adminId: string, trackId: string, url: string, amount: number, verified: boolean) {
   if (!isUuid(trackId)) throw new PaymentError('Invalid track ID.')
@@ -75,6 +74,7 @@ export async function submitTideReceipt(userId: string, orderId: string, referen
       )).for('update')
       if (!order) throw new PaymentError('Order not found.', 404)
       if (order.status !== 'pending' && order.status !== 'submitted') throw new PaymentError('This order is already closed.', 409)
+      await reserveTideReference(tx, reference, { orderId })
       await tx.update(purchases).set({ receiptReference: reference.trim(), status: 'submitted' }).where(eq(purchases.id, orderId))
     })
   } catch (error: any) {

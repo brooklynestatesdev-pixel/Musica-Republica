@@ -6,8 +6,8 @@ import { tracks, artists, purchases, tideTrackCheckouts } from '@/lib/db/schema'
 import { eq, and } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
-import { getPaymentUser } from '@/lib/payment-user'
 import { isEligibleTidePrice, isUuid } from '@/lib/payments'
+import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -67,8 +67,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getPaymentUser()
-  if (!user || user.role !== 'artist') return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
+  const user = access.user!
   const { id } = await params
   if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
   let body
@@ -92,13 +94,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const session = await getServerSession(authOptions)
-  if (!session || session.user.role !== 'artist') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const access = await getArtistAccess()
+  const denied = artistAccessError(access)
+  if (denied) return denied
+  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
 
   const [track] = await db.select().from(tracks).where(eq(tracks.id, id)).limit(1)
-  if (!track || track.artistId !== session.user.artistId) {
+  if (!track || track.artistId !== access.artist!.id) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 

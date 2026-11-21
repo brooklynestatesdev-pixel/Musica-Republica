@@ -40,6 +40,13 @@ export async function POST(req: NextRequest) {
     if (!email || !password || !fullName || !role) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
+    // Public signup cannot create an admin who could approve their own payment.
+    if (!['artist', 'fan'].includes(role)) {
+      return NextResponse.json({ error: 'Invalid account type.' }, { status: 400 })
+    }
+    if (role === 'artist' && !artistName?.trim()) {
+      return NextResponse.json({ error: 'Artist name required.' }, { status: 400 })
+    }
 
     const existing = await db.select().from(users).where(eq(users.email, email.toLowerCase())).limit(1)
     if (existing.length > 0) {
@@ -258,7 +265,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Clear the referral cookie by returning Set-Cookie with Max-Age=0
-    const response = NextResponse.json({ success: true })
+    const response = NextResponse.json({ success: true, redirect: role === 'artist' ? '/artist/payment' : '/fan/library' })
     response.cookies.set('mr_ref', '', { maxAge: 0, path: '/' })
     return response
   } catch (err: any) {
