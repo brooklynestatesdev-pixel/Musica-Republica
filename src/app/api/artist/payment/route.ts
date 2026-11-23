@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   try {
     const { reference, action } = await req.json()
     if (action === 'cancel') {
-      return NextResponse.json({ error: 'No payment has been cancelled in Tide. You may leave this optional upgrade without paying. Submitted or paid transactions need support review; do not pay again.' }, { status: 409 })
+      return NextResponse.json({ error: 'No payment has been cancelled in Tide. You may leave this founder upgrade without paying. Submitted or paid transactions need support review; do not pay again.' }, { status: 409 })
     }
     await submitArtistMembershipReceipt(user.id, reference)
     return NextResponse.json({ success: true, status: 'pending', paid: false })

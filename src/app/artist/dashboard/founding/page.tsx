@@ -38,7 +38,7 @@ export default function FoundingArtistPage() {
         <div className="text-5xl mb-4">⭐</div>
         <h1 className="font-display font-bold text-2xl text-mr-white mb-3">Founding Artist Programme</h1>
         <p className="text-mr-muted leading-relaxed mb-6">Founding Artist membership is £25 GBP once, with no founder renewal fee. Normal membership is €10 monthly after a seven-day trial. A historical registration badge is not proof of payment; existing access and records are preserved.</p>
-        <Link href="/artist/payment" className="btn-primary w-auto px-6 inline-flex">Explore the optional upgrade</Link>
+        <Link href="/artist/payment" className="btn-primary w-auto px-6 inline-flex">Explore Founding Artist membership</Link>
       </div>
     )
   }

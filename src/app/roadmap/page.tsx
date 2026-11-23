@@ -212,7 +212,7 @@ export default function RoadmapPage() {
               fontSize: 16, fontWeight: 700, textDecoration: 'none',
               boxShadow: '0 4px 24px rgba(233,30,140,0.45)',
             }}>
-              Optional Founding Artist upgrade
+              Founding Artist membership
             </Link>
             <Link href="/signup/artist" style={{
               display: 'inline-flex', alignItems: 'center', height: 52,

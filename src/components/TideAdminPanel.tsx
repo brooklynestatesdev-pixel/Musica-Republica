@@ -33,7 +33,7 @@ export default function TideAdminPanel() {
     {message && <p role="status" className="text-green-300">{message}</p>}
     {!data && !error && <p>Loading…</p>}
     <section className="space-y-4">
-      <h2 className="text-xl font-bold">Optional Founding Artist upgrades</h2>
+      <h2 className="text-xl font-bold">Founding Artist memberships</h2>
       <p className="text-mr-muted">Confirm the successful £25 GBP one-time payment, account email and unique reference in Tide before activating founder membership. No founder renewal fee applies. Normal membership is a separate €10 EUR monthly journey; legacy founder badges are not proof of payment.</p>
       {data?.memberships?.map((member: any) => <MembershipReview key={`${member.id}-${member.status}-${member.reference}`} member={member} busy={busy} save={save} />)}
       {data?.memberships?.length === 0 && <p>No artist accounts yet.</p>}

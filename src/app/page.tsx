@@ -85,7 +85,7 @@ function SlotCounter() {
       border: '1px solid rgba(233,30,140,0.35)', borderRadius: 20,
       padding: '20px 40px',
     }}>
-      <p style={{ fontSize: 12, fontWeight: 700, color: '#f9a8d4', margin: 0, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Paid, manually verified founders</p>
+      <p style={{ fontSize: 12, fontWeight: 700, color: '#f9a8d4', margin: 0, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Founding Artist availability</p>
       {loading ? <p role="status" style={{ margin: 0, color: 'rgba(255,255,255,0.65)' }}>Loading current availability…</p> : error || !stats ? (
         <div role="alert" style={{ textAlign: 'center' }}>
           <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,0.72)' }}>Availability is temporarily unavailable. No count is shown.</p>
@@ -97,7 +97,7 @@ function SlotCounter() {
             <span style={{ fontSize: 52, fontWeight: 900, color: '#e91e8c', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{stats.remaining.toLocaleString()}</span>
             <span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>of {stats.limit.toLocaleString()} remain</span>
           </div>
-          <p style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.6)', margin: 0 }}>{stats.verifiedCount.toLocaleString()} paid members verified</p>
+          <p style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.6)', margin: 0 }}>{stats.verifiedCount > 0 ? `${stats.verifiedCount.toLocaleString()} paid members verified` : 'Founding Artist places are available.'}</p>
         </>
       )}
     </div>
@@ -160,7 +160,7 @@ export default function HomePage() {
           {/* Eyebrow */}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(233,30,140,0.12)', border: '1px solid rgba(233,30,140,0.35)', borderRadius: 100, padding: '6px 20px', marginBottom: 32 }}>
             <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#e91e8c', animation: 'pulseDot 2s infinite' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#f9a8d4', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Optional Founding Artist Upgrade</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#f9a8d4', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Founding Artist Membership</span>
           </div>
 
           {/* Tagline */}
@@ -422,7 +422,7 @@ export default function HomePage() {
             },
             {
               icon: '03', color: '#e91e8c', title: 'Founding Artist Status',
-              desc: 'An optional £25 upgrade for people who want to support the project. The benefits described are proposals, not guarantees.',
+              desc: 'A £25 Founding Artist membership for people who want to support the project. The benefits described are proposals, not guarantees.',
             },
             {
               icon: '04', color: '#22c55e', title: 'A wider music community',
@@ -566,7 +566,7 @@ export default function HomePage() {
             <FadeIn>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.3)', borderRadius: 100, padding: '6px 18px', marginBottom: 28 }}>
                 <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#f59e0b' }} />
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Optional Founder Upgrade</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.18em', textTransform: 'uppercase' }}>Founding Artist Membership</span>
               </div>
               <h2 style={{ fontSize: 'clamp(28px, 3.5vw, 48px)', fontWeight: 900, letterSpacing: '-0.025em', lineHeight: 1.12, marginBottom: 18 }}>
                 The First 1,000 Will Help Shape the Future of Independent Music.
@@ -579,7 +579,7 @@ export default function HomePage() {
                 background: '#e91e8c', color: '#fff', fontSize: 17, fontWeight: 700, textDecoration: 'none',
                 boxShadow: '0 6px 28px rgba(233,30,140,0.5)',
               }}>
-                Explore the optional founder upgrade
+                Explore Founding Artist membership
               </Link>
             </FadeIn>
             <FadeIn delay={120}>
@@ -756,7 +756,7 @@ export default function HomePage() {
               background: '#e91e8c', color: '#fff', fontSize: 18, fontWeight: 700, textDecoration: 'none',
               boxShadow: '0 8px 36px rgba(233,30,140,0.55)',
             }}>
-              View the optional Founding Artist upgrade
+              View Founding Artist membership
             </Link>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.3)', marginTop: 20 }}>
               Availability appears above only when current verified stats load successfully.

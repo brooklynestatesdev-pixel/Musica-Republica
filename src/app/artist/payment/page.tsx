@@ -62,7 +62,7 @@ export default function ArtistPaymentPage() {
         </>}
         {payment && <>
           <p className="font-semibold">{payment.artistName}</p>
-          <p className="text-3xl font-bold">{formatCurrency(payment.amountPence, payment.currency)} <span className="text-sm font-normal text-mr-muted">optional Founding Artist upgrade</span></p>
+          <p className="text-3xl font-bold">{formatCurrency(payment.amountPence, payment.currency)} <span className="text-sm font-normal text-mr-muted">Founding Artist membership</span></p>
           <p role="status">Upgrade status: <strong>{payment.paid ? `Payment verified${payment.number ? ` — Founding Artist #${payment.number}` : ' — membership number under review'}` : payment.status === 'pending' ? 'Awaiting verification' : payment.status === 'rejected' ? 'Payment not confirmed' : 'Not purchased'}</strong></p>
           {payment.status === 'pending' && <p className="text-amber-200">If you have already paid, do not pay again. The team needs to verify the transaction directly in Tide.</p>}
           {payment.status === 'rejected' && <p className="text-amber-200">Contact support about the payment before paying again. A rejected reference does not automatically issue a refund.</p>}

@@ -100,7 +100,7 @@ function FoundingArtistsInner() {
           </p>
 
           <div style={{ marginBottom: 32 }}>
-            <a href="#founding-payment" className="btn-primary">Explore the optional £25 founder upgrade</a>
+            <a href="#founding-payment" className="btn-primary">Explore £25 Founding Artist membership</a>
           </div>
           <div className="mr-fa-counter" style={{
             display: 'inline-flex', flexDirection: 'column', alignItems: 'center',
@@ -108,7 +108,7 @@ function FoundingArtistsInner() {
             borderRadius: 24, padding: '32px 56px',
             marginBottom: 52,
           }}>
-            <p style={{ fontSize: 13, fontWeight: 700, color: '#f9a8d4', letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 14px' }}>Verified paid Founding Artists</p>
+            <p style={{ fontSize: 13, fontWeight: 700, color: '#f9a8d4', letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 14px' }}>Founding Artist availability</p>
             {statsLoading ? (
               <p role="status" style={{ fontSize: 16, color: 'rgba(255,255,255,0.65)', margin: 0 }}>Loading current availability…</p>
             ) : statsError || !stats ? (
@@ -122,10 +122,10 @@ function FoundingArtistsInner() {
                   <span className="mr-fa-counter-num" style={{ fontSize: 80, fontWeight: 900, color: '#e91e8c', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{stats.remaining.toLocaleString()}</span>
                   <span style={{ color: 'rgba(255,255,255,0.55)' }}>remaining</span>
                 </div>
-                <p style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 16px' }}>{stats.verifiedCount.toLocaleString()} verified of {stats.limit.toLocaleString()} places</p>
-                <div className="mr-fa-bar" style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+                <p style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 16px' }}>{stats.verifiedCount > 0 ? `${stats.verifiedCount.toLocaleString()} verified of ${stats.limit.toLocaleString()} places` : 'Founding Artist places are available.'}</p>
+                {stats.verifiedCount > 0 && <div className="mr-fa-bar" style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e91e8c,#f59e0b)', borderRadius: 3 }} />
-                </div>
+                </div>}
               </>
             )}
           </div>
