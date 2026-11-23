@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { artists, tracks, referrals, referralCommissions, users, follows, purchases } from '@/lib/db/schema'
-import { eq, desc, count, and, sum } from 'drizzle-orm'
+import { eq, desc, count, and, sum, sql } from 'drizzle-orm'
 import { notifyFollowers } from '@/lib/notifyFollowers'
 import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { SOCIAL_URL_FIELDS, safeWebUrl } from '@/lib/profile-validation'
+import { pool } from '@/lib/db'
+import { blobId } from '@/lib/media'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,7 +33,7 @@ export async function GET() {
       id: referrals.id,
       status: referrals.status,
       createdAt: referrals.createdAt,
-      referredUser: { fullName: users.fullName, email: users.email },
+      referredUser: { fullName: sql<string>`'Referred account'`, email: sql<string>`''` },
     })
     .from(referrals)
     .leftJoin(users, eq(referrals.referredUserId, users.id))
@@ -91,7 +94,8 @@ export async function GET() {
   const completeness = computeCompleteness(artist)
 
   return NextResponse.json({
-    artist,
+    artist: { ...artist, legacyFoundingClaim: artist.foundingArtist, legacyFoundingNumber: artist.foundingArtistNumber,
+      foundingArtist: !!artist.verifiedFoundingNumber, foundingArtistNumber: artist.verifiedFoundingNumber },
     tracks: myTracks.map(track => ({ ...track, verifiedGbpEarnings: Number(gbpSales.find(s => s.trackId === track.id)?.earnings || 0) })),
     referrals: myReferrals,
     commissions,
@@ -124,6 +128,18 @@ export async function PATCH(req: NextRequest) {
   const artist = access.artist!
 
   const body = await req.json()
+  for (const field of SOCIAL_URL_FIELDS) {
+    if (body[field] !== undefined && !safeWebUrl(body[field])) return NextResponse.json({ error: `Use a valid http(s) URL for ${field}, or leave it empty to remove it.` }, { status: 400 })
+  }
+  for (const field of ['avatarUrl', 'bannerUrl']) {
+    if (body[field] !== undefined && body[field] !== '') {
+      const id = blobId(body[field])
+      if (id) {
+        const image = await pool.query("SELECT id FROM file_blobs WHERE id=$1 AND mime_type IN ('image/png','image/jpeg','image/webp','image/gif')", [id])
+        if (!image.rows.length) return NextResponse.json({ error: 'Choose a valid profile image upload.' }, { status: 400 })
+      } else if (!safeWebUrl(body[field])) return NextResponse.json({ error: 'Use a valid image URL or upload an image.' }, { status: 400 })
+    }
+  }
   const {
     bio, genre, avatarUrl,
     socialInstagram, socialFacebook, socialTwitter, socialTiktok,
@@ -133,6 +149,17 @@ export async function PATCH(req: NextRequest) {
   } = body
 
   const updateData: any = {}
+  for (const [field, max] of [['artistName', 120], ['location', 120], ['country', 80], ['bannerUrl', 2048]] as const) {
+    if (body[field] !== undefined) {
+      if (typeof body[field] !== 'string' || body[field].length > max || (field === 'artistName' && !body[field].trim())) return NextResponse.json({ error: `Invalid ${field}.` }, { status: 400 })
+      updateData[field] = body[field].trim()
+    }
+  }
+  if (body.artistType !== undefined) {
+    if (!['independent', 'ai-assisted'].includes(body.artistType)) return NextResponse.json({ error: 'Choose independent or AI-assisted.' }, { status: 400 })
+    updateData.artistType = body.artistType
+  }
+  if (body.bio !== undefined && (typeof body.bio !== 'string' || body.bio.length > 5000)) return NextResponse.json({ error: 'Biography must be 5,000 characters or fewer.' }, { status: 400 })
   if (bio !== undefined) updateData.bio = bio
   if (genre !== undefined) updateData.genre = genre
   if (avatarUrl !== undefined) updateData.avatarUrl = avatarUrl

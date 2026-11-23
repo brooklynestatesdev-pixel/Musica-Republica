@@ -252,7 +252,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-right flex-shrink-0 hidden sm:block">
                   <p className="text-sm font-semibold" style={{ color: '#ea580c' }}>{formatCurrency(track.priceCents, track.currency)}</p>
-                  <p className="text-sm text-mr-muted">{track.salesCount} sold · {track.playCount} plays</p>
+                  <p className="text-sm text-mr-muted">{track.salesCount} sold · {track.playCount} historical playback/page requests</p>
                 </div>
                 <Link href={`/track/${track.id}`} className="text-mr-muted hover:text-mr-white transition-colors flex-shrink-0 p-1" title="View track page">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

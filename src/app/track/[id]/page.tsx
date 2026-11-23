@@ -161,7 +161,7 @@ function TrackPageInner() {
             {/* Stats */}
             <div className="flex gap-6 mb-6">
               <div>
-                <p className="text-sm text-mr-muted mb-0.5">Plays</p>
+                <p className="text-sm text-mr-muted mb-0.5">Historical playback/page requests</p>
                 <p className="font-semibold text-[0.9375rem] text-mr-white">{(track.playCount || 0).toLocaleString()}</p>
               </div>
               <div>

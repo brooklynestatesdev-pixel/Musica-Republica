@@ -41,7 +41,7 @@ export default function TrackCard({ track, isPurchased }: TrackCardProps) {
     currency: track.currency,
     isDemo,
     isPurchased: isPurchased ?? false,
-    previewCapSeconds: isDemo ? undefined : 60,
+    previewCapSeconds: isDemo ? undefined : 30,
   }
 
   const cardInner = (

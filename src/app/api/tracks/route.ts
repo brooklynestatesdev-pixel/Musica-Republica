@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { db, pool } from '@/lib/db'
 import { tracks, artists } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
 import { notifyFollowers } from '@/lib/notifyFollowers'
 import { isEligibleTidePrice } from '@/lib/payments'
 import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { blobId, publicTrack } from '@/lib/media'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,6 +34,7 @@ export async function GET(req: NextRequest) {
         artistName: artists.artistName,
         slug: artists.slug,
         avatarUrl: artists.avatarUrl,
+        country: artists.country, location: artists.location, artistType: artists.artistType,
       },
     })
     .from(tracks)
@@ -47,8 +49,13 @@ export async function GET(req: NextRequest) {
   if (q) filtered = filtered.filter(r => r.title.toLowerCase().includes(q.toLowerCase()) || r.artist.artistName.toLowerCase().includes(q.toLowerCase()))
   if (genre) filtered = filtered.filter(r => r.genre?.toLowerCase() === genre.toLowerCase())
   if (artistId) filtered = filtered.filter(r => r.artist.id === artistId)
+  for (const field of ['country', 'location', 'artistType'] as const) {
+    const value = searchParams.get(field)?.toLowerCase()
+    if (value) filtered = filtered.filter(r => r.artist[field]?.toLowerCase().includes(value))
+  }
 
-  return NextResponse.json(filtered)
+  filtered = [...filtered.filter(t => !t.isDemo), ...filtered.filter(t => t.isDemo).slice(0, 5)]
+  return NextResponse.json(filtered.map(publicTrack))
 }
 
 export async function POST(req: NextRequest) {
@@ -68,6 +75,12 @@ export async function POST(req: NextRequest) {
     }
 
     const artist = access.artist!
+    const sourceId = blobId(fileUrl)
+    if (!sourceId) return NextResponse.json({ error: 'Upload your MP3 using the protected uploader first.' }, { status: 400 })
+    const media = await pool.query("SELECT id FROM file_blobs WHERE id=$1 AND owner_user_id=$2 AND purpose='audio'", [sourceId, access.user!.id])
+    if (!media.rows[0]) return NextResponse.json({ error: 'Use an audio upload owned by your artist account.' }, { status: 403 })
+    const preview = await pool.query("SELECT id FROM file_blobs WHERE source_blob_id=$1 AND purpose='preview' LIMIT 1", [sourceId])
+    if (!preview.rows[0]) return NextResponse.json({ error: 'A secure preview is required before publishing.' }, { status: 409 })
 
     const [track] = await db.insert(tracks).values({
       artistId: artist.id,
@@ -77,6 +90,7 @@ export async function POST(req: NextRequest) {
       priceCents,
       currency: 'GBP',
       fileUrl,
+      previewUrl: `/api/files/${preview.rows[0].id}`, previewDurationSeconds: 30,
       coverUrl: coverUrl || '',
     }).returning()
 
@@ -90,7 +104,7 @@ export async function POST(req: NextRequest) {
       ).catch(() => {})
     }
 
-    return NextResponse.json(track)
+    return NextResponse.json(publicTrack(track))
   } catch (err: any) {
     console.error('Track create error:', err)
     return NextResponse.json({ error: err.message }, { status: 500 })

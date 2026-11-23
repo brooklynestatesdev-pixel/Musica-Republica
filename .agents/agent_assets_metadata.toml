@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "2yZXj_s1VxsXQYbpI1V8n"
+uri = "file://generated-artifacts/launch-audit/musica-republica-launch-readiness-report.pdf"
+type = "pdf"
+title = "Updated Launch Readiness Report — PDF"
+description = "Final report covering all 19 priorities and 153 passed checks, including authenticated historical purchase confirmations."
+logical_id = "6c87950f-8f8e-432e-ab0c-584ad39d5e90"
+content_hash = "sha256:66e9b7f0c66856247eb9b52632df3fa432edd92f02f7fa4f57c16b47bd3a2c9e"
+size = 620959
+mtime_ms = 1795414587968
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/6c87950f-8f8e-432e-ab0c-584ad39d5e90/da4a1ec5-7bc8-4916-8173-9b8fc134c60d"
+storage_version_token = "1795414612942849"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "7USjWQV2cBM9D34BXx7V8"
+uri = "file://generated-artifacts/launch-audit/musica-republica-launch-readiness-report.html"
+type = "html"
+title = "Updated Interactive Readiness Report"
+description = "Final self-contained report with screenshots, payment flow, mobile evidence, remaining decisions and expandable verification details."
+logical_id = "c9e65752-76b1-4443-8de6-6161f005834b"
+content_hash = "sha256:2e1d2b8b2976483d84409c0316429f158631e3c15385f4024a92b978acdbce4b"
+size = 444135
+mtime_ms = 1795414584276
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/c9e65752-76b1-4443-8de6-6161f005834b/30c285f0-fabb-49da-ba8d-01ebc3c2b27a"
+storage_version_token = "1795414613430723"
+content_type = "text/html"

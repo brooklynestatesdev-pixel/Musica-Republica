@@ -8,7 +8,13 @@ interface MailOptions {
   html: string
 }
 
+export function escapeHtml(value: string): string {
+  return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+}
+
 export async function sendMail({ to, subject, html }: MailOptions): Promise<boolean> {
+  const recipients = Array.isArray(to) ? to : [to]
+  if (recipients.every(address => address.endsWith('.invalid'))) return false
   const host = process.env.SMTP_HOST
   const user = process.env.SMTP_USER
   const pass = process.env.SMTP_PASS
@@ -16,11 +22,7 @@ export async function sendMail({ to, subject, html }: MailOptions): Promise<bool
   const from = process.env.SMTP_FROM || `Musica Republica <noreply@musicarepublica.com>`
 
   if (!host || !user || !pass) {
-    console.log('\n[EMAIL — no SMTP configured, printing to console]')
-    console.log(`To:      ${Array.isArray(to) ? to.join(', ') : to}`)
-    console.log(`Subject: ${subject}`)
-    console.log(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
-    console.log('')
+    console.warn('Email not sent: SMTP is not configured. Message content was not logged.')
     return false
   }
 
@@ -28,12 +30,17 @@ export async function sendMail({ to, subject, html }: MailOptions): Promise<bool
     host,
     port,
     secure: port === 465,
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
     auth: { user, pass },
   })
 
-  const recipients = Array.isArray(to) ? to.join(', ') : to
-  await transporter.sendMail({ from, to: recipients, subject, html })
-  return true
+  try {
+    await transporter.sendMail({ from, to: recipients.join(', '), subject, html })
+    return true
+  } catch {
+    console.error('Email delivery failed; message content and recipient were not logged.')
+    return false
+  }
 }
 
 /* ── Admin notification email ───────────────────────────────────────────── */
@@ -50,6 +57,8 @@ export interface RegistrationNotifData {
 }
 
 export async function sendAdminRegistrationNotification(data: RegistrationNotifData) {
+  if (data.email.endsWith('.invalid')) return false
+  data = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, typeof value === 'string' ? escapeHtml(value) : value])) as unknown as RegistrationNotifData
   const now = new Date()
   const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
   const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })
@@ -134,6 +143,7 @@ export async function sendWelcomeEmail(data: {
   dashboardUrl?: string
 }) {
   const isFoundingArtist = data.type === 'founding_artist'
+  data = { ...data, fullName: escapeHtml(data.fullName), artistName: data.artistName ? escapeHtml(data.artistName) : undefined }
   const isArtist = data.type === 'artist' || isFoundingArtist
   const displayName = data.artistName || data.fullName
 
@@ -200,6 +210,8 @@ export async function sendWelcomeEmail(data: {
 /* ── Password reset email (existing) ────────────────────────────────────── */
 
 export function resetEmailHtml(resetUrl: string, name: string): string {
+  name = escapeHtml(name)
+  resetUrl = escapeHtml(resetUrl)
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>

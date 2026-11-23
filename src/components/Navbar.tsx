@@ -131,7 +131,7 @@ export default function Navbar() {
         </Link>
 
         {/* ── Desktop nav links ── */}
-        <div className="hidden md:flex items-center gap-0.5">
+        <div className="hidden min-[1400px]:flex items-center gap-0.5">
           {NAV_LINKS.map(l => (
             <Link
               key={l.href}
@@ -156,7 +156,7 @@ export default function Navbar() {
         </div>
 
         {/* ── Right: auth + CTA ── */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden min-[1400px]:flex items-center gap-3">
           {session ? (
             <>
               {session.user.role === 'artist' && (
@@ -257,7 +257,7 @@ export default function Navbar() {
         </div>
 
         {/* ── Mobile: login + hamburger ── */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="min-[1400px]:hidden flex items-center gap-2">
           {!session && (
             <Link
               href="/login"
@@ -289,7 +289,7 @@ export default function Navbar() {
       {/* ── Mobile drawer ── */}
       {mobileOpen && (
         <div
-          className="md:hidden border-t px-4 pt-3 pb-5 flex flex-col gap-1"
+          className="min-[1400px]:hidden border-t px-4 pt-3 pb-5 flex flex-col gap-1"
           style={{ background: 'rgba(10,13,30,0.98)', borderColor: '#1e2445' }}
         >
           {NAV_LINKS.map(l => (

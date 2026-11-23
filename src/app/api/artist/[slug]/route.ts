@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { artists, tracks, follows } from '@/lib/db/schema'
 import { eq, desc, count, getTableColumns } from 'drizzle-orm'
+import { publicTrack } from '@/lib/media'
+import { SOCIAL_URL_FIELDS, safeWebUrl } from '@/lib/profile-validation'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,6 +21,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     .limit(1)
 
   if (!artist) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  for (const field of SOCIAL_URL_FIELDS) {
+    if (!safeWebUrl((artist as any)[field])) (artist as any)[field] = ''
+  }
 
   const artistTracks = await db
     .select()
@@ -32,7 +37,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
     .where(eq(follows.artistId, artist.id))
 
   return NextResponse.json({
-    artist: { ...artist, followerCount: Number(followerCount) },
-    tracks: artistTracks.filter(t => t.isPublished),
+    artist: { ...artist, historicalFoundingNumber: artist.foundingArtist ? artist.foundingArtistNumber : null,
+      foundingArtist: !!artist.verifiedFoundingNumber, foundingArtistNumber: artist.verifiedFoundingNumber, followerCount: Number(followerCount) },
+    tracks: artistTracks.filter(t => t.isPublished).map(publicTrack),
   })
 }

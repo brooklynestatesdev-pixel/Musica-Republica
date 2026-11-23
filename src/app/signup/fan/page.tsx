@@ -77,6 +77,7 @@ function FanSignupForm() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '' })
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [marketingConsent, setMarketingConsent] = useState(false)
 
   useEffect(() => {
     if (!referralCode) {
@@ -96,7 +97,7 @@ function FanSignupForm() {
     const res = await fetch('/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, role: 'fan', referralCode: referralCode.trim() || undefined }),
+      body: JSON.stringify({ ...form, role: 'fan', marketingConsent, referralCode: referralCode.trim() || undefined }),
     })
 
     const data = await res.json()
@@ -182,6 +183,7 @@ function FanSignupForm() {
                 placeholder="Enter a referral code if you have one"
               />
             </div>
+            <label className="flex items-start gap-2 text-sm text-mr-muted"><input type="checkbox" checked={marketingConsent} onChange={e => setMarketingConsent(e.target.checked)} /> Email me optional music and platform updates. I can unsubscribe at any time.</label>
             <button type="submit" disabled={loading} className="btn-primary mt-1">
               {loading ? 'Creating account…' : 'Create account'}
             </button>

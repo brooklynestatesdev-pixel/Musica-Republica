@@ -13,12 +13,12 @@ import { trackEvent } from '@/lib/analytics'
 function ConfirmInner() {
   const searchParams = useSearchParams()
   const sessionId = searchParams?.get('session_id')
-  const purchaseId = searchParams?.get('purchase')
+  const purchaseId = searchParams?.get('order_id') || searchParams?.get('purchase_id') || searchParams?.get('purchase')
+  const confirmationQuery = new URLSearchParams(purchaseId ? { purchase_id: purchaseId } : sessionId ? { session_id: sessionId } : {}).toString()
 
   const [order, setOrder] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [attempts, setAttempts] = useState(0)
 
   useEffect(() => {
     if (!sessionId && !purchaseId) {
@@ -27,58 +27,26 @@ function ConfirmInner() {
       return
     }
 
-    const param = sessionId
-      ? `session_id=${sessionId}`
-      : `purchase_id=${purchaseId}`
-
-    let tries = 0
-    const maxTries = 8
-
-    function poll() {
-      fetch(`/api/order/confirm?${param}`)
-        .then(r => r.json())
-        .then(data => {
-          if (data.error) {
-            tries++
-            setAttempts(tries)
-            if (tries < maxTries) {
-              setTimeout(poll, 1500)
-            } else {
-              setError('Order not found. If you were charged, please contact support.')
-              setLoading(false)
-            }
-            return
-          }
-          // If status is still pending (webhook not yet delivered), retry
-          if (data.status === 'pending' && tries < maxTries) {
-            tries++
-            setAttempts(tries)
-            setTimeout(poll, 1500)
-            return
-          }
-          if (data.status === 'completed') {
-            trackEvent('purchase_completed', {
-              amount_cents: data.amountCents ?? 0,
-              currency: data.currency || 'gbp',
-              is_demo: Boolean(data.stripeSessionId?.startsWith('demo')),
-            })
-          }
-          setOrder(data)
-          setLoading(false)
+    const controller = new AbortController()
+    setLoading(true); setError('')
+    fetch(`/api/order/confirm?${confirmationQuery}`, { signal: controller.signal, cache: 'no-store' })
+      .then(async r => {
+        const data = await r.json()
+        if (!r.ok) throw new Error(r.status === 401
+          ? 'Sign in to the account used for this purchase, then return to this link.'
+          : 'No completed purchase is available in this account. Check My Orders for manual Tide verification, or contact support if you already paid. Do not pay again.')
+        if (controller.signal.aborted) return
+        if (data.status !== 'completed') throw new Error('This purchase still needs verification. Check My Orders; do not pay again.')
+        trackEvent('purchase_completed', {
+          amount_cents: data.amountCents ?? 0, currency: data.currency || 'gbp',
+          is_demo: Boolean(data.stripeSessionId?.startsWith('demo')),
         })
-        .catch(() => {
-          tries++
-          if (tries < maxTries) {
-            setTimeout(poll, 1500)
-          } else {
-            setError('Unable to load order details.')
-            setLoading(false)
-          }
-        })
-    }
-
-    poll()
-  }, [sessionId, purchaseId])
+        setOrder(data)
+      })
+      .catch(e => { if (!controller.signal.aborted) setError(e.message || 'Unable to load order details.') })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [sessionId, purchaseId, confirmationQuery])
 
   if (loading) return (
     <div style={{ minHeight: '100vh', background: '#07091a', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 20 }}>
@@ -89,7 +57,7 @@ function ConfirmInner() {
         animation: 'spin 0.8s linear infinite',
       }} />
       <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.5)' }}>
-        {attempts > 0 ? 'Confirming your payment…' : 'Loading order…'}
+        Loading your verified purchase…
       </p>
       <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
     </div>
@@ -102,6 +70,8 @@ function ConfirmInner() {
         <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 12 }}>Something went wrong</h1>
         <p style={{ color: 'rgba(255,255,255,0.55)', lineHeight: 1.65, marginBottom: 32 }}>{error}</p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link href={`/login?callbackUrl=${encodeURIComponent(`/order/confirm?${confirmationQuery}`)}`} className="underline">Sign in to purchasing account</Link>
+          <Link href="/payments" className="underline">Check My Orders</Link>
           <Link href="/fan/library" style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 24px', borderRadius: 10, background: '#7c3aed', color: '#fff', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
             Check My Library
           </Link>
@@ -147,10 +117,7 @@ function ConfirmInner() {
             Purchase Complete!
           </h1>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.58)', lineHeight: 1.6, animation: 'fadeUp 0.5s ease 0.25s both' }}>
-            {order.buyerEmail
-              ? <>A confirmation has been sent to <strong style={{ color: 'rgba(255,255,255,0.8)' }}>{order.buyerEmail}</strong></>
-              : 'Your track is now in your library.'
-            }
+            Your verified purchase is available in your library. Any Tide payment receipt is separate.
           </p>
           {isDemo && (
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 100, padding: '4px 14px', marginTop: 12 }}>
@@ -232,7 +199,7 @@ function ConfirmInner() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, animation: 'fadeUp 0.5s ease 0.5s both' }}>
           {order.track.downloadsEnabled && (
             <a
-              href={order.track.fileUrl}
+              href={`/api/tracks/${order.track.id}/audio?download=1`}
               download
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,

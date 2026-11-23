@@ -1,60 +1,30 @@
-export const dynamic = 'force-dynamic'
-
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
-import { users, passwordResetTokens } from '@/lib/db/schema'
-import { eq, and, gt } from 'drizzle-orm'
+import { pool } from '@/lib/db'
+import { tokenHash } from '@/lib/account-verification'
 import bcrypt from 'bcryptjs'
+import { requestLimit } from '@/lib/request-limits'
 
+export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest) {
-  try {
-    const { token, password } = await req.json()
-
-    if (!token || !password) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
-    }
-
-    if (password.length < 8) {
-      return NextResponse.json(
-        { error: 'Password must be at least 8 characters' },
-        { status: 400 }
-      )
-    }
-
-    const [resetToken] = await db
-      .select()
-      .from(passwordResetTokens)
-      .where(
-        and(
-          eq(passwordResetTokens.token, token),
-          eq(passwordResetTokens.used, false),
-          gt(passwordResetTokens.expiresAt, new Date())
-        )
-      )
-      .limit(1)
-
-    if (!resetToken) {
-      return NextResponse.json(
-        { error: 'This reset link is invalid or has expired. Please request a new one.' },
-        { status: 400 }
-      )
-    }
-
-    const passwordHash = await bcrypt.hash(password, 12)
-
-    await db
-      .update(users)
-      .set({ passwordHash })
-      .where(eq(users.id, resetToken.userId))
-
-    await db
-      .update(passwordResetTokens)
-      .set({ used: true })
-      .where(eq(passwordResetTokens.id, resetToken.id))
-
-    return NextResponse.json({ success: true })
-  } catch (err) {
-    console.error('reset-password error:', err)
-    return NextResponse.json({ error: 'Something went wrong' }, { status: 500 })
+  const limited = requestLimit(req, 'reset-consume', 20)
+  if (limited) return limited
+  const body = await req.json().catch(() => null)
+  if (!body || typeof body.token !== 'string' || !/^[a-f0-9]{64}$/.test(body.token) ||
+    typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 72) {
+    return NextResponse.json({ error: 'Use a valid reset link and a password of 8–72 characters.' }, { status: 400 })
   }
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const result = await client.query("SELECT * FROM password_reset_tokens WHERE (token=$1 OR token=$2) AND used=false AND expires_at>NOW() FOR UPDATE",
+      [`sha256:${tokenHash(body.token)}`, body.token])
+    const token = result.rows[0]
+    if (!token) { await client.query('ROLLBACK'); return NextResponse.json({ error: 'This reset link is invalid, expired or already used.' }, { status: 400 }) }
+    const hash = await bcrypt.hash(body.password, 12)
+    await client.query('UPDATE users SET password_hash=$1 WHERE id=$2', [hash, token.user_id])
+    await client.query('UPDATE password_reset_tokens SET used=true WHERE user_id=$1', [token.user_id])
+    await client.query('COMMIT')
+    return NextResponse.json({ success: true })
+  } catch { await client.query('ROLLBACK'); return NextResponse.json({ error: 'Password could not be reset.' }, { status: 500 }) }
+  finally { client.release() }
 }

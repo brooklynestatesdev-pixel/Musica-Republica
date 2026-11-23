@@ -8,18 +8,22 @@ import { eq, count } from 'drizzle-orm'
 import { toSlug, generateReferralCode } from '@/lib/utils'
 import { randomBytes } from 'crypto'
 import { sendAdminRegistrationNotification, sendWelcomeEmail } from '@/lib/email'
+import { validEmail } from '@/lib/profile-validation'
+import { requestLimit } from '@/lib/request-limits'
+import { issueEmailVerification } from '@/lib/account-verification'
 
-const FOUNDING_ARTIST_LIMIT = 1000
 const COMMISSION_LEVEL_1 = 1500 // £15
 const COMMISSION_LEVEL_2 = 500  // £5
 const COMMISSION_LEVEL_3 = 200  // £2
 
 function parseCookieHeader(cookieHeader: string, name: string): string {
   const match = cookieHeader.match(new RegExp('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
-  return match ? decodeURIComponent(match[1].trim()) : ''
+  try { return match ? decodeURIComponent(match[1].trim()) : '' } catch { return '' }
 }
 
 export async function POST(req: NextRequest) {
+  const limited = requestLimit(req, 'signup', 12)
+  if (limited) return limited
   try {
     const body = await req.json()
     const { email, password, fullName, role, artistName, genre, bio, foundingArtistApplication, location, musicType, links } = body
@@ -31,14 +35,22 @@ export async function POST(req: NextRequest) {
       const cookieRef = parseCookieHeader(cookieHeader, 'mr_ref')
       if (cookieRef) {
         referralCode = cookieRef
-        console.log('[signup] referralCode from cookie:', referralCode)
       }
     } else {
-      console.log('[signup] referralCode from body:', referralCode)
     }
 
     if (!email || !password || !fullName || !role) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
+    if (!validEmail(email) || typeof password !== 'string' || password.length < 8 || password.length > 72 ||
+      typeof fullName !== 'string' || fullName.length > 120 || !fullName.trim() ||
+      (role === 'artist' && (typeof artistName !== 'string' || !artistName.trim() || artistName.length > 120))) {
+      return NextResponse.json({ error: 'Use a valid email, name and password of 8–72 characters.' }, { status: 400 })
+    }
+    if ((referralCode && (typeof referralCode !== 'string' || referralCode.length > 200)) ||
+      (genre !== undefined && (typeof genre !== 'string' || genre.length > 100)) ||
+      (bio !== undefined && (typeof bio !== 'string' || bio.length > 5000))) {
+      return NextResponse.json({ error: 'Invalid profile or referral details.' }, { status: 400 })
     }
     // Public signup cannot create an admin who could approve their own payment.
     if (!['artist', 'fan'].includes(role)) {
@@ -64,7 +76,7 @@ export async function POST(req: NextRequest) {
     }).returning()
 
     // Capture into mailing list
-    await db.insert(mailingList).values({
+    if (body.marketingConsent === true) await db.insert(mailingList).values({
       userId: user.id,
       email: email.toLowerCase(),
       userType: role,
@@ -88,22 +100,15 @@ export async function POST(req: NextRequest) {
 
       const myReferralCode = generateReferralCode(slug)
 
-      // Determine founding artist status (first 1000)
-      const [{ value: artistCount }] = await db.select({ value: count() }).from(artists)
-      const currentCount = Number(artistCount)
-      const isFoundingArtist = currentCount < FOUNDING_ARTIST_LIMIT
-      const foundingNumber = isFoundingArtist ? currentCount + 1 : undefined
 
       // Resolve referral chain (up to 3 levels)
       let referrerArtist: any = null
       let level2Artist: any = null
       let level3Artist: any = null
 
-      if (referralCode) {
+    if (referralCode) {
         const code = String(referralCode).trim()
-        console.log('[signup] looking up referralCode:', code)
         const [l1] = await db.select().from(artists).where(eq(artists.referralCode, code)).limit(1)
-        console.log('[signup] L1 artist found:', l1 ? l1.artistName : 'none')
         if (l1) {
           referrerArtist = l1
           if (l1.referredBy) {
@@ -127,12 +132,10 @@ export async function POST(req: NextRequest) {
         genre: genre || '',
         referralCode: myReferralCode,
         referredBy: referrerArtist?.id ?? undefined,
-        foundingArtist: isFoundingArtist,
-        foundingArtistNumber: foundingNumber,
+        foundingArtist: false,
         foundingArtistStatus: foundingArtistApplication ? 'pending_review' : '',
       }).returning()
 
-      console.log('[signup] created artist:', artist.artistName, '| referredBy:', referrerArtist?.artistName || 'none')
 
       // Record referral + create multi-level commissions + send notifications
       if (referrerArtist && referrerArtist.userId !== user.id) {
@@ -143,7 +146,6 @@ export async function POST(req: NextRequest) {
           status: 'completed',
         }).returning()
 
-        console.log('[signup] referral created, id:', referral.id)
 
         // Level 1 commission — £15
         await db.insert(referralCommissions).values({
@@ -160,7 +162,7 @@ export async function POST(req: NextRequest) {
         await db.insert(notifications).values({
           recipientUserId: referrerArtist.userId,
           type: 'referral',
-          message: `🎉 ${artistName} joined through your referral link! You've earned £15.`,
+          message: `${artistName} joined through your referral link. A proposed Level 1 reward is pending commercial approval; this is not a confirmed payout.`,
           relatedUrl: '/artist/dashboard/referrals',
         })
 
@@ -179,7 +181,7 @@ export async function POST(req: NextRequest) {
           await db.insert(notifications).values({
             recipientUserId: level2Artist.userId,
             type: 'referral',
-            message: `✨ ${artistName} joined your referral network! You've earned £5 (Level 2).`,
+            message: `${artistName} joined your referral network. A proposed Level 2 reward is pending commercial approval; this is not a confirmed payout.`,
             relatedUrl: '/artist/dashboard/referrals',
           })
         }
@@ -199,12 +201,11 @@ export async function POST(req: NextRequest) {
           await db.insert(notifications).values({
             recipientUserId: level3Artist.userId,
             type: 'referral',
-            message: `🔗 ${artistName} joined your extended network! You've earned £2 (Level 3).`,
+            message: `${artistName} joined your extended network. A proposed Level 3 reward is pending commercial approval; this is not a confirmed payout.`,
             relatedUrl: '/artist/dashboard/referrals',
           })
         }
 
-        console.log('[signup] commissions + notifications created for referrer:', referrerArtist.artistName)
       }
     } else if (role === 'fan' && referralCode) {
       const code = String(referralCode).trim()
@@ -226,6 +227,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Email notifications (fire-and-forget) ──────────────────────────────
+    issueEmailVerification(user.id).catch(() => console.error('Verification email could not be requested.'))
     if (role === 'artist') {
       const artistRecord = await db.select().from(artists).where(eq(artists.userId, user.id)).limit(1)
       const artist = artistRecord[0]
@@ -265,11 +267,11 @@ export async function POST(req: NextRequest) {
     }
 
     // Clear the referral cookie by returning Set-Cookie with Max-Age=0
-    const response = NextResponse.json({ success: true, redirect: role === 'artist' ? '/artist/payment' : '/fan/library' })
+    const response = NextResponse.json({ success: true, redirect: role === 'artist' ? '/artist/dashboard' : '/fan/library' })
     response.cookies.set('mr_ref', '', { maxAge: 0, path: '/' })
     return response
   } catch (err: any) {
     console.error('[signup] error:', err)
-    return NextResponse.json({ error: err.message || 'Signup failed' }, { status: 500 })
+    return NextResponse.json({ error: 'Signup failed. Please try again or contact support.' }, { status: 500 })
   }
 }

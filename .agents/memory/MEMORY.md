@@ -1,6 +1,4 @@
-- [Founding Artist Programme](founding-artist.md) — first 1000 artists get sequential founding_artist_number; commissions are 3-level (£15/£5/£2 pence) on artist signup only, stored in referral_commissions table.
-- [Schema extensions pattern](schema-extensions.md) — all new columns added with idempotent DO $$ IF NOT EXISTS blocks in migrate.ts; never break existing records.
-- [Dashboard layout auth pattern](dashboard-auth.md) — layout.tsx uses getServerSession + redirect; pages are 'use client' with useEffect fetch to /api/artist/me.
 - [Follow & Share system](follow-share.md) — follows table (fan_user_id+artist_id UNIQUE) already in schema/migrate; notifyFollowers() helper in src/lib/notifyFollowers.ts used by track upload, profile PATCH, and announcements POST.
 - [Mail peer compatibility](mail-peer-compatibility.md) — preserve the scoped NextAuth mail peer override; avoid global force/legacy-peer-deps settings.
 - [Payment provider direction](payment-provider.md) — Tide only; regular artist dashboards are free, £25 founder upgrade is optional, and song prices use eligible GBP amounts.
+- [Browser identity switching](browser-identity-switching.md) — isolate sessions when changing test accounts; in-flight auth responses can restore the previous cookie.

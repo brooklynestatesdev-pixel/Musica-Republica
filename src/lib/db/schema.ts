@@ -17,6 +17,7 @@ export const users = pgTable('users', {
   providerAccountId: text('provider_account_id').notNull().default(''),
   avatarUrl: text('avatar_url').notNull().default(''),
   needsProfileComplete: boolean('needs_profile_complete').notNull().default(false),
+  emailVerifiedAt: timestamp('email_verified_at'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -26,6 +27,10 @@ export const artists = pgTable('artists', {
   artistName: text('artist_name').notNull(),
   slug: text('slug').notNull().unique(),
   bio: text('bio').default(''),
+  location: text('location').notNull().default(''),
+  country: text('country').notNull().default(''),
+  artistType: text('artist_type').notNull().default('independent'),
+  bannerUrl: text('banner_url').notNull().default(''),
   genre: text('genre').default(''),
   avatarUrl: text('avatar_url').default(''),
   referralCode: text('referral_code').notNull().unique(),
@@ -35,6 +40,7 @@ export const artists = pgTable('artists', {
   membershipReceiptReference: text('membership_receipt_reference'),
   membershipVerifiedBy: uuid('membership_verified_by').references(() => users.id),
   membershipVerifiedAt: timestamp('membership_verified_at'),
+  verifiedFoundingNumber: integer('verified_founding_number'),
   stripeConnectAccountId: text('stripe_connect_account_id').default(''),
   stripeConnectOnboarded: boolean('stripe_connect_onboarded').notNull().default(false),
   // Founding Artist Programme

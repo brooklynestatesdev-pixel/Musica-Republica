@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { isEligibleTidePrice, isUuid } from '@/lib/payments'
 import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { publicTrack } from '@/lib/media'
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -28,6 +29,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       playCount: tracks.playCount,
       salesCount: tracks.salesCount,
       isDemo: tracks.isDemo,
+      isPublished: tracks.isPublished,
       createdAt: tracks.createdAt,
       artist: {
         id: artists.id,
@@ -43,9 +45,9 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     .where(eq(tracks.id, id))
     .limit(1)
 
-  if (!track) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  await db.update(tracks).set({ playCount: (track.playCount || 0) + 1 }).where(eq(tracks.id, id))
+  if (!track?.isPublished) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  // Fetching a page is not an audible play. Preserve historical counters but
+  // never inflate them on metadata reads.
 
   // Check if current user has purchased this track
   let isPurchased = false
@@ -62,7 +64,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     isPurchased = !!purchase
   }
 
-  return NextResponse.json({ ...track, isPurchased, checkoutReady: track.currency === 'GBP' &&
+  return NextResponse.json({ ...publicTrack(track), isPurchased, checkoutReady: track.currency === 'GBP' &&
     isEligibleTidePrice(track.priceCents) && track.tidePrice === track.priceCents })
 }
 

@@ -62,7 +62,8 @@ export default function ReferralsPage() {
         style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
         <div className="relative z-10">
           <h1 className="font-display font-bold text-2xl md:text-3xl text-mr-white mb-0.5">Referrals</h1>
-          <p className="text-mr-muted text-sm">Invite artists and fans — earn commissions across 3 levels.</p>
+          <p className="text-mr-muted text-sm">Invite artists and fans. Existing referral records are preserved.</p>
+          <p className="text-sm text-amber-200 mt-3">The £15 / £5 / £2 referral amounts are proposals pending commercial approval. Recorded pending amounts are not confirmed earnings, funded rewards or automatic payouts. Fan registrations do not generate artist-acquisition rewards.</p>
         </div>
       </div>
 

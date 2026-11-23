@@ -102,8 +102,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
-    const onDurationChange = () => setDuration(audio.duration || 0)
-    const onEnded = () => setIsPlaying(false)
+    const onDurationChange = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)
+    const onEnded = () => {
+      setIsPlaying(false)
+      const track = currentTrackRef.current
+      if (track && !track.isDemo && !track.isPurchased) {
+        setIsPreviewEnded(true); setPreviewEndedTrackId(track.id)
+      }
+    }
     const onPlay = () => { setIsPlaying(true); setIsError(false) }
     const onPause = () => setIsPlaying(false)
     const onError = () => {

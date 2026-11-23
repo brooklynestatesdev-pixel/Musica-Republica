@@ -139,7 +139,7 @@ function ArtistTrackCard({ track }: { track: any }) {
     id: track.id, title: track.title, artistName: track.artist.artistName,
     artistSlug: track.artist.slug, coverUrl: track.coverUrl || '',
     fileUrl: track.fileUrl, priceCents: track.priceCents, currency: track.currency,
-    isDemo: false, isPurchased: false, previewCapSeconds: 60,
+    isDemo: false, isPurchased: false, previewCapSeconds: 30,
   }
 
   return (
@@ -266,6 +266,9 @@ export default function BrowsePage() {
   /* Browse All filters */
   const [q, setQ] = useState('')
   const [genre, setGenre] = useState('All')
+  const [country, setCountry] = useState('')
+  const [location, setLocation] = useState('')
+  const [artistType, setArtistType] = useState('')
 
   /* Load platform tracks immediately */
   useEffect(() => {
@@ -296,6 +299,9 @@ export default function BrowsePage() {
     let rows = platformTracks
     if (q) rows = rows.filter(t => t.title.toLowerCase().includes(q.toLowerCase()) || t.artist.artistName.toLowerCase().includes(q.toLowerCase()))
     if (genre !== 'All') rows = rows.filter(t => t.genre?.toLowerCase() === genre.toLowerCase())
+    if (country) rows = rows.filter(t => t.artist.country?.toLowerCase().includes(country.toLowerCase()))
+    if (location) rows = rows.filter(t => t.artist.location?.toLowerCase().includes(location.toLowerCase()))
+    if (artistType) rows = rows.filter(t => t.artist.artistType === artistType)
     return rows
   })()
   const browseReal = browseFiltered.filter(t => !t.isDemo)
@@ -406,7 +412,7 @@ export default function BrowsePage() {
             {/* ── SECTION 3: Trending Artist Tracks ── */}
             {(platformLoading || trendingTracks.length > 0) && (
               <section style={{ marginBottom: 52 }}>
-                <SectionHeader emoji="📈" title="Trending Artist Tracks" desc="Most-played tracks from our artist community" badge="TRENDING" badgeColor="#e91e8c" />
+                <SectionHeader emoji="📈" title="Artist Catalogue Highlights" desc="Ordered by historical playback/page requests, not verified listener counts" badge="CATALOGUE" badgeColor="#e91e8c" />
                 <HScrollRow>
                   {platformLoading
                     ? Array.from({ length: 5 }).map((_, i) => <TrackSkeleton key={i} />)
@@ -518,6 +524,11 @@ export default function BrowsePage() {
               />
             </div>
 
+            <div className="grid sm:grid-cols-3 gap-3 mb-5">
+              <label className="text-sm text-mr-muted">Country<input className="mr-input mt-2" value={country} onChange={e => setCountry(e.target.value)} placeholder="Any country" /></label>
+              <label className="text-sm text-mr-muted">Location<input className="mr-input mt-2" value={location} onChange={e => setLocation(e.target.value)} placeholder="Any city or region" /></label>
+              <label className="text-sm text-mr-muted">Artist type<select className="mr-input mt-2" value={artistType} onChange={e => setArtistType(e.target.value)}><option value="">All artists</option><option value="independent">Independent</option><option value="ai-assisted">AI-assisted</option></select></label>
+            </div>
             {/* Genre pills */}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 36 }}>
               {GENRES.map(g => (

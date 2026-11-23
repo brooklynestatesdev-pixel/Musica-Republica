@@ -25,6 +25,7 @@ export async function GET() {
     db.select({ id: artists.id, artistName: artists.artistName, email: users.email,
       status: artists.membershipPaymentStatus, reference: artists.membershipReceiptReference,
       verifiedAt: artists.membershipVerifiedAt,
+      verifiedFoundingNumber: artists.verifiedFoundingNumber,
     }).from(artists).innerJoin(users, eq(artists.userId, users.id)).orderBy(desc(artists.createdAt)),
   ])
   return NextResponse.json({ tracks: catalogue, orders, memberships })
@@ -38,7 +39,8 @@ export async function PATCH(req: NextRequest) {
     if (body.action === 'approve_membership' || body.action === 'reject_membership') {
       const approve = body.action === 'approve_membership'
       if (approve && body.verified !== true) throw new PaymentError('Check the successful £25 GBP artist payment in Tide first.')
-      await reviewArtistMembership(user.id, body.artistId, approve, body.amountPence)
+      const result = await reviewArtistMembership(user.id, body.artistId, approve, body.amountPence)
+      return NextResponse.json({ success: true, ...result })
     } else if (body.action === 'configure') {
       await configureTideCheckout(user.id, body.trackId, body.url, body.amountPence, body.verified === true)
     } else if (body.action === 'approve' || body.action === 'reject') {

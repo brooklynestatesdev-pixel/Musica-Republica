@@ -10,7 +10,7 @@ export default function LegalPage() {
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
         <div className="mb-12">
           <h1 className="font-display font-bold text-4xl mb-3">Legal</h1>
-          <p className="text-mr-muted">Last updated: May 2026</p>
+          <p className="text-mr-muted">Operational information reviewed: 23 November 2026. Legal terms require founder and qualified legal review.</p>
         </div>
 
         <div className="space-y-12">
@@ -53,7 +53,7 @@ export default function LegalPage() {
             <P>We use your data solely to operate the Platform: processing payments, displaying content, tracking sales, and improving the service. We do not sell personal data to third parties.</P>
 
             <H3>Third-Party Services</H3>
-            <P>Artist membership and configured music purchases use external Tide payment pages in GBP. Artist dashboard access, uploads and management tools require a verified one-time £25 membership payment. This also applies to existing artists without a recorded verified payment; existing accounts and music are preserved. Submitting a payment reference does not prove payment. The team verifies the successful transaction directly in Tide before unlocking access. Payment details entered there are handled by Tide under its own privacy terms, not stored by Musica Republica. Song prices must be between £5 and £3,000, with a separate reusable checkout matching each product and price. Music purchases unlock only after the team verifies the payment in Tide. Existing USD prices and transaction records are retained without currency conversion. Artist payouts and any refunds are handled separately, not automatically by this website.</P>
+            <P>Regular artist registration, dashboard access and uploads are free. The optional Founding Artist upgrade costs £25 GBP; no recurring billing is configured. The team verifies a successful Tide payment before activating this upgrade. Submitting a reference or returning from Tide is not proof of payment. Configured song purchases use separate price-matched Tide checkouts in GBP (£5–£3,000), with manual verification before full access. Payment details entered at Tide are handled under Tide's terms, not stored by this website. Past USD records are retained without conversion. Payouts, refunds and chargebacks require separate manual handling.</P>
 
             <H3>Cookies</H3>
             <P>We use essential cookies for authentication sessions. No advertising or tracking cookies are used.</P>

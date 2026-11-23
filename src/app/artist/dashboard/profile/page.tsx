@@ -14,6 +14,7 @@ export default function EditProfilePage() {
   const [error, setError] = useState('')
 
   const [form, setForm] = useState({
+    artistName: '', location: '', country: '', artistType: 'independent', bannerUrl: '',
     bio: '', genre: '', avatarUrl: '',
     socialInstagram: '', socialFacebook: '', socialTwitter: '', socialTiktok: '',
     youtubeUrl: '', spotifyUrl: '', appleMusicUrl: '', websiteUrl: '',
@@ -27,6 +28,8 @@ export default function EditProfilePage() {
       .then(d => {
         setArtist(d.artist)
         setForm({
+          artistName: d.artist.artistName || '', location: d.artist.location || '', country: d.artist.country || '',
+          artistType: d.artist.artistType || 'independent', bannerUrl: d.artist.bannerUrl || '',
           bio: d.artist.bio || '',
           genre: d.artist.genre || '',
           avatarUrl: d.artist.avatarUrl || '',
@@ -118,6 +121,25 @@ export default function EditProfilePage() {
         <section className="rounded-2xl p-5" style={{ background: '#0e1229', border: '1px solid #1e2445' }}>
           <h2 className="font-semibold text-[0.9375rem] text-mr-white mb-4">Basic Info</h2>
           <div className="space-y-4">
+            {(['artistName', 'location', 'country', 'bannerUrl'] as const).map(field => <label key={field} className="block text-sm">
+              {{ artistName: 'Artist name', location: 'City / location', country: 'Country', bannerUrl: 'Banner image URL' }[field]}
+              <input className="mr-input block mt-2" value={form[field]} type={field === 'bannerUrl' ? 'url' : 'text'} onChange={e => update(field, e.target.value)} maxLength={field === 'bannerUrl' ? 2048 : 120} />
+            </label>)}
+            <label className="block text-sm">Artist type<select className="mr-input mt-2" value={form.artistType} onChange={e => update('artistType', e.target.value)}><option value="independent">Independent</option><option value="ai-assisted">AI-assisted</option></select></label>
+            <label className="block text-sm">Upload profile or banner image
+              <select id="profile-image-target" className="mr-input mt-2" defaultValue="avatarUrl"><option value="avatarUrl">Profile photo</option><option value="bannerUrl">Banner</option></select>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="block mt-2" onChange={async e => {
+                const file = e.target.files?.[0]; if (!file) return
+                setError('')
+                const body = new FormData(); body.set('file', file); body.set('type', 'image')
+                try {
+                  const r = await fetch('/api/upload', { method: 'POST', body }); const data = await r.json()
+                  if (!r.ok) throw new Error(data.error)
+                  const target = (document.getElementById('profile-image-target') as HTMLSelectElement).value
+                  update(target, data.url)
+                } catch (error: any) { setError(error.message || 'Image upload failed.') }
+              }} />
+            </label>
             <div>
               <label className="block text-sm text-mr-muted mb-1.5">Genre</label>
               <select value={form.genre} onChange={e => update('genre', e.target.value)}

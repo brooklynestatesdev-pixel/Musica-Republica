@@ -32,13 +32,13 @@ export default function FoundingArtistPage() {
 
   const { artist, commissions, stats } = data
 
-  if (!artist.foundingArtist) {
+  if (!artist.verifiedFoundingNumber) {
     return (
       <div className="card p-12 text-center max-w-lg">
         <div className="text-5xl mb-4">⭐</div>
         <h1 className="font-display font-bold text-2xl text-mr-white mb-3">Founding Artist Programme</h1>
-        <p className="text-mr-muted leading-relaxed mb-6">You joined after the first 1,000 founding artist spots were filled. The programme was exclusive to the first 1,000 artists on the platform.</p>
-        <Link href="/artist/dashboard" className="btn-primary w-auto px-6 inline-flex">Back to Dashboard</Link>
+        <p className="text-mr-muted leading-relaxed mb-6">Your regular artist dashboard is free. Explore the optional £25 Founding Artist upgrade and current verified availability. A historical registration badge is not proof of payment.</p>
+        <Link href="/artist/payment" className="btn-primary w-auto px-6 inline-flex">Explore the optional upgrade</Link>
       </div>
     )
   }

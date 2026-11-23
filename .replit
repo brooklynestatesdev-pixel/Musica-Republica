@@ -49,6 +49,7 @@ build = ["npm", "run", "build"]
 
 [nix]
 channel = "stable-25_05"
+packages = ["ffmpeg"]
 
 [postMerge]
 path = "scripts/post-merge.sh"

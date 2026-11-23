@@ -3,7 +3,6 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { artists } from '@/lib/db/schema'
 import { getPaymentUser } from '@/lib/payment-user'
-import { hasPaidArtistAccess } from '@/lib/payments'
 
 export async function getArtistAccess() {
   const user = await getPaymentUser()
@@ -17,11 +16,7 @@ export function artistAccessError(access: Awaited<ReturnType<typeof getArtistAcc
     return NextResponse.json({ error: 'Artist sign-in required.' }, { status: 401 })
   }
   if (!access.artist) return NextResponse.json({ error: 'Artist profile not found.' }, { status: 403 })
-  if (!hasPaidArtistAccess(access.artist)) {
-    return NextResponse.json({
-      error: 'Verified artist membership payment is required before using the artist dashboard.',
-      code: 'ARTIST_PAYMENT_REQUIRED', paymentUrl: '/artist/payment',
-    }, { status: 402 })
-  }
+  // Ordinary artist access is free. Payment is required only for the optional
+  // Founding Artist upgrade, never for managing an artist's own account/music.
   return null
 }

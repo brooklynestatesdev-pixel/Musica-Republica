@@ -26,8 +26,12 @@ export async function POST(req: NextRequest) {
     if (!role || !['artist', 'fan'].includes(role)) {
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
     }
-    if (!fullName?.trim()) {
+    if (typeof fullName !== 'string' || !fullName.trim()) {
       return NextResponse.json({ error: 'Full name is required' }, { status: 400 })
+    }
+    if (typeof fullName !== 'string' || fullName.length > 120 ||
+      (role === 'artist' && (typeof artistName !== 'string' || !artistName.trim() || artistName.length > 120))) {
+      return NextResponse.json({ error: 'Provide a valid name and artist name before saving.' }, { status: 400 })
     }
 
     await db.update(users)
@@ -73,7 +77,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ success: true, artistId, artistSlug, redirect: role === 'artist' ? '/artist/payment' : '/fan/library' })
+    return NextResponse.json({ success: true, artistId, artistSlug, redirect: role === 'artist' ? '/artist/dashboard' : '/fan/library' })
   } catch (err: any) {
     console.error('[complete-profile]', err)
     return NextResponse.json({ error: err.message || 'Failed to save profile' }, { status: 500 })

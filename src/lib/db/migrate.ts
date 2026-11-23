@@ -443,6 +443,51 @@ async function migrate() {
         ON artists (lower(membership_receipt_reference))
         WHERE membership_receipt_reference IS NOT NULL;
     `)
+    await client.query(`
+      DO $$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='artists' AND column_name='verified_founding_number') THEN
+          ALTER TABLE artists ADD COLUMN verified_founding_number INTEGER;
+        END IF;
+      END $$;
+      CREATE UNIQUE INDEX IF NOT EXISTS artists_verified_founder_number_unique
+        ON artists(verified_founding_number) WHERE verified_founding_number IS NOT NULL;
+      DO $$ BEGIN
+        PERFORM pg_advisory_xact_lock(24861025);
+        WITH existing AS (
+          SELECT coalesce(max(verified_founding_number),0) AS last_number FROM artists
+        ), eligible AS (
+          SELECT id, row_number() OVER (ORDER BY membership_verified_at,id) AS ordinal
+          FROM artists WHERE membership_payment_status='paid'
+            AND membership_verified_by IS NOT NULL AND membership_verified_at IS NOT NULL
+            AND verified_founding_number IS NULL
+        )
+        UPDATE artists SET verified_founding_number = (existing.last_number + eligible.ordinal)::integer
+        FROM eligible, existing WHERE artists.id=eligible.id
+          AND existing.last_number + eligible.ordinal <= 1000;
+      END $$;
+    `)
+    await client.query(`
+      ALTER TABLE file_blobs ADD COLUMN IF NOT EXISTS owner_user_id UUID REFERENCES users(id);
+      ALTER TABLE file_blobs ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'legacy';
+      ALTER TABLE file_blobs ADD COLUMN IF NOT EXISTS source_blob_id UUID REFERENCES file_blobs(id) ON DELETE CASCADE;
+      CREATE INDEX IF NOT EXISTS file_blobs_source_preview ON file_blobs(source_blob_id) WHERE purpose='preview';
+    `)
+    await client.query(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP;
+      ALTER TABLE artists ADD COLUMN IF NOT EXISTS location TEXT NOT NULL DEFAULT '';
+      ALTER TABLE artists ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT '';
+      ALTER TABLE artists ADD COLUMN IF NOT EXISTS artist_type TEXT NOT NULL DEFAULT 'independent';
+      ALTER TABLE artists ADD COLUMN IF NOT EXISTS banner_url TEXT NOT NULL DEFAULT '';
+      CREATE TABLE IF NOT EXISTS email_verification_tokens (
+        user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        token_hash TEXT NOT NULL UNIQUE, expires_at TIMESTAMP NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS contact_messages (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, email TEXT NOT NULL,
+        company TEXT NOT NULL DEFAULT '', message TEXT NOT NULL, type TEXT NOT NULL DEFAULT 'support',
+        created_at TIMESTAMP NOT NULL DEFAULT NOW()
+      );
+    `)
     console.log('Migration complete')
   } catch (err) {
     console.error('Migration error:', err)

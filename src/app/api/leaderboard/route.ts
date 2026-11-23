@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { tracks, artists } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
+import { publicTrack } from '@/lib/media'
 
 export async function GET() {
   const rows = await db
@@ -56,5 +57,5 @@ export async function GET() {
     .sort((a, b) => b.totalEarnings - a.totalEarnings)
     .slice(0, 10)
 
-  return NextResponse.json({ topTracks, topNew, featured, topArtists })
+  return NextResponse.json({ topTracks: topTracks.map(publicTrack), topNew: topNew.map(publicTrack), featured: featured.map(publicTrack), topArtists })
 }

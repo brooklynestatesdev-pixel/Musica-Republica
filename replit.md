@@ -73,16 +73,19 @@ Independent artist music platform. Artists can sign up, upload tracks, and set G
 - Artists keep **90%** of each sale; platform takes 10%
 - Each artist gets a unique **referral code** — shareable as `?ref=CODE` on signup
 - Referrals are tracked in the `referrals` table with `completed` status
-- Track play counts increment on every `/api/tracks/[id]` GET
+- Track metadata reads do not increment plays. Historical playback/page-request counts are retained and must not be presented as verified listener statistics.
 - `/artist/dashboard/pricing` lets artists explicitly reprice their tracks in GBP. Price changes invalidate prior checkout configuration.
 - `/admin/payments` configures price-matched links and verifies receipt references against Tide. `/payments` lists a buyer's own orders. Payment admin authority is checked against the database, not client-updatable token roles.
-- Never grant access on a redirect, button click, or receipt submission alone. Confirmation is a transaction-safe admin action after checking Tide. A single receipt cannot be reused.
-- Every artist, including existing artists, requires a verified £25 membership payment before accessing `/artist/dashboard` or artist management APIs. Founder badges and roles are not proof of payment. Unpaid/pending/rejected accounts are preserved but blocked.
-- `/artist/payment` is outside the protected dashboard. Artists submit a Tide reference there; trusted database-backed admins verify it in `/admin/payments`. After approval, the payment screen detects paid status and opens the dashboard. There is no Tide payment webhook configured, so actual payment verification remains manual.
+- Never grant paid founder or song entitlements on a redirect, button click, or receipt submission alone. Confirmation is a transaction-safe admin action after checking Tide. A single receipt cannot be reused.
+- Regular artist registration, `/artist/dashboard` and own-artist management/uploads are free, including for existing unpaid/pending/rejected accounts. The £25 payment is an optional Founding Artist upgrade on the same account. Preserve authentication and ownership; never restore a universal payment gate.
+- `/artist/payment` accepts optional upgrade references; database-backed admins verify them in `/admin/payments`. Status polling reflects manual verification, not an automatic Tide confirmation. There is no payment webhook or recurring billing configured. Do not assume a payment frequency or guaranteed benefits without founder approval.
+- Verified founder memberships receive separate unique numbers capped at 1,000. Preserve historical registration recognition/numbers, but never count them as payment proof; reconcile ambiguous claims without asking already-paying artists to pay again.
+- Paid originals use server-authorised media gateways; public previews are physically separate 30-second MP3 files. Never restore a full-audio preview fallback. Legacy external originals require protected re-upload before a new music checkout.
+- The £15/£5/£2 referral figures remain proposals requiring commercial approval; pending records are not confirmed earnings or automatic payouts.
 - Membership payment references are private and cannot be reused for another membership or a music purchase. Public artist profiles exclude membership verification data.
 - Legacy payment fields are retained for historical records only. Database migrations run before production startup and in the post-merge script.
 
-## Build Notes (Next.js 14 Hybrid App/Pages Router)
+## Build Notes (Next.js 15)
 
 All App Router pages use `export const dynamic = 'force-dynamic'` to prevent static generation at build time.
 

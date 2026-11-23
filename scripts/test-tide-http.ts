@@ -57,7 +57,7 @@ async function main() {
       slug: `tide-http-${suffix}`, referralCode: `http-${suffix}`, totalEarnings: 1234,
       membershipPaymentStatus: 'paid', membershipVerifiedBy: adminId, membershipVerifiedAt: new Date() })
     await db.insert(tracks).values([
-      { id: trackId, artistId, title: `Tide HTTP ${suffix}`, priceCents: 500, currency: 'GBP', fileUrl: '/offline.html' },
+      { id: trackId, artistId, title: `Tide HTTP ${suffix}`, priceCents: 500, currency: 'GBP', fileUrl: `/api/files/${randomUUID()}` },
       { id: legacyId, artistId, title: `Legacy HTTP ${suffix}`, priceCents: 300, currency: 'USD', fileUrl: '/offline.html' },
     ])
     const admin = new Client(), artist = new Client(), buyer = new Client(), other = new Client(), anonymous = new Client()

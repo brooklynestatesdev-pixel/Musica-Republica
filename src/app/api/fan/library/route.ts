@@ -6,6 +6,7 @@ import { purchases, tracks, artists } from '@/lib/db/schema'
 import { eq, desc, and } from 'drizzle-orm'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { publicTrack } from '@/lib/media'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -44,5 +45,5 @@ export async function GET() {
     ))
     .orderBy(desc(purchases.createdAt))
 
-  return NextResponse.json(rows)
+  return NextResponse.json(rows.map(row => ({ ...row, track: { ...publicTrack(row.track), fileUrl: `/api/tracks/${row.track.id}/audio` } })))
 }

@@ -5,9 +5,13 @@ import { db } from '@/lib/db'
 import { users, passwordResetTokens } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { randomBytes } from 'crypto'
+import { tokenHash, appBaseUrl } from '@/lib/account-verification'
+import { requestLimit } from '@/lib/request-limits'
 import { sendMail, resetEmailHtml } from '@/lib/email'
 
 export async function POST(req: NextRequest) {
+  const limited = requestLimit(req, 'password-reset', 6)
+  if (limited) return limited
   try {
     const { email } = await req.json()
 
@@ -40,14 +44,11 @@ export async function POST(req: NextRequest) {
 
     await db.insert(passwordResetTokens).values({
       userId: user.id,
-      token,
+      token: `sha256:${tokenHash(token)}`,
       expiresAt,
     })
 
-    const baseUrl =
-      process.env.NEXTAUTH_URL ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      'http://localhost:5000'
+    const baseUrl = appBaseUrl()
 
     const resetUrl = `${baseUrl}/reset-password?token=${token}`
 
@@ -57,11 +58,8 @@ export async function POST(req: NextRequest) {
       html: resetEmailHtml(resetUrl, user.fullName),
     })
 
-    // Dev fallback: return the reset URL so it can be used without SMTP
-    if (!emailSent) {
-      return NextResponse.json({ success: true, resetUrl })
-    }
-
+    // Never disclose a password-reset link to the unauthenticated requester,
+    // even if delivery fails. The token belongs only in the recipient's inbox.
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error('forgot-password error:', err)

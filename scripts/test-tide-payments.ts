@@ -33,7 +33,7 @@ async function main() {
     })))
     await db.insert(artists).values({ id: artistId, userId: artistUserId, artistName: 'Tide synthetic artist',
       slug: `tide-test-${suffix}`, referralCode: `test-${suffix}`, totalEarnings: 1234 })
-    await db.insert(tracks).values({ id: trackId, artistId, title: 'Tide isolated test', fileUrl: '/offline.html', priceCents: 300, currency: 'USD' })
+    await db.insert(tracks).values({ id: trackId, artistId, title: 'Tide isolated test', fileUrl: `/api/files/${randomUUID()}`, priceCents: 300, currency: 'USD' })
     await rejects(() => startTidePurchase(buyerId, 'invalid-id'), 400)
     await rejects(() => startTidePurchase(buyerId, trackId), 409)
     await rejects(() => configureTideCheckout(buyerId, trackId, url, 500, true), 403)

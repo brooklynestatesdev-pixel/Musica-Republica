@@ -4,6 +4,7 @@ import { users, artists, tracks, purchases, tideTrackCheckouts } from '@/lib/db/
 import { FOUNDING_ARTIST_PAYMENT_URL, isEligibleTidePrice, isTideCheckoutUrl, isUuid } from '@/lib/payments'
 import { PaymentError } from '@/lib/payment-errors'
 import { reserveTideReference } from '@/lib/tide-receipts'
+import { blobId } from '@/lib/media'
 export { PaymentError } from '@/lib/payment-errors'
 
 export async function configureTideCheckout(adminId: string, trackId: string, url: string, amount: number, verified: boolean) {
@@ -16,6 +17,9 @@ export async function configureTideCheckout(adminId: string, trackId: string, ur
     if (!url) {
       await tx.delete(tideTrackCheckouts).where(eq(tideTrackCheckouts.trackId, trackId))
       return
+    }
+    if (!blobId(track.fullAudioUrl || track.fileUrl)) {
+      throw new PaymentError('Upload this recording to protected storage before enabling a new music checkout. Legacy external full-recording URLs cannot be made private by the website.')
     }
     if (!verified || !isTideCheckoutUrl(url) || url.replace(/\/$/, '') === FOUNDING_ARTIST_PAYMENT_URL) {
       throw new PaymentError('Use a separate reusable Tide checkout for this track and verify its product and amount.')
@@ -44,6 +48,9 @@ export async function startTidePurchase(userId: string, trackId: string) {
     ))
     const completed = existing.find(p => p.status === 'completed')
     if (completed) return { alreadyPurchased: true, orderId: completed.id }
+    if (!blobId(track.fullAudioUrl || track.fileUrl)) {
+      throw new PaymentError('This legacy recording needs a protected audio upload before a new purchase can be started.', 409)
+    }
     const active = existing.find(p => p.paymentProvider === 'tide')
     if (active) return { alreadyPurchased: false, orderId: active.id }
     const [checkout] = await tx.select().from(tideTrackCheckouts).where(eq(tideTrackCheckouts.trackId, trackId))

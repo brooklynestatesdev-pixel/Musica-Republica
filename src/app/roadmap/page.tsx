@@ -3,77 +3,66 @@ export const dynamic = 'force-dynamic'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 
-type Status = 'inprogress' | 'comingsoon' | 'planned'
+type Status = 'live' | 'beta' | 'development' | 'planned'
 
 const PHASES: {
   number: number
   name: string
   subtitle: string
-  status: Status
-  features: { title: string; detail: string }[]
+  features: { title: string; detail: string; status: Status }[]
 }[] = [
   {
     number: 1,
-    name: 'Launch',
-    subtitle: 'Where we are now',
-    status: 'inprogress',
+    name: 'Current platform',
+    subtitle: 'What is available, and what remains in limited availability',
     features: [
-      { title: 'Founding Artist Signups', detail: 'Applications open — collecting the first 1,000 founding members who will shape this platform.' },
-      { title: 'Homepage & Community Activity', detail: 'Live platform showing community growth, artist signups, and platform momentum in real time.' },
-      { title: 'Artist Application Forms', detail: 'Full founding artist application with genre, location, music type, and bio — now live.' },
-      { title: 'Coming Soon Notices', detail: 'Every unbuilt area has intentional Coming Soon treatment — no empty or broken pages.' },
-      { title: 'Artist Profiles & Track Uploads', detail: 'Artist pages with bio, photo, and music listings. Direct-to-fan sales with 80/20 splits.' },
-      { title: 'Music Discovery', detail: 'Browse and Charts pages powered by real independent music from the Audius network.' },
+      { title: 'Public information pages', detail: 'Homepage, Founding Artist information and this roadmap are present. This status applies to these public pages, not every product workflow.', status: 'live' },
+      { title: 'Artist credentials and account workflows', detail: 'Beta / limited availability pending current end-to-end tests by the main team.', status: 'beta' },
+      { title: 'Artist profiles and music workflows', detail: 'Beta / limited availability pending current end-to-end tests by the main team.', status: 'beta' },
+      { title: 'Optional Founding Artist upgrade', detail: 'Optional £25 Founding Artist upgrade; no recurring billing is configured. Paid founder membership is manually verified; the regular artist account and tools remain free.', status: 'beta' },
+      { title: 'Transaction allocation and transfers', detail: 'The current transaction rule is 80% artist / 20% platform. Payouts are not automatic; transfers are manual and no transfer timing is promised.', status: 'beta' },
+      { title: 'Withdrawals and refunds', detail: 'Handled manually only. No automated withdrawal or refund workflow is claimed.', status: 'beta' },
+      { title: 'Progressive Web App', detail: 'PWA source exists; installation has not been tested.', status: 'beta' },
     ],
   },
   {
     number: 2,
-    name: 'Artist Tools',
-    subtitle: 'Building the creative infrastructure',
-    status: 'comingsoon',
+    name: 'In development',
+    subtitle: 'Work underway; scope and delivery are not guaranteed',
     features: [
-      { title: 'Advanced Artist Profiles', detail: 'Rich artist pages with photo galleries, tour dates, bio, social links, and full discography.' },
-      { title: 'Global Music Discoverability', detail: 'SEO-optimised artist and track pages. Searchable by genre, location, and style worldwide.' },
-      { title: 'Advanced Analytics Dashboard', detail: 'Deep play counts, revenue breakdowns, audience geography, and listener trend data.' },
-      { title: 'Direct Upload Portal', detail: 'Self-serve track upload with cover art, pricing, metadata, and release scheduling.' },
-      { title: 'Fan Subscriptions', detail: 'Monthly fan support tiers. Artists set their own pricing and exclusive content offers.' },
-      { title: 'Social Login', detail: 'Google, Apple, and Facebook single sign-on for fast onboarding of artists and fans.' },
+      { title: 'Music Video Studio — Partnership in Development', detail: 'Partnership discussions or work are in development. No partner is named and no provider, feature, or service is promised.', status: 'development' },
     ],
   },
   {
     number: 3,
-    name: 'Ecosystem',
-    subtitle: 'Connecting the full republic',
-    status: 'planned',
+    name: 'Planned connections',
+    subtitle: 'Ideas for future development, not currently launched',
     features: [
-      { title: 'Promoter Hub', detail: 'A dedicated directory for promoters to discover independent artists and manage bookings.' },
-      { title: 'Venue Discovery', detail: 'Searchable venue listings for artists to find and connect with live performance spaces.' },
-      { title: 'Fan Participation Tools', detail: 'Fans vote on setlists, request songs, and participate in artist decisions as community members.' },
-      { title: 'Artist–Promoter Matching', detail: 'Intelligent matching of artists and promoters based on genre, location, and audience size.' },
-      { title: 'Local Scene Discovery', detail: 'City and region-based discovery so local fans find local artists and upcoming shows.' },
-      { title: 'Mobile App (iOS & Android)', detail: 'Native mobile experience for artists, fans, and promoters on the go.' },
+      { title: 'Google and Facebook sign-in', detail: 'OAuth is not configured.', status: 'planned' },
+      { title: 'Apple sign-in', detail: 'Apple sign-in has not been implemented.', status: 'planned' },
+      { title: 'Paid fan memberships', detail: 'Not launched.', status: 'planned' },
+      { title: 'Merchandise', detail: 'Not launched.', status: 'planned' },
+      { title: 'Promoter and venue tools', detail: 'Future concepts; no booking or directory service is currently promised.', status: 'planned' },
     ],
   },
   {
     number: 4,
-    name: 'Expansion',
-    subtitle: 'The full republic vision',
-    status: 'planned',
+    name: 'Mobile and wider ecosystem',
+    subtitle: 'Longer-term ideas; status is specific to each item',
     features: [
-      { title: 'Crowdfunding', detail: 'Artists fund albums, tours, and projects directly through their fan community.' },
-      { title: 'Merchandise Platform', detail: 'Integrated merch store for artists — physical and digital products, fulfilled globally.' },
-      { title: 'VIP Fan Access', detail: 'Exclusive content tiers, backstage passes, early releases, and direct artist messaging.' },
-      { title: 'Community Rewards', detail: 'Fans earn recognition and rewards for supporting artists early and consistently.' },
-      { title: 'AI Music Integration', detail: 'Dedicated AI music section — human+AI collaborations and AI-native artists given full platform support.' },
-      { title: 'Global Distribution', detail: 'One-click distribution to streaming platforms and digital stores worldwide from the Musica Republica dashboard.' },
+      { title: 'Android app', detail: 'Android source exists, but there is no verified release evidence.', status: 'beta' },
+      { title: 'iOS app', detail: 'No iOS app has been found.', status: 'planned' },
+      { title: 'Crowdfunding', detail: 'A future concept; no funding service is currently available.', status: 'planned' },
+      { title: 'Additional artist and fan features', detail: 'Potential future work, subject to research and development.', status: 'planned' },
     ],
   },
 ]
 
 const STATUS_CONFIG: Record<Status, { label: string; color: string; bg: string; dot: string }> = {
-  inprogress: { label: 'In Progress',  color: '#4ade80', bg: 'rgba(34,197,94,0.12)',  dot: '#22c55e' },
-  comingsoon: { label: 'Coming Soon',  color: '#fbbf24', bg: 'rgba(245,158,11,0.12)', dot: '#f59e0b' },
-  planned:    { label: 'Planned',      color: '#93c5fd', bg: 'rgba(96,165,250,0.12)', dot: '#60a5fa' },
+  live: { label: 'Live and Tested', color: '#4ade80', bg: 'rgba(34,197,94,0.12)', dot: '#22c55e' },
+  beta: { label: 'Beta / Limited Availability', color: '#fbbf24', bg: 'rgba(245,158,11,0.12)', dot: '#f59e0b' },
+  development: { label: 'In Development', color: '#d8b4fe', bg: 'rgba(168,85,247,0.12)', dot: '#a855f7' },
+  planned: { label: 'Planned / Coming Soon', color: '#93c5fd', bg: 'rgba(96,165,250,0.12)', dot: '#60a5fa' },
 }
 
 export default function RoadmapPage() {
@@ -97,7 +86,7 @@ export default function RoadmapPage() {
             Where We Are Going —<br />Built Openly, Built With You
           </h1>
           <p style={{ fontSize: 'clamp(17px, 2vw, 20px)', color: 'rgba(255,255,255,0.6)', lineHeight: 1.65, maxWidth: 540, margin: '0 auto 36px' }}>
-            Musica Republica is built in four phases. Every founding artist has a seat at the table.
+            This roadmap separates current, limited, in-development, and planned work. Statuses are feature-specific, not delivery promises.
           </p>
 
           {/* Status legend */}
@@ -115,7 +104,10 @@ export default function RoadmapPage() {
       <style>{`
         @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.4} }
         @media (max-width: 767px) {
-          .mr-rm-features { margin-left: 0 !important; }
+          .mr-rm-features { margin-left: 0 !important; grid-template-columns: minmax(0, 1fr) !important; }
+          .mr-rm-card { min-width: 0; flex-wrap: wrap; }
+          .mr-rm-status { white-space: normal !important; max-width: 100%; text-align: center; }
+          .mr-rm-phase-title { font-size: 20px !important; }
           .mr-rm-quote { padding: 28px 20px !important; }
           .mr-rm-cta { padding: 36px 20px !important; }
           .mr-rm-cta-btns { flex-direction: column !important; align-items: stretch !important; }
@@ -126,7 +118,6 @@ export default function RoadmapPage() {
       {/* ── Phases ── */}
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '80px 24px 40px' }}>
         {PHASES.map((phase, pi) => {
-          const cfg = STATUS_CONFIG[phase.status]
           return (
             <div key={phase.number} style={{ marginBottom: 72, position: 'relative' }}>
               {/* Connector line */}
@@ -138,31 +129,30 @@ export default function RoadmapPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 28 }}>
                 <div style={{
                   width: 48, height: 48, borderRadius: '50%', flexShrink: 0,
-                  background: phase.status === 'inprogress' ? 'linear-gradient(135deg,#1a2a6c,#22c55e)' : `${cfg.dot}20`,
-                  border: `2px solid ${cfg.dot}`,
+                  background: 'linear-gradient(135deg,#4c1d95,#e91e8c)',
+                  border: '2px solid rgba(233,30,140,0.7)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 18, fontWeight: 900, color: '#fff',
-                  boxShadow: phase.status === 'inprogress' ? `0 0 20px ${cfg.dot}50` : 'none',
+                  boxShadow: '0 0 20px rgba(233,30,140,0.18)',
                 }}>
                   {phase.number}
                 </div>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                    <h2 style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: 0 }}>
+                    <h2 className="mr-rm-phase-title" style={{ fontSize: 24, fontWeight: 800, color: '#fff', margin: 0 }}>
                       Phase {phase.number} — {phase.name}
                     </h2>
-                    <span style={{ background: cfg.bg, color: cfg.color, fontSize: 12, fontWeight: 700, padding: '3px 12px', borderRadius: 100, border: `1px solid ${cfg.dot}40`, whiteSpace: 'nowrap' }}>
-                      {cfg.label}
-                    </span>
                   </div>
                   <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.45)', marginTop: 4, marginBottom: 0 }}>{phase.subtitle}</p>
                 </div>
               </div>
 
               {/* Features grid */}
-              <div className="mr-rm-features" style={{ marginLeft: 66, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
-                {phase.features.map(f => (
-                  <div key={f.title} style={{
+              <div className="mr-rm-features" style={{ marginLeft: 66, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: 14 }}>
+                {phase.features.map(f => {
+                  const cfg = STATUS_CONFIG[f.status]
+                  return (
+                  <div key={f.title} className="mr-rm-card" style={{
                     display: 'flex', alignItems: 'flex-start', gap: 14,
                     background: 'rgba(255,255,255,0.03)',
                     border: `1px solid rgba(255,255,255,0.07)`,
@@ -175,13 +165,12 @@ export default function RoadmapPage() {
                       <p style={{ fontSize: 15, fontWeight: 700, color: '#fff', marginBottom: 5 }}>{f.title}</p>
                       <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.48)', lineHeight: 1.65, margin: 0 }}>{f.detail}</p>
                     </div>
-                    {phase.status === 'inprogress' && (
-                      <span style={{ marginLeft: 'auto', flexShrink: 0, background: cfg.bg, color: cfg.color, fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 100, whiteSpace: 'nowrap', alignSelf: 'flex-start' }}>
-                        Live
-                      </span>
-                    )}
+                    <span className="mr-rm-status" style={{ marginLeft: 'auto', flexShrink: 0, background: cfg.bg, color: cfg.color, fontSize: 11, fontWeight: 700, padding: '4px 8px', borderRadius: 100, alignSelf: 'flex-start', maxWidth: 175, lineHeight: 1.4 }}>
+                      {cfg.label}
+                    </span>
                   </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           )
@@ -199,7 +188,7 @@ export default function RoadmapPage() {
           marginBottom: 48,
         }}>
           <p style={{ fontSize: 22, fontWeight: 700, fontStyle: 'italic', color: 'rgba(255,255,255,0.9)', lineHeight: 1.65, margin: 0 }}>
-            &ldquo;We are building this with the first 1,000. Your presence shapes what comes next.&rdquo;
+            A regular artist account and its standard dashboard tools are free. The optional £25 Founding Artist upgrade is manually verified in Tide; proposed benefits are not guarantees.
           </p>
         </div>
 
@@ -213,7 +202,7 @@ export default function RoadmapPage() {
         }}>
           <h3 style={{ fontSize: 26, fontWeight: 800, marginBottom: 12 }}>Want to shape what we build?</h3>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.62)', marginBottom: 32, lineHeight: 1.65 }}>
-            Founding Artists get direct input on our product roadmap. Apply now and help us build the platform that music deserves.
+            Choose a free artist account or read about the optional paid founder upgrade. No promotion, fee change, equity, or financial return is promised.
           </p>
           <div className="mr-rm-cta-btns" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/founding-artists" style={{
@@ -223,7 +212,16 @@ export default function RoadmapPage() {
               fontSize: 16, fontWeight: 700, textDecoration: 'none',
               boxShadow: '0 4px 24px rgba(233,30,140,0.45)',
             }}>
-              Apply For Founding Status
+              Optional Founding Artist upgrade
+            </Link>
+            <Link href="/signup/artist" style={{
+              display: 'inline-flex', alignItems: 'center', height: 52,
+              padding: '0 36px', borderRadius: 12,
+              background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.8)',
+              border: '1.5px solid rgba(255,255,255,0.18)',
+              fontSize: 16, fontWeight: 600, textDecoration: 'none',
+            }}>
+              Create a free artist account
             </Link>
             <Link href="/about" style={{
               display: 'inline-flex', alignItems: 'center', height: 52,

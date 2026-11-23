@@ -14,6 +14,7 @@ import Footer from '@/components/Footer'
 import { PLATFORM_MESSAGES } from '@/lib/platformMessages'
 
 function SocialLink({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
+  if (!/^https?:\/\//i.test(href)) return null
   if (!href) return null
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" title={label}
@@ -95,13 +96,16 @@ export default function ArtistProfilePage() {
             <div className="flex-1 min-w-0 pt-1">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <h1 className="font-display font-bold text-3xl md:text-4xl text-mr-white">{artist.artistName}</h1>
+                {(artist.country || artist.location) && <p className="text-sm text-mr-muted mt-2">{[artist.location, artist.country].filter(Boolean).join(', ')} · {artist.artistType === 'ai-assisted' ? 'AI-assisted artist' : 'Independent artist'}</p>}
+                {artist.bannerUrl && /^(https?:\/\/|\/api\/files\/)/i.test(artist.bannerUrl) && <img src={artist.bannerUrl} alt={`${artist.artistName} banner`} className="w-full max-h-48 object-cover rounded-xl mt-4" />}
                 {artist.foundingArtist && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold"
                     style={{ background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}>
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                    Founding Artist #{String(artist.foundingArtistNumber).padStart(3, '0')}
+                    Verified Founding Artist #{String(artist.foundingArtistNumber).padStart(3, '0')}
                   </span>
                 )}
+                {!artist.foundingArtist && artist.historicalFoundingNumber && <span className="text-xs text-mr-muted">Historical founding registration #{artist.historicalFoundingNumber}</span>}
               </div>
 
               <div className="flex flex-wrap gap-2 items-center mb-3">
