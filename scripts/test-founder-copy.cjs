@@ -19,7 +19,7 @@ async function main(){
       const m=JSON.parse(raw),p=pending.get(m.id)
       if(p){clearTimeout(p.timer);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}
       if(m.method==='Fetch.requestPaused'){
-        const body=fixture==='error'?{error:'Synthetic availability outage'}:{verifiedCount:fixture,remaining:1000-fixture,limit:1000}
+        const body=fixture==='error'?{error:'Synthetic availability outage'}:{verifiedCount:fixture,remaining:1000-fixture,paidCount:fixture,publicRemaining:1000-fixture,limit:1000}
         call('Fetch.fulfillRequest',{requestId:m.params.requestId,responseCode:fixture==='error'?503:200,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Cache-Control',value:'no-store'}],body:Buffer.from(JSON.stringify(body)).toString('base64')}).catch(e=>{interceptionError=e})
       }
     })
@@ -31,7 +31,7 @@ async function main(){
     for(const route of ['/','/founding-artists']){
       const selector=route==='/'?'.mr-slot-counter':'.mr-fa-counter'
       const text=`document.querySelector(${JSON.stringify(selector)})?.innerText || ''`
-      for(const count of [0,50,120,'error']){
+      for(const count of [0,50,120,150,'error']){
         fixture=count
         await call('Emulation.setDeviceMetricsOverride',{width:count===0?390:1280,height:900,deviceScaleFactor:1,mobile:count===0})
         await call('Page.navigate',{url:base+route})
@@ -39,7 +39,7 @@ async function main(){
           await wait(`/temporarily unavailable|could not be loaded/.test(${text})`)
           check(!await evaluate(`/950|880|1,000/.test(${text})`),'Outage must not show a fabricated or stale count')
         }else{
-          const expected=count===0?'Founding Artist places are available.':`${count}${route==='/'?' paid members verified':' verified of'}`
+          const expected=count===0?'Founding Artist places are available.':`${count} paid Founding Artists`
           await wait(`(${text}).includes(${JSON.stringify(expected)})`)
           check(await evaluate(`(${text}).includes(${JSON.stringify((1000-count).toLocaleString())})`),'Remaining places must match the real supplied count')
           check(!await evaluate(`/\\b0 (?:verified|paid members verified)\\b/.test(${text})`),'Zero verified-member advertising must be hidden')
@@ -53,7 +53,8 @@ async function main(){
     }
     const after=await(await fetch(statsUrl,{cache:'no-store'})).json()
     check(JSON.stringify(after)===JSON.stringify(original),'Browser fixtures must not alter actual founder counts or payment data')
-    console.log(`PASS ${checks} real-browser founder copy/counter checks. 50/120 are browser-only fixtures, never database values; real statistics preserved.`)
+    check(original.paidCount>=150&&original.publicRemaining<=850,'Public API must include the owner-confirmed baseline')
+    console.log(`PASS ${checks} real-browser founder copy/counter checks. Test counts are browser-only fixtures; individual payment records preserved.`)
   }finally{ws?.close();chrome.kill('SIGTERM');await delay(400);if(chrome.exitCode===null)chrome.kill('SIGKILL');await delay(100);fs.rmSync(profile,{recursive:true,force:true})}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1})

@@ -17,7 +17,7 @@ const BENEFITS = [
 ]
 
 function FoundingArtistsInner() {
-  const [stats, setStats] = useState<{ verifiedCount: number; remaining: number; limit: number } | null>(null)
+  const [stats, setStats] = useState<{ paidCount: number; remaining: number; limit: number } | null>(null)
   const [statsLoading, setStatsLoading] = useState(true)
   const [statsError, setStatsError] = useState(false)
 
@@ -30,15 +30,15 @@ function FoundingArtistsInner() {
       if (!response.ok) throw new Error('Unable to load founding artist availability')
       const result = await response.json()
       if (
-        !Number.isInteger(result?.verifiedCount) ||
-        !Number.isInteger(result?.remaining) ||
+        !Number.isInteger(result?.paidCount) ||
+        !Number.isInteger(result?.publicRemaining) ||
         !Number.isInteger(result?.limit) ||
-        result.verifiedCount < 0 ||
-        result.remaining < 0 ||
+        result.paidCount < 0 ||
+        result.publicRemaining < 0 ||
         result.limit !== 1000 ||
-        result.verifiedCount + result.remaining !== result.limit
+        result.paidCount + result.publicRemaining > result.limit
       ) throw new Error('Invalid founding artist statistics')
-      setStats({ verifiedCount: result.verifiedCount, remaining: result.remaining, limit: result.limit })
+      setStats({ paidCount: result.paidCount, remaining: result.publicRemaining, limit: result.limit })
     } catch {
       setStatsError(true)
     } finally {
@@ -50,7 +50,7 @@ function FoundingArtistsInner() {
     void loadStats()
   }, [loadStats])
 
-  const pct = stats ? Math.round((stats.verifiedCount / stats.limit) * 100) : 0
+  const pct = stats ? Math.round((stats.paidCount / stats.limit) * 100) : 0
 
   return (
     <div className="min-h-screen" style={{ background: '#07091a', color: '#fff' }}>
@@ -122,8 +122,8 @@ function FoundingArtistsInner() {
                   <span className="mr-fa-counter-num" style={{ fontSize: 80, fontWeight: 900, color: '#e91e8c', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{stats.remaining.toLocaleString()}</span>
                   <span style={{ color: 'rgba(255,255,255,0.55)' }}>remaining</span>
                 </div>
-                <p style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 16px' }}>{stats.verifiedCount > 0 ? `${stats.verifiedCount.toLocaleString()} verified of ${stats.limit.toLocaleString()} places` : 'Founding Artist places are available.'}</p>
-                {stats.verifiedCount > 0 && <div className="mr-fa-bar" style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
+                <p style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 16px' }}>{stats.paidCount > 0 ? `${stats.paidCount.toLocaleString()} paid Founding Artists of ${stats.limit.toLocaleString()} places` : 'Founding Artist places are available.'}</p>
+                {stats.paidCount > 0 && <div className="mr-fa-bar" style={{ width: 240, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.1)', overflow: 'hidden' }}>
                   <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(90deg,#e91e8c,#f59e0b)', borderRadius: 3 }} />
                 </div>}
               </>

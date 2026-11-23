@@ -39,7 +39,7 @@ const MARQUEE_ITEMS = [
   'Artist Community', 'Music Republica', 'Independent Music',
 ]
 
-type FoundingStats = { verifiedCount: number; remaining: number; limit: number }
+type FoundingStats = { paidCount: number; remaining: number; limit: number }
 
 function useFoundingStats() {
   const [stats, setStats] = useState<FoundingStats | null>(null)
@@ -54,15 +54,15 @@ function useFoundingStats() {
       if (!response.ok) throw new Error('Stats request failed')
       const result = await response.json()
       if (
-        !Number.isInteger(result?.verifiedCount) ||
-        !Number.isInteger(result?.remaining) ||
+        !Number.isInteger(result?.paidCount) ||
+        !Number.isInteger(result?.publicRemaining) ||
         !Number.isInteger(result?.limit) ||
-        result.verifiedCount < 0 ||
-        result.remaining < 0 ||
+        result.paidCount < 0 ||
+        result.publicRemaining < 0 ||
         result.limit !== 1000 ||
-        result.verifiedCount + result.remaining !== result.limit
+        result.paidCount + result.publicRemaining > result.limit
       ) throw new Error('Invalid stats response')
-      setStats({ verifiedCount: result.verifiedCount, remaining: result.remaining, limit: result.limit })
+      setStats({ paidCount: result.paidCount, remaining: result.publicRemaining, limit: result.limit })
     } catch {
       setError(true)
     } finally {
@@ -97,7 +97,7 @@ function SlotCounter() {
             <span style={{ fontSize: 52, fontWeight: 900, color: '#e91e8c', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{stats.remaining.toLocaleString()}</span>
             <span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.5)' }}>of {stats.limit.toLocaleString()} remain</span>
           </div>
-          <p style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.6)', margin: 0 }}>{stats.verifiedCount > 0 ? `${stats.verifiedCount.toLocaleString()} paid members verified` : 'Founding Artist places are available.'}</p>
+          <p style={{ fontSize: 13, fontWeight: 600, color: 'rgba(255,255,255,0.6)', margin: 0 }}>{stats.paidCount > 0 ? `${stats.paidCount.toLocaleString()} paid Founding Artists` : 'Founding Artist places are available.'}</p>
         </>
       )}
     </div>

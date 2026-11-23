@@ -4,3 +4,4 @@
 - [Browser identity switching](browser-identity-switching.md) — isolate sessions when changing test accounts; in-flight auth responses can restore the previous cookie.
 - [Controlled browser inputs](browser-test-interactions.md) — verify actual input values and native validity; headless insertion may append despite select-all shortcuts.
 - [Existing mobile apps](existing-mobile-apps.md) — the user confirms Android and iOS are published; iOS work is an update/redeployment, not a new app.
+- [Founding Artist messaging](founder-messaging.md) — owner confirmed 150 paid founders; report separately from account verification and remove “optional” from founder membership copy.
