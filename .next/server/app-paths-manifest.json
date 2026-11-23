@@ -1,6 +1,4 @@
 {
   "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
-  "/api/artist/payment/route": "app/api/artist/payment/route.js",
-  "/page": "app/page.js",
-  "/artist/payment/page": "app/artist/payment/page.js"
+  "/page": "app/page.js"
 }
