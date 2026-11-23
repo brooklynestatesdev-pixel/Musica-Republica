@@ -39,7 +39,7 @@ async function runCreditConversionBrowser({base,cookies,adminCookies}){
     await evaluate(`${button('Confirm credit conversion')}.click()`);await wait(`document.body.textContent.includes('Conversion confirmed. Check the updated balances')`)
     check(await evaluate(`!document.querySelector('#quote-title') && document.body.textContent.includes('consumed')`),'Confirmation must refresh actual history')
     fs.writeFileSync('generated-artifacts/membership/conversion-confirmed-mobile.png',Buffer.from((await call('Page.captureScreenshot',{format:'png'})).data,'base64'))
-    await call('Page.navigate',{url:base+'/artist/dashboard/membership'});await wait(`!!document.querySelector('#credit-amount')`)
+    await call('Page.navigate',{url:base+'/artist/dashboard/membership'});await wait(`!!document.querySelector('#credit-amount') && !!document.querySelector('#gbp-credit-amount') && document.body.textContent.includes('€10')`)
     check(await evaluate(`!!document.querySelector('#gbp-credit-amount') && document.body.textContent.includes('€10')`),'Membership must expose conversion alongside the EUR renewal')
     await identity(adminCookies);await call('Page.navigate',{url:base+'/admin/memberships'})
     await wait(`document.body.textContent.includes('Recorded funding reversals') || document.body.textContent.includes('Legacy commission') || document.body.textContent.includes('Historical commission')`)
