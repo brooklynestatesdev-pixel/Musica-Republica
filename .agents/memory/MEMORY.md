@@ -1,5 +1,5 @@
 - [Follow & Share system](follow-share.md) — follows table (fan_user_id+artist_id UNIQUE) already in schema/migrate; notifyFollowers() helper in src/lib/notifyFollowers.ts used by track upload, profile PATCH, and announcements POST.
 - [Mail peer compatibility](mail-peer-compatibility.md) — preserve the scoped NextAuth mail peer override; avoid global force/legacy-peer-deps settings.
-- [Payment provider direction](payment-provider.md) — Tide only; latest brief requests seven-day normal-artist trials, monthly subscriptions and one-time £25 founder membership.
+- [Payment provider direction](payment-provider.md) — normal artists: seven-day trial then €10/month; founders: £25 once. Tide is GBP-only; never silently convert.
 - [Browser identity switching](browser-identity-switching.md) — isolate sessions when changing test accounts; in-flight auth responses can restore the previous cookie.
 - [Existing mobile apps](existing-mobile-apps.md) — the user confirms Android and iOS are published; iOS work is an update/redeployment, not a new app.
