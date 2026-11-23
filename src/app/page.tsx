@@ -5,7 +5,20 @@ export const dynamic = 'force-dynamic'
 import Link from 'next/link'
 import Image from 'next/image'
 import Footer from '@/components/Footer'
+import PadraigShowcase from '@/components/PadraigShowcase'
+import type { PlayerTrack } from '@/context/PlayerContext'
 import { useCallback, useEffect, useRef, useState } from 'react'
+
+const PADRAIG_PROMO_TRACK: PlayerTrack = {
+  id: 'padraig-hudges-make-me-roar-promo',
+  title: 'Make Me Roar',
+  artistName: 'Padraig Hudges',
+  artistSlug: 'padraig-hudges',
+  coverUrl: '/images/make-me-roar.jpg',
+  fileUrl: '/api/promotional/padraig-hudges/audio',
+  priceCents: 0,
+  isPublicPromo: true,
+}
 
 function useInView(threshold = 0.12) {
   const ref = useRef<HTMLDivElement>(null)
@@ -128,7 +141,6 @@ export default function HomePage() {
           .mr-slot-bar { width: min(180px, 72vw) !important; }
           .mr-stats3 { grid-template-columns: repeat(3,1fr) !important; gap: 12px !important; }
           .mr-facts-grid { grid-template-columns: minmax(0, 1fr) !important; }
-           .mr-demo-preview { grid-template-columns: minmax(0,1fr) !important; }
         }
       `}</style>
 
@@ -451,38 +463,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ═══ 5. PRODUCT PREVIEW ═══ */}
-      <section style={{ background: '#06040f', padding: '72px 24px' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <FadeIn>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 36, flexWrap: 'wrap', gap: 12 }}>
-              <div>
-                <p style={{ fontSize: 13, letterSpacing: '0.22em', textTransform: 'uppercase', fontWeight: 700, color: '#22c55e', marginBottom: 6 }}>Illustrative Demo Media</p>
-                <h2 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800, letterSpacing: '-0.02em' }}>A preview of an artist music page</h2>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: 100, padding: '6px 16px' }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#f59e0b', letterSpacing: '0.06em' }}>Demo content — not real activity</span>
-              </div>
-            </div>
-            <div className="mr-demo-preview" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.2fr)', gap: 18 }}>
-              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(233,30,140,0.25)', borderRadius: 18, padding: 24, minWidth: 0 }}>
-                <p style={{ margin: '0 0 18px', color: '#f9a8d4', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Demo artist profile</p>
-                <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'linear-gradient(135deg,#7c3aed,#e91e8c)', marginBottom: 16 }} />
-                <h3 style={{ margin: '0 0 6px', fontSize: 23 }}>Artist name</h3>
-                <p style={{ margin: 0, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>A sample profile layout for an independent artist.</p>
-              </div>
-              <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 18, padding: 24, minWidth: 0 }}>
-                <p style={{ margin: '0 0 18px', color: '#fbbf24', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Demo media card</p>
-                <div style={{ height: 120, borderRadius: 12, background: 'linear-gradient(135deg,rgba(124,58,237,0.35),rgba(233,30,140,0.2))', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-                  <span aria-hidden="true" style={{ width: 46, height: 46, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.65)', display: 'grid', placeItems: 'center', color: '#fff' }}>Play</span>
-                </div>
-                <h3 style={{ margin: '0 0 5px', fontSize: 18 }}>Sample track title</h3>
-                <p style={{ margin: 0, color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>Illustrative preview only. No activity or financial transaction is represented.</p>
-              </div>
-            </div>
-          </FadeIn>
-        </div>
-      </section>
+      <FadeIn>
+        <PadraigShowcase track={PADRAIG_PROMO_TRACK} />
+      </FadeIn>
 
       {/* ═══ 6. DIRECT-TO-FAN ═══ */}
       <section style={{ position: 'relative', padding: '80px 0', overflow: 'hidden' }}>

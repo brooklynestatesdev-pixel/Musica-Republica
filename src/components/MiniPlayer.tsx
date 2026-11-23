@@ -13,7 +13,7 @@ function formatTime(s: number) {
 }
 
 export default function MiniPlayer() {
-  const { currentTrack, isPlaying, currentTime, duration, volume, toggle, seek, setVolume, close, isError, errorTrackId } = usePlayer()
+  const { currentTrack, isPlaying, currentTime, duration, volume, toggle, seek, setVolume, close, isError, errorTrackId, endedTrackId } = usePlayer()
   const progressRef = useRef<HTMLDivElement>(null)
   const [showVolume, setShowVolume] = useState(false)
 
@@ -21,6 +21,7 @@ export default function MiniPlayer() {
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0
   const isCurated = currentTrack.priceCents === 0 && !currentTrack.artistSlug.includes('/')
+  const isEnded = endedTrackId === currentTrack.id
 
   function handleProgressClick(e: React.MouseEvent<HTMLDivElement>) {
     const bar = progressRef.current
@@ -119,7 +120,7 @@ export default function MiniPlayer() {
               onClick={() => toggle()}
               className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
               style={{ background: 'linear-gradient(135deg,#1a2a6c,#7c3aed)', boxShadow: '0 0 16px rgba(124,58,237,0.4)' }}
-              aria-label={isPlaying ? 'Pause' : 'Play'}
+              aria-label={isPlaying ? 'Pause' : isEnded ? 'Replay' : 'Play'}
             >
               {isPlaying ? (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="white">

@@ -14,6 +14,7 @@ export interface PlayerTrack {
   isDemo?: boolean
   previewCapSeconds?: number
   isPurchased?: boolean
+  isPublicPromo?: boolean
 }
 
 interface PlayerContextValue {
@@ -24,6 +25,7 @@ interface PlayerContextValue {
   volume: number
   isPreviewEnded: boolean
   previewEndedTrackId: string | null
+  endedTrackId: string | null
   isError: boolean
   errorTrackId: string | null
   play: (track: PlayerTrack) => void
@@ -46,6 +48,7 @@ const defaultContext: PlayerContextValue = {
   volume: 0.85,
   isPreviewEnded: false,
   previewEndedTrackId: null,
+  endedTrackId: null,
   isError: false,
   errorTrackId: null,
   play: noop,
@@ -73,6 +76,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolumeState] = useState(0.85)
   const [isPreviewEnded, setIsPreviewEnded] = useState(false)
   const [previewEndedTrackId, setPreviewEndedTrackId] = useState<string | null>(null)
+  const [endedTrackId, setEndedTrackId] = useState<string | null>(null)
   const [isError, setIsError] = useState(false)
   const [errorTrackId, setErrorTrackId] = useState<string | null>(null)
 
@@ -92,7 +96,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
       // Preview cap enforcement — applies to non-demo, non-purchased tracks
       const track = currentTrackRef.current
-      if (track && !track.isDemo && !track.isPurchased && track.previewCapSeconds) {
+      if (track && !track.isDemo && !track.isPurchased && !track.isPublicPromo && track.previewCapSeconds) {
         if (audio.currentTime >= track.previewCapSeconds) {
           audio.pause()
           audio.currentTime = track.previewCapSeconds
@@ -106,7 +110,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const onEnded = () => {
       setIsPlaying(false)
       const track = currentTrackRef.current
-      if (track && !track.isDemo && !track.isPurchased) {
+      if (track) setEndedTrackId(track.id)
+      if (track && !track.isDemo && !track.isPurchased && !track.isPublicPromo) {
         setIsPreviewEnded(true); setPreviewEndedTrackId(track.id)
       }
     }
@@ -144,6 +149,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audio = audioRef.current
     if (!audio) return
     if (currentTrackRef.current?.id === track.id) {
+      if (isError && errorTrackId === track.id) {
+        audio.pause()
+        audio.removeAttribute('src')
+        audio.load()
+        audio.src = track.fileUrl
+      }
+      if (audio.ended) {
+        audio.currentTime = 0
+        setCurrentTime(0)
+      }
+      setEndedTrackId(null)
+      setIsError(false)
       audio.play().catch(() => {
         setIsError(true)
         setErrorTrackId(track.id)
@@ -153,6 +170,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     // Reset state for new track
     setIsPreviewEnded(false)
     setPreviewEndedTrackId(null)
+    setEndedTrackId(null)
     setIsError(false)
     setErrorTrackId(null)
     setCurrentTrack(track)
@@ -164,31 +182,38 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       setIsError(true)
       setErrorTrackId(track.id)
     })
-  }, [volume])
+  }, [volume, isError, errorTrackId])
 
   const pause = useCallback(() => {
     audioRef.current?.pause()
   }, [])
 
   const resume = useCallback(() => {
-    audioRef.current?.play().catch(() => {
+    const audio = audioRef.current
+    if (audio?.ended) {
+      audio.currentTime = 0
+      setCurrentTime(0)
+      setEndedTrackId(null)
+    }
+    audio?.play().catch(() => {
       const track = currentTrackRef.current
       if (track) { setIsError(true); setErrorTrackId(track.id) }
     })
   }, [])
 
   const toggle = useCallback((track?: PlayerTrack) => {
-    if (track && track.id !== currentTrackRef.current?.id) {
+    if (track && (track.id !== currentTrackRef.current?.id || (isError && errorTrackId === track.id))) {
       play(track)
       return
     }
     if (isPlaying) pause()
     else resume()
-  }, [isPlaying, play, pause, resume])
+  }, [isPlaying, isError, errorTrackId, play, pause, resume])
 
   const seek = useCallback((time: number) => {
     if (!audioRef.current) return
     audioRef.current.currentTime = time
+    if (time < audioRef.current.duration) setEndedTrackId(null)
     setCurrentTime(time)
   }, [])
 
@@ -205,6 +230,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     setDuration(0)
     setIsPreviewEnded(false)
     setPreviewEndedTrackId(null)
+    setEndedTrackId(null)
     setIsError(false)
     setErrorTrackId(null)
   }, [])
@@ -217,7 +243,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   return (
     <PlayerContext.Provider value={{
       currentTrack, isPlaying, currentTime, duration, volume,
-      isPreviewEnded, previewEndedTrackId,
+      isPreviewEnded, previewEndedTrackId, endedTrackId,
       isError, errorTrackId,
       play, pause, resume, toggle, seek, setVolume, close, clearPreviewEnded,
     }}>

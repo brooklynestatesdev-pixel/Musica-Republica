@@ -30,7 +30,7 @@ async function runLaunchBrowser({ base, cookies, trackId, buyerCookies, orderId,
     })
     const evaluate = async expression => {
       const result = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
-      if (result.exceptionDetails) throw Error('Browser evaluation failed.')
+      if (result.exceptionDetails) throw Error(`Browser evaluation failed: ${result.exceptionDetails.exception?.description || result.exceptionDetails.text || 'unknown browser expression error'}`)
       return result.result?.value
     }
     async function waitFor(expression) {

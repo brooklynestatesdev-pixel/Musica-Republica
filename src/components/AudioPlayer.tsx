@@ -23,12 +23,13 @@ function formatTime(s: number) {
 interface AudioPlayerProps {
   track: PlayerTrack
   large?: boolean
+  fullPlayback?: boolean
 }
 
-export default function AudioPlayer({ track, large = false }: AudioPlayerProps) {
+export default function AudioPlayer({ track, large = false, fullPlayback = false }: AudioPlayerProps) {
   const {
     currentTrack, isPlaying, currentTime, duration,
-    toggle, seek, isPreviewEnded, previewEndedTrackId, clearPreviewEnded,
+    toggle, play, seek, isPreviewEnded, previewEndedTrackId, endedTrackId, clearPreviewEnded,
     isError, errorTrackId,
   } = usePlayer()
   const progressRef = useRef<HTMLDivElement>(null)
@@ -38,11 +39,13 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
   const activeTime = isActive ? currentTime : 0
   const capSeconds = track.previewCapSeconds
   const activeDuration = isActive
-    ? (capSeconds && !track.isDemo && !track.isPurchased ? Math.min(duration, capSeconds) : duration)
+    ? (capSeconds && !track.isDemo && !track.isPurchased && !track.isPublicPromo ? Math.min(duration, capSeconds) : duration)
     : 0
   const activeProgress = activeDuration > 0 ? (activeTime / activeDuration) * 100 : 0
   const activelyPlaying = isActive && isPlaying
   const previewEnded = isPreviewEnded && previewEndedTrackId === track.id
+  const fullTrackEnded = fullPlayback && endedTrackId === track.id
+  const playbackEnded = previewEnded || fullTrackEnded
 
   function handleProgressClick(e: React.MouseEvent<HTMLDivElement>) {
     const bar = progressRef.current
@@ -56,22 +59,27 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
     }
   }
 
-  function handleReplayPreview() {
+  function handleReplay() {
     clearPreviewEnded()
+    if (fullPlayback) {
+      play(track)
+      return
+    }
     seek(0)
     toggle(track)
   }
 
   if (hasError) {
     return (
-      <div className="flex items-center gap-3 py-3">
+      <div className="flex flex-wrap items-center gap-3 py-3" role="alert">
         <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(225,29,72,0.12)', border: '1px solid rgba(225,29,72,0.25)' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
         <div>
-          <p className="text-sm font-semibold" style={{ color: '#fb7185' }}>Track file unavailable</p>
-          <p className="text-xs mt-0.5" style={{ color: 'rgba(251,113,133,0.65)' }}>The audio file could not be loaded. The artist may need to re-upload.</p>
+          <p className="text-sm font-semibold" style={{ color: '#fb7185' }}>Audio unavailable</p>
+          <p className="text-xs mt-0.5" style={{ color: 'rgba(251,113,133,0.8)' }}>The audio could not start. Check your connection and try again.</p>
         </div>
+        <button type="button" onClick={() => toggle(track)} className="btn-secondary ml-auto w-auto px-4 py-2 text-sm">Try again</button>
       </div>
     )
   }
@@ -79,13 +87,13 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
   return (
     <div
       className={`flex flex-col gap-3 ${large ? 'w-full' : 'w-full'}`}
-      aria-label={`Preview player for ${track.title}`}
+      aria-label={`${fullPlayback ? 'Full-track player' : 'Preview player'} for ${track.title}`}
     >
       {/* Play / pause + progress */}
       <div className="flex items-center gap-4">
         {/* Button */}
         <button
-          onClick={() => previewEnded ? handleReplayPreview() : toggle(track)}
+          onClick={() => playbackEnded ? handleReplay() : toggle(track)}
           className={`flex-shrink-0 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 ${large ? 'w-14 h-14' : 'w-10 h-10'}`}
           style={{
             background: activelyPlaying
@@ -95,9 +103,9 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
               : 'linear-gradient(135deg,#1a2a6c,#7c3aed)',
             boxShadow: isActive && !previewEnded ? '0 0 24px rgba(124,58,237,0.5)' : '0 0 12px rgba(124,58,237,0.25)',
           }}
-          aria-label={activelyPlaying ? 'Pause preview' : previewEnded ? 'Replay preview' : 'Play preview'}
+          aria-label={activelyPlaying ? (fullPlayback ? `Pause ${track.title}` : 'Pause preview') : playbackEnded ? (fullPlayback ? `Replay ${track.title}` : 'Replay preview') : (fullPlayback ? `Play ${track.title}` : 'Play preview')}
         >
-          {previewEnded ? (
+          {playbackEnded ? (
             // Replay icon
             <svg width={large ? 18 : 14} height={large ? 18 : 14} viewBox="0 0 24 24" fill="white">
               <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" />
@@ -121,7 +129,7 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
             style={{ background: '#1e2445' }}
             onClick={handleProgressClick}
             role="slider"
-            aria-label="Preview progress"
+            aria-label={fullPlayback ? 'Track progress' : 'Preview progress'}
             aria-valuenow={Math.round(activeTime)}
             aria-valuemin={0}
             aria-valuemax={Math.round(activeDuration)}
@@ -136,12 +144,12 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
               className="h-full rounded-full transition-all duration-100"
               style={{
                 width: `${activeProgress}%`,
-                background: previewEnded
+                background: playbackEnded
                   ? '#6b7280'
                   : 'linear-gradient(90deg,#1a2a6c,#7c3aed)',
               }}
             />
-            {isActive && !previewEnded && (
+            {isActive && !playbackEnded && (
               <div
                 className="absolute top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                 style={{ left: `${activeProgress}%`, marginLeft: '-7px', background: '#7c3aed', boxShadow: '0 0 8px rgba(124,58,237,0.8)', zIndex: 2 }}
@@ -155,7 +163,7 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
             <span>
               {activeDuration > 0
                 ? formatTime(activeDuration)
-                : capSeconds && !track.isDemo && !track.isPurchased
+                : capSeconds && !track.isDemo && !track.isPurchased && !track.isPublicPromo
                 ? `${capSeconds}s preview`
                 : '--:--'}
             </span>
@@ -183,7 +191,7 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
       )}
 
       {/* Preview ended — Purchase CTA */}
-      {previewEnded && (
+      {previewEnded && !fullPlayback && (
         <div
           className="mt-1 rounded-xl p-4 flex flex-col gap-3"
           style={{
@@ -210,7 +218,7 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
               )}
             </Link>
             <button
-              onClick={handleReplayPreview}
+              onClick={handleReplay}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all hover:scale-105"
               style={{
                 background: 'rgba(255,255,255,0.07)',
@@ -224,6 +232,7 @@ export default function AudioPlayer({ track, large = false }: AudioPlayerProps) 
           </div>
         </div>
       )}
+      {fullTrackEnded && <p className="text-sm text-mr-muted" role="status">Track finished. Replay to listen again.</p>}
     </div>
   )
 }
