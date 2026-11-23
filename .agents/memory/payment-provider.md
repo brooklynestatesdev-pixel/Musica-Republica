@@ -33,8 +33,14 @@ Use eligible GBP pricing for Tide music sales, not flexible USD checkout.
 
 **How to apply:** New tracks and explicitly repriced tracks must use eligible GBP amounts. Preserve historical USD amounts and earnings; do not merely relabel them as GBP or silently exchange currencies. A track needs its own price-matched, reusable Tide checkout, and manual verification before fulfillment; the membership link must never be used as a generic variable-price checkout.
 
-Regular artist registration and dashboard access are free. The £25 payment is for an optional Founding Artist upgrade, not ordinary artist access.
+The requested membership model is a seven-day free trial followed by monthly subscription for normal artists, and a separate one-time £25 Founding Artist membership with no founder renewal fee.
 
-**Why:** On 2026-11-23 the user explicitly confirmed “Free dashboard, paid founder upgrade,” superseding the earlier requirement to block all unpaid artists.
+**Why:** The user's later subscription brief on 2026-11-23 superseded the earlier “Free dashboard, paid founder upgrade” direction. It explicitly specifies monthly normal membership, not annual billing, and confirms the founder fee is paid only once.
 
-**How to apply:** Preserve artist authentication and ownership checks, but do not require payment for ordinary artist pages, uploads or management. Require verified payment only for the optional Founding Artist upgrade; never use a role or existing founder badge as proof of payment. Preserve past payment evidence and all accounts/music. Do not configure recurring billing without confirming the payment frequency. Tide payment confirmation remains manual unless a supported, trusted provider confirmation mechanism is connected.
+**How to apply:** Use real trial dates and prevent repeat trial resets. Do not infer a monthly amount from the illustrative £10 example or the £25 founder fee. Do not introduce an annual plan, automatically charge anyone, or change existing artists' billing/access without an approved migration and subscription terms. Preserve accounts, music, referrals, earnings and founder evidence. Keep Tide verification manual unless a supported authenticated mechanism is connected; automatic recurring charges require appropriate consent and an approved provider mechanism.
+
+Referral earnings may fund normal artists' monthly subscriptions only after the qualifying-payment, commission-availability, refund, spending and accounting rules are approved.
+
+**Why:** The latest brief requests internal subscription credits but explicitly forbids activating the old £15/£5/£2 rates or treating illustrative amounts as approved rules.
+
+**How to apply:** Preserve historical records; never make pending or unapproved commissions spendable. Separate internal credits from cash payouts and genuine external Tide payments, and do not fabricate provider transactions for credit-funded renewals.
