@@ -79,6 +79,8 @@ CREATE TABLE IF NOT EXISTS membership_fx_quotes (
  consumed_at TIMESTAMPTZ, reversed_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS membership_fx_artist ON membership_fx_quotes(artist_id,created_at);
+ALTER TABLE membership_fx_quotes ADD COLUMN IF NOT EXISTS gbp_before_minor INTEGER CHECK(gbp_before_minor>=0);
+ALTER TABLE membership_fx_quotes ADD COLUMN IF NOT EXISTS eur_before_minor INTEGER CHECK(eur_before_minor>=0);
 CREATE TABLE IF NOT EXISTS membership_referral_reversals (
  source_key TEXT PRIMARY KEY, actor_id UUID NOT NULL REFERENCES users(id),
  reason TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()

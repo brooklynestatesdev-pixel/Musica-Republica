@@ -27,6 +27,7 @@ async function runCreditConversionBrowser({base,cookies,adminCookies}){
     await wait(`${button('Get conversion quote')} && !${button('Get conversion quote')}.disabled`)
     await evaluate(`${button('Get conversion quote')}.click()`);await wait(`!!document.querySelector('#quote-title')`)
     check(await evaluate(`document.querySelector('[aria-labelledby="quote-title"]').textContent.includes('Frankfurter')&&document.querySelector('[aria-labelledby="quote-title"]').textContent.includes('GBP debit')&&document.querySelector('[aria-labelledby="quote-title"]').textContent.includes('EUR credit')`),'Real quote must disclose source and both movements')
+    check(await evaluate(`document.querySelector('[aria-labelledby="quote-title"]').textContent.includes('GBP balance after')&&document.querySelector('[aria-labelledby="quote-title"]').textContent.includes('EUR balance after')`),'Real quote must disclose both resulting balances before confirmation')
     check(await evaluate(`!document.body.textContent.includes('Conversion confirmed.')`),'Requesting a quote must not confirm it')
     await setAmount('14');await wait(`!document.querySelector('#quote-title')`)
     check(true,'Changing the amount removes the previous confirmation')

@@ -58,8 +58,10 @@ export async function quoteConversion(userId:string,amount:unknown,provider:()=>
   const reference=validateReference(await provider()),eurMinor=euroMinor(gbpMinor,reference.rate)
   return financial(async tx=>{
     const {a,cfg}=await preflight(tx)
-    return (await tx.query(`INSERT INTO membership_fx_quotes(artist_id,config_version,gbp_minor,eur_minor,rate,rate_date,source,expires_at)
-      VALUES($1,$2,$3,$4,$5,$6,$7,now()+interval '10 minutes') RETURNING *`,[a.id,cfg.id,gbpMinor,eurMinor,reference.rate,reference.date,reference.source])).rows[0]
+    const gbpBefore=await available(tx,a.id,'GBP'),eurBefore=await available(tx,a.id,'EUR')
+    if(eurBefore+eurMinor>2147483647) throw new PaymentError('This conversion exceeds the supported EUR balance.',409)
+    return (await tx.query(`INSERT INTO membership_fx_quotes(artist_id,config_version,gbp_minor,eur_minor,rate,rate_date,source,expires_at,gbp_before_minor,eur_before_minor)
+      VALUES($1,$2,$3,$4,$5,$6,$7,now()+interval '10 minutes',$8,$9) RETURNING *`,[a.id,cfg.id,gbpMinor,eurMinor,reference.rate,reference.date,reference.source,gbpBefore,eurBefore])).rows[0]
   })
 }
 export async function confirmConversion(userId:string,id:unknown,confirmed:boolean){
@@ -72,8 +74,13 @@ export async function confirmConversion(userId:string,id:unknown,confirmed:boole
     if(q.status!=='quoted'||new Date(q.expires_at)<=new Date()) throw new PaymentError('This quote has expired or was reversed. Request a new quote.',409)
     const {cfg}=await checked(tx,userId,q.gbp_minor)
     if(String(cfg.id)!==String(q.config_version)) throw new PaymentError('Approved terms changed. Request a new quote.',409)
+    if(!Number.isSafeInteger(q.gbp_before_minor)||!Number.isSafeInteger(q.eur_before_minor)||
+      q.gbp_before_minor!==await available(tx,a.id,'GBP')||q.eur_before_minor!==await available(tx,a.id,'EUR')){
+      throw new PaymentError('Your balances changed or this quote needs refreshing. Request a new quote to review the resulting balances.',409)
+    }
     validateReference({rate:q.rate,date:q.rate_date,source:q.source})
-    const detail={quoteId:q.id,gbpMinor:q.gbp_minor,eurMinor:q.eur_minor,rate:q.rate,date:q.rate_date,source:q.source,rounding:'EUR cents rounded down',feeMinor:0}
+    const detail={quoteId:q.id,gbpMinor:q.gbp_minor,eurMinor:q.eur_minor,rate:q.rate,date:q.rate_date,source:q.source,rounding:'EUR cents rounded down',feeMinor:0,
+      before:{GBP:q.gbp_before_minor,EUR:q.eur_before_minor},after:{GBP:q.gbp_before_minor-q.gbp_minor,EUR:q.eur_before_minor+q.eur_minor}}
     await ledger(tx,a.id,'GBP',-q.gbp_minor,'fx_gbp_debit',`fx-gbp:${q.id}`,null,null,detail)
     await ledger(tx,a.id,'EUR',q.eur_minor,'fx_eur_credit',`fx-eur:${q.id}`,null,null,detail)
     const result=(await tx.query("UPDATE membership_fx_quotes SET status='consumed',consumed_at=now() WHERE id=$1 RETURNING *",[id])).rows[0]

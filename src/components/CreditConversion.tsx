@@ -6,6 +6,8 @@ type QuoteRecord = {
   id: string
   gbp_minor: number
   eur_minor: number
+  gbp_before_minor: number | null
+  eur_before_minor: number | null
   rate: string
   rate_date: string
   source: string
@@ -235,6 +237,8 @@ export default function CreditConversion({ onConverted }: Props) {
           <dl className="mt-5 grid gap-x-8 gap-y-4 border-y border-mr-border py-4 text-sm sm:grid-cols-2">
             <Movement label="GBP debit" amount={`−${money(quote.gbp_minor, 'GBP')}`} />
             <Movement label="EUR credit" amount={`+${money(quote.eur_minor, 'EUR')}`} />
+            {quote.gbp_before_minor !== null && <Movement label="GBP balance after" amount={money(quote.gbp_before_minor - quote.gbp_minor, 'GBP')} />}
+            {quote.eur_before_minor !== null && <Movement label="EUR balance after" amount={money(quote.eur_before_minor + quote.eur_minor, 'EUR')} />}
             <Movement label="Quoted rate" amount={quote.rate} />
             <Movement label="Rate date" amount={dateTime(quote.rate_date)} />
             <Movement label="Rate source" amount={quote.source || 'Not provided'} />

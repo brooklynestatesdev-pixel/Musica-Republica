@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import {pool} from '../src/lib/db'
-import {ensureMembership,config,financial} from '../src/lib/membership/store'
+import {ensureMembership,config,financial,ledger} from '../src/lib/membership/store'
 import {activateOwnerApprovedFounderCredits} from '../src/lib/membership/activation'
 import {REFERENCE_SOURCE,validateReference,euroMinor,quoteConversion,confirmConversion,conversionSnapshot} from '../src/lib/membership/conversion'
 import {qualify,approveReward} from '../src/lib/membership/rewards'
@@ -59,6 +59,10 @@ async function main(){
     await denied(()=>quoteConversion(users[2],1.1,async()=>reference),'Fractional pence rejected')
     await denied(()=>quoteConversion(users[2],100,async()=>{throw Error('rate outage')}),'Rate outage creates no debit')
     const q1=await quoteConversion(users[2],1000,async()=>reference),q2=await quoteConversion(users[2],1000,async()=>reference)
+    check(q1.gbp_before_minor===1500&&q1.eur_before_minor===0&&q1.gbp_before_minor-q1.gbp_minor===500&&q1.eur_before_minor+q1.eur_minor===1194,'Quote records exact before and resulting balances')
+    await financial(tx=>ledger(tx,artists[1],'EUR',1,'synthetic_balance_change',`qa-credit:${run}`))
+    await denied(()=>confirmConversion(users[2],q1.id,true),'Changed balances require a fresh quote before confirmation')
+    await financial(tx=>ledger(tx,artists[1],'EUR',-1,'synthetic_balance_change_reversed',`qa-credit-reset:${run}`))
     check((await conversionSnapshot(users[2])).availableGbpMinor===1500,'Unconfirmed quotes do not reserve or debit funds')
     await denied(()=>confirmConversion(users[5],q1.id,true),'Another artist cannot use a quote')
     await denied(()=>confirmConversion(users[2],q1.id,false),'Explicit confirmation is required')
