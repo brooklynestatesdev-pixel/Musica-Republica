@@ -34,7 +34,7 @@ export default function TideAdminPanel() {
     {!data && !error && <p>Loading…</p>}
     <section className="space-y-4">
       <h2 className="text-xl font-bold">Optional Founding Artist upgrades</h2>
-      <p className="text-mr-muted">Regular artist dashboards are free. Confirm the successful £25 GBP payment, account email and unique reference in Tide before activating the optional founder upgrade. Legacy founder badges are not proof of payment.</p>
+      <p className="text-mr-muted">Confirm the successful £25 GBP one-time payment, account email and unique reference in Tide before activating founder membership. No founder renewal fee applies. Normal membership is a separate €10 EUR monthly journey; legacy founder badges are not proof of payment.</p>
       {data?.memberships?.map((member: any) => <MembershipReview key={`${member.id}-${member.status}-${member.reference}`} member={member} busy={busy} save={save} />)}
       {data?.memberships?.length === 0 && <p>No artist accounts yet.</p>}
     </section>
@@ -59,7 +59,7 @@ function MembershipReview({ member, busy, save }: any) {
   return <div className="card p-5 space-y-3">
     <h3 className="font-bold">{member.artistName} — {formatCurrency(ARTIST_MEMBERSHIP_FEE_PENCE, 'GBP')}</h3>
     <p className="break-all">{member.email}</p>
-    <p>Upgrade status: <strong>{member.status}</strong> · Regular dashboard access is free</p>
+    <p>Founder status: <strong>{member.status}</strong> · One-time £25 GBP; no founder renewal fee</p>
     <p className="break-all">Payment reference: {member.reference || 'Not submitted'}</p>
     {member.status === 'pending' && <>
       <label className="flex gap-2"><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} /> I verified this successful £25 GBP membership payment in Tide, including recipient, artist email and unique reference.</label>
@@ -67,7 +67,7 @@ function MembershipReview({ member, busy, save }: any) {
         action: 'approve_membership', artistId: member.id, amountPence: ARTIST_MEMBERSHIP_FEE_PENCE, verified,
       })}>Verify payment and activate founder upgrade</button>
       <button type="button" disabled={busy} className="block underline text-sm" onClick={() => {
-        if (window.confirm('Reject this upgrade reference? The regular dashboard stays free. This does not issue a refund.')) save({ action: 'reject_membership', artistId: member.id })
+        if (window.confirm('Reject this founder reference? Account and music are preserved. This does not issue a refund.')) save({ action: 'reject_membership', artistId: member.id })
       }}>Reject upgrade reference</button>
     </>}
   </div>

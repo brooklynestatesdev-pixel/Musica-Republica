@@ -13,7 +13,8 @@ export async function reserveTideReference(tx: Transaction, reference: string, a
     .where(sql`lower(${artists.membershipReceiptReference}) = ${normalized}`).limit(1)
   const [order] = await tx.select({ id: purchases.id }).from(purchases)
     .where(and(eq(purchases.paymentProvider, 'tide'), sql`lower(${purchases.receiptReference}) = ${normalized}`)).limit(1)
-  if ((membership && membership.id !== allowed.artistId) || (order && order.id !== allowed.orderId)) {
+  const invoice = await tx.execute(sql`SELECT id FROM membership_invoices WHERE lower(receipt_reference)=${normalized} LIMIT 1`)
+  if (invoice.rows.length || (membership && membership.id !== allowed.artistId) || (order && order.id !== allowed.orderId)) {
     throw new PaymentError('That Tide payment reference is already assigned to another payment.', 409)
   }
 }

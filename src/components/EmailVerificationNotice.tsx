@@ -7,7 +7,7 @@ export default function EmailVerificationNotice() {
   useEffect(() => { fetch('/api/auth/verify-email', { cache: 'no-store' }).then(async r => { if (r.ok) setVerified((await r.json()).verified) }).catch(() => {}) }, [])
   if (verified !== false) return null
   return <section className="card p-4 my-5 space-y-2">
-    <p>Confirm your email address to protect your account. Your regular artist dashboard remains free.</p>
+    <p>Confirm your email address to protect your account. Email verification does not make a payment or restart your trial.</p>
     <button disabled={busy} className="underline" onClick={async () => {
       setBusy(true)
       try {

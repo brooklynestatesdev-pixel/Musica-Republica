@@ -54,7 +54,7 @@ export default function DashboardPage() {
                 Founding Artist #{artist.foundingArtistNumber}
               </p>
               <p className="text-sm text-mr-muted leading-snug">
-                {artist.foundingArtistStatus === 'approved'
+                {artist.foundingArtistNumber
                   ? 'Your Founding Artist status has been approved.'
                   : artist.foundingArtistStatus === 'rejected'
                   ? 'Your application was not approved this time.'
@@ -63,17 +63,17 @@ export default function DashboardPage() {
             </div>
           </div>
           <span className="flex-shrink-0 text-xs font-bold px-3 py-1.5 rounded-full uppercase tracking-wider" style={{
-            background: artist.foundingArtistStatus === 'approved'
+            background: artist.foundingArtistNumber
               ? 'rgba(34,197,94,0.15)' : artist.foundingArtistStatus === 'rejected'
               ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)',
-            color: artist.foundingArtistStatus === 'approved'
+            color: artist.foundingArtistNumber
               ? '#4ade80' : artist.foundingArtistStatus === 'rejected'
               ? '#f87171' : '#fbbf24',
-            border: `1px solid ${artist.foundingArtistStatus === 'approved'
+            border: `1px solid ${artist.foundingArtistNumber
               ? 'rgba(34,197,94,0.3)' : artist.foundingArtistStatus === 'rejected'
               ? 'rgba(239,68,68,0.3)' : 'rgba(245,158,11,0.3)'}`,
           }}>
-            {artist.foundingArtistStatus === 'approved'
+            {artist.foundingArtistNumber
               ? '✓ Approved' : artist.foundingArtistStatus === 'rejected'
               ? '✗ Not Approved' : '⏳ Pending Review'}
           </span>
@@ -168,7 +168,7 @@ export default function DashboardPage() {
               </svg>
               <h3 className="font-semibold text-[0.9375rem] text-mr-purple-lt">Your Referral Link</h3>
             </div>
-            <p className="text-sm text-mr-muted mb-3 leading-relaxed">Invite artists to join. You earn credit for every signup and future platform rewards.</p>
+            <p className="text-sm text-mr-muted mb-3 leading-relaxed">Invite artists to join. Only qualifying verified payments can earn approved commissions; registrations alone do not create spendable credit.</p>
             <div className="flex items-center gap-2">
               <code className="flex-1 text-sm px-3 py-2 rounded-lg break-all min-w-0 text-mr-light leading-relaxed" style={{ background: '#07091a', border: '1px solid #1e2445' }}>
                 {referralUrl}

@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { artists, tracks, referrals, referralCommissions, users, follows, purchases } from '@/lib/db/schema'
 import { eq, desc, count, and, sum, sql } from 'drizzle-orm'
 import { notifyFollowers } from '@/lib/notifyFollowers'
-import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { getArtistAccess, artistAccessError, memberFeatureError } from '@/lib/artist-access'
 import { SOCIAL_URL_FIELDS, safeWebUrl } from '@/lib/profile-validation'
 import { pool } from '@/lib/db'
 import { blobId } from '@/lib/media'
@@ -106,7 +106,7 @@ export async function GET() {
       totalSales: myTracks.reduce((s, t) => s + (t.salesCount || 0), 0),
       totalEarnings: artist.totalEarnings,
       totalEarningsGbp,
-      referralCount: completedReferrals.length,
+      referralCount: myReferrals.length,
       newReferrals,
       l1Referrals: l1,
       l2Referrals: l2,
@@ -125,6 +125,8 @@ export async function PATCH(req: NextRequest) {
   const access = await getArtistAccess()
   const denied = artistAccessError(access)
   if (denied) return denied
+  const restricted = await memberFeatureError(access.artist!.id, 'profile')
+  if (restricted) return restricted
   const artist = access.artist!
 
   const body = await req.json()

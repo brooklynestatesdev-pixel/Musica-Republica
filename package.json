@@ -10,7 +10,9 @@
     "test:tide": "esbuild scripts/test-tide-payments.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-tide-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-tide-tests.cjs",
     "test:tide:http": "esbuild scripts/test-tide-http.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-tide-http-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-tide-http-tests.cjs",
     "test:artist-payment": "esbuild scripts/test-artist-payment.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-artist-payment-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-artist-payment-tests.cjs",
-    "db:migrate": "node -r esbuild-register src/lib/db/migrate.ts"
+    "db:migrate": "node -r esbuild-register src/lib/db/migrate.ts",
+    "membership:reminders": "esbuild scripts/membership-reminders.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-membership-reminders.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-membership-reminders.cjs",
+    "test:memberships": "esbuild scripts/test-memberships.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-membership-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-membership-tests.cjs"
   },
   "dependencies": {
     "@types/nodemailer": "^8.0.0",

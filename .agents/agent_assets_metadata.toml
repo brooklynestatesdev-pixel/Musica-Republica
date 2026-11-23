@@ -28,3 +28,31 @@ mtime_ms = 1795414584276
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/c9e65752-76b1-4443-8de6-6161f005834b/30c285f0-fabb-49da-ba8d-01ebc3c2b27a"
 storage_version_token = "1795414613430723"
 content_type = "text/html"
+
+[[outputs]]
+id = "-bxM0xBqKQlWcMp8g0ZpQ"
+uri = "file://generated-artifacts/membership/musica-republica-membership-development-report.pdf"
+type = "pdf"
+title = "Updated membership development report — PDF"
+description = "Final eight-page handover for Padraig Hughes: 248 passing checks, 14 browser checks, full-trial preservation for early payments, corrected countdowns and remaining launch gates."
+logical_id = "38f4a4dc-0365-4524-ac30-6b483cd7c8b5"
+content_hash = "sha256:41665f62f4955e19d56fd4b7e20987ef834ddfa2df46c542e3d61891d32852c9"
+size = 388533
+mtime_ms = 1795418661915
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/38f4a4dc-0365-4524-ac30-6b483cd7c8b5/bd9a9a84-d82d-4131-816c-efb0f62b000c"
+storage_version_token = "1795418750410114"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "Qb5FSNV4lNkBerER5cyZ8"
+uri = "file://generated-artifacts/membership/musica-republica-membership-development-report.html"
+type = "html"
+title = "Updated membership development report — HTML"
+description = "Self-contained updated report with corrected trial scheduling, real-browser countdown verification, screenshots, evidence and outstanding EUR/payment/mobile steps."
+logical_id = "5714a753-2ba6-43b2-8468-41ae47fe0645"
+content_hash = "sha256:8fdd9d0284c1d396d6d36c1844a25e305ee8eb9799244b1210eaad90cc72a6c0"
+size = 335249
+mtime_ms = 1795418656547
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/5714a753-2ba6-43b2-8468-41ae47fe0645/848648ed-065e-4556-8bd3-841a42c09550"
+storage_version_token = "1795418750915465"
+content_type = "text/html"

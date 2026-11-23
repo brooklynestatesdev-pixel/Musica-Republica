@@ -4,9 +4,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { users, artists } from '@/lib/db/schema'
+import { users, artists, referrals } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import { toSlug, generateReferralCode } from '@/lib/utils'
+import { ensureMembership } from '@/lib/membership/store'
+import { dispatchMembershipOutbox } from '@/lib/membership/jobs'
 
 export async function POST(req: NextRequest) {
   try {
@@ -62,6 +64,9 @@ export async function POST(req: NextRequest) {
         }
 
         const referralCode = generateReferralCode(slug)
+        const suppliedRef = body.referralCode || req.cookies.get('mr_ref')?.value
+        const referrer = typeof suppliedRef === 'string' && suppliedRef.length <= 200
+          ? (await db.select().from(artists).where(eq(artists.referralCode, suppliedRef.trim())).limit(1))[0] : null
 
         const [newArtist] = await db.insert(artists).values({
           userId,
@@ -70,11 +75,17 @@ export async function POST(req: NextRequest) {
           bio: bio?.trim() || '',
           genre: genre || '',
           referralCode,
+          referredBy: referrer && referrer.userId !== userId ? referrer.id : undefined,
         }).returning()
 
         artistId = newArtist.id
         artistSlug = newArtist.slug
+        if (referrer && referrer.userId !== userId) await db.insert(referrals).values({
+          referrerArtistId: referrer.id, referredUserId: userId, referralCode: suppliedRef.trim(), status: 'registered',
+        })
       }
+      await ensureMembership(artistId!)
+      await dispatchMembershipOutbox(3, [userId])
     }
 
     return NextResponse.json({ success: true, artistId, artistSlug, redirect: role === 'artist' ? '/artist/dashboard' : '/fan/library' })

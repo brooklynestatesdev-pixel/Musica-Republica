@@ -4,7 +4,7 @@ import { tracks, artists } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
 import { notifyFollowers } from '@/lib/notifyFollowers'
 import { isEligibleTidePrice } from '@/lib/payments'
-import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { getArtistAccess, artistAccessError, memberFeatureError } from '@/lib/artist-access'
 import { blobId, publicTrack } from '@/lib/media'
 
 export const dynamic = 'force-dynamic'
@@ -62,6 +62,8 @@ export async function POST(req: NextRequest) {
   const access = await getArtistAccess()
   const denied = artistAccessError(access)
   if (denied) return denied
+  const restricted = await memberFeatureError(access.artist!.id, 'upload')
+  if (restricted) return restricted
 
   try {
     const body = await req.json()

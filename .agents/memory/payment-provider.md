@@ -39,6 +39,12 @@ The requested membership model is a seven-day free trial followed by a €10 EUR
 
 **How to apply:** Use real trial dates and prevent repeat trial resets. €10 is not £10: do not silently convert currencies or charge the monthly fee through the £25 founder link. Tide's current UK checkout is GBP-only, so EUR cash billing needs an approved compatible payment setup before activation. Do not introduce an annual plan, automatically charge anyone, or change existing artists' billing/access without an approved migration and subscription terms. Preserve accounts, music, referrals, earnings and founder evidence. Keep Tide verification manual unless a supported authenticated mechanism is connected; automatic recurring charges require appropriate consent and an approved provider mechanism.
 
+Paying early must preserve all remaining free-trial time, including when paying entirely with referral credits.
+
+**Why:** “Seven-day trial, then €10 monthly” promises the whole trial in addition to the first paid calendar month; early payment is not consent to forfeit free days.
+
+**How to apply:** Schedule the paid period after the remaining trial and any prepaid period. Keep trial countdown/access visible until its end, then transition continuously to paid coverage. A scheduled paid period is not the same as one covering today's date.
+
 Referral earnings may fund normal artists' monthly subscriptions only after the qualifying-payment, commission-availability, refund, spending and accounting rules are approved.
 
 **Why:** The latest brief requests internal subscription credits but explicitly forbids activating the old £15/£5/£2 rates or treating illustrative amounts as approved rules.

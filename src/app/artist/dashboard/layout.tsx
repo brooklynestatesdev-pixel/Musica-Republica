@@ -3,6 +3,7 @@ import Link from 'next/link'
 import NotificationBell from '@/components/NotificationBell'
 import { getArtistAccess } from '@/lib/artist-access'
 import EmailVerificationNotice from '@/components/EmailVerificationNotice'
+import MembershipSummary from '@/components/MembershipSummary'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +20,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <aside className="hidden md:block w-56 flex-shrink-0">
           <nav className="flex flex-col gap-1 sticky top-24">
             <NotificationBell />
-            <DashNav href="/artist/payment" label="Become a Founding Artist" icon={<StarIcon />} highlight />
+            {!artist.verifiedFoundingNumber && <DashNav href="/artist/payment" label="Become a Founding Artist" icon={<StarIcon />} highlight />}
+            <DashNav href="/artist/dashboard/membership" label="Manage Subscription" icon={<EarningsIcon />} />
             <DashNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
             <DashNav href="/artist/dashboard/upload" label="Upload Track" icon={<UploadIcon />} />
             <DashNav href="/artist/dashboard/earnings" label="Earnings" icon={<EarningsIcon />} />
@@ -49,9 +51,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
         <main className="flex-1 min-w-0 pb-20 md:pb-0">
           {artist.foundingArtist && !artist.verifiedFoundingNumber && <section className="card p-4 mb-5 text-sm">
-            Your historical Founding Artist registration {artist.foundingArtistNumber ? `#${artist.foundingArtistNumber}` : ''} is preserved. It is separate from verified payment membership. If you already paid, contact support to reconcile your evidence before paying again. Your regular dashboard remains free.
+            Your historical Founding Artist registration {artist.foundingArtistNumber ? `#${artist.foundingArtistNumber}` : ''} is preserved. It is separate from verified payment membership. If you already paid, contact support to reconcile your evidence before paying again. Existing access is preserved pending approved migration terms.
           </section>}
-          <EmailVerificationNotice />{children}
+          <EmailVerificationNotice /><MembershipSummary />{children}
         </main>
       </div>
     </div>

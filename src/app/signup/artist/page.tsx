@@ -150,7 +150,7 @@ function ArtistSignupForm() {
       <div className="w-full max-w-md">
         <div className="card p-8 sm:p-10">
           <h1 className="font-display font-bold text-2xl mb-1.5">Start selling your music</h1>
-          <p className="text-sm text-mr-muted mb-8">Regular artist registration and dashboard access are free. You can choose the optional £25 Founding Artist upgrade from your dashboard.</p>
+          <p className="text-sm text-mr-muted mb-8">Start with a seven-day artist trial. Normal membership is €10 per month; no automatic charge is made. Monthly EUR checkout awaits an approved payment method. Founding Artist membership is a separate one-time £25 option.</p>
 
           {(referralSource === 'url' || referralSource === 'cookie') && referralCode && (
             <div className="form-info mb-6">

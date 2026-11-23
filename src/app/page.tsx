@@ -185,7 +185,7 @@ export default function HomePage() {
               Connect Your Entire Music World In One Place.
             </p>
             <p style={{ fontSize: 'clamp(15px, 1.8vw, 18px)', color: 'rgba(255,255,255,0.72)', lineHeight: 1.6, margin: 0 }}>
-              A home for independent artists and their fans. Create a free artist account and use the regular dashboard and tools without a membership.
+              A home for independent artists and their fans. Start a seven-day artist trial, then normal membership is €10 per month. No automatic charge is made.
             </p>
           </div>
 
@@ -533,10 +533,10 @@ export default function HomePage() {
               Your Music.<br />Your Artist Page.
             </h2>
             <p style={{ fontSize: 19, color: 'rgba(255,255,255,0.9)', lineHeight: 1.72, marginBottom: 52, textShadow: '0 2px 16px rgba(0,0,0,0.9)' }}>
-              Create a free artist account to access the regular dashboard and artist tools. Founding Artist membership is an optional upgrade, not an access requirement.
+              Start a seven-day trial of the artist tools. Normal membership is €10 EUR monthly; Founding Artist membership is a separate £25 GBP one-time option.
             </p>
             <div className="mr-facts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 20, marginBottom: 48 }}>
-              {[{ stat: 'Free', label: 'Regular artist account' }, { stat: '£25', label: 'Optional founder upgrade' }, { stat: 'Manual', label: 'Tide payment verification' }].map(({ stat, label }) => (
+              {[{ stat: '7 days', label: 'Normal artist trial' }, { stat: '€10/month', label: 'Normal membership' }, { stat: '£25 once', label: 'Founding Artist membership' }].map(({ stat, label }) => (
                 <div key={label} style={{ background: 'rgba(10,5,20,0.6)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 18, padding: '28px 16px', backdropFilter: 'blur(12px)' }}>
                   <p style={{ fontSize: 48, fontWeight: 900, color: '#f59e0b', letterSpacing: '-0.03em', marginBottom: 6, lineHeight: 1 }}>{stat}</p>
                   <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.78)', fontWeight: 600 }}>{label}</p>
@@ -572,7 +572,7 @@ export default function HomePage() {
                 The First 1,000 Will Help Shape the Future of Independent Music.
               </h2>
               <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.65)', lineHeight: 1.72, marginBottom: 36 }}>
-                The optional £25 Founding Artist upgrade has no recurring billing configured and is manually verified in Tide. Regular artist accounts and tools remain free.
+                Founding Artist membership is £25 GBP once, manually verified in Tide, with no founder renewal fee. Normal membership is €10 EUR monthly after a seven-day trial. EUR checkout awaits a compatible approved payment method; existing access is preserved meanwhile.
               </p>
               <Link href="/founding-artists" style={{
                 display: 'inline-flex', alignItems: 'center', height: 56, padding: '0 36px', borderRadius: 14,
@@ -614,7 +614,7 @@ export default function HomePage() {
                 What’s Available.<br />What’s Still Planned.
               </h2>
               <p style={{ fontSize: 18, color: 'rgba(255,255,255,0.55)', maxWidth: 560, margin: '0 auto' }}>
-                Regular artist tools are free. Product workflows are being tested; future features are labelled as plans.
+                Normal membership starts with a seven-day trial, then €10 EUR per month. Payment readiness is shown in the dashboard; future features are labelled as plans.
               </p>
             </div>
           </FadeIn>
@@ -749,7 +749,7 @@ export default function HomePage() {
               The Revolution Starts<br />With The First 1,000.
             </h2>
             <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.58)', marginBottom: 44, lineHeight: 1.65 }}>
-              Connect Your Entire Music World In One Place. Artist accounts and regular dashboard tools are free; the £25 Founding Artist upgrade is optional.
+              Connect Your Entire Music World In One Place. Start a seven-day trial, then normal membership is €10 monthly. Founding Artist membership is £25 once.
             </p>
             <Link href="/founding-artists" style={{
               display: 'inline-flex', alignItems: 'center', height: 60, padding: '0 48px', borderRadius: 16,

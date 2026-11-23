@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { db } from '@/lib/db'
-import { users, artists, referrals, referralCommissions, mailingList, notifications } from '@/lib/db/schema'
+import { users, artists, referrals, mailingList, notifications } from '@/lib/db/schema'
 import { eq, count } from 'drizzle-orm'
 import { toSlug, generateReferralCode } from '@/lib/utils'
 import { randomBytes } from 'crypto'
@@ -11,10 +11,8 @@ import { sendAdminRegistrationNotification, sendWelcomeEmail } from '@/lib/email
 import { validEmail } from '@/lib/profile-validation'
 import { requestLimit } from '@/lib/request-limits'
 import { issueEmailVerification } from '@/lib/account-verification'
-
-const COMMISSION_LEVEL_1 = 1500 // £15
-const COMMISSION_LEVEL_2 = 500  // £5
-const COMMISSION_LEVEL_3 = 200  // £2
+import { ensureMembership } from '@/lib/membership/store'
+import { dispatchMembershipOutbox } from '@/lib/membership/jobs'
 
 function parseCookieHeader(cookieHeader: string, name: string): string {
   const match = cookieHeader.match(new RegExp('(?:^|;)\\s*' + name + '\\s*=\\s*([^;]+)'))
@@ -143,70 +141,21 @@ export async function POST(req: NextRequest) {
           referrerArtistId: referrerArtist.id,
           referredUserId: user.id,
           referralCode: String(referralCode).trim(),
-          status: 'completed',
+          status: 'registered',
         }).returning()
 
-
-        // Level 1 commission — £15
-        await db.insert(referralCommissions).values({
-          referralId: referral.id,
-          recipientArtistId: referrerArtist.id,
-          triggeringUserId: user.id,
-          level: 1,
-          amountPence: COMMISSION_LEVEL_1,
-          currency: 'GBP',
-          status: 'pending',
-        })
 
         // Notify L1 referrer
         await db.insert(notifications).values({
           recipientUserId: referrerArtist.userId,
           type: 'referral',
-          message: `${artistName} joined through your referral link. A proposed Level 1 reward is pending commercial approval; this is not a confirmed payout.`,
+          message: `${artistName} registered through your referral link. Registration alone earns no commission; approved rewards require a qualifying verified payment.`,
           relatedUrl: '/artist/dashboard/referrals',
         })
 
-        // Level 2 commission — £5
-        if (level2Artist && level2Artist.userId !== user.id) {
-          await db.insert(referralCommissions).values({
-            referralId: referral.id,
-            recipientArtistId: level2Artist.id,
-            triggeringUserId: user.id,
-            level: 2,
-            amountPence: COMMISSION_LEVEL_2,
-            currency: 'GBP',
-            status: 'pending',
-          })
-
-          await db.insert(notifications).values({
-            recipientUserId: level2Artist.userId,
-            type: 'referral',
-            message: `${artistName} joined your referral network. A proposed Level 2 reward is pending commercial approval; this is not a confirmed payout.`,
-            relatedUrl: '/artist/dashboard/referrals',
-          })
-        }
-
-        // Level 3 commission — £2
-        if (level3Artist && level3Artist.userId !== user.id) {
-          await db.insert(referralCommissions).values({
-            referralId: referral.id,
-            recipientArtistId: level3Artist.id,
-            triggeringUserId: user.id,
-            level: 3,
-            amountPence: COMMISSION_LEVEL_3,
-            currency: 'GBP',
-            status: 'pending',
-          })
-
-          await db.insert(notifications).values({
-            recipientUserId: level3Artist.userId,
-            type: 'referral',
-            message: `${artistName} joined your extended network. A proposed Level 3 reward is pending commercial approval; this is not a confirmed payout.`,
-            relatedUrl: '/artist/dashboard/referrals',
-          })
-        }
-
       }
+      await ensureMembership(artist.id)
+      await dispatchMembershipOutbox(3, [user.id])
     } else if (role === 'fan' && referralCode) {
       const code = String(referralCode).trim()
       const [referrerArtist] = await db.select().from(artists).where(eq(artists.referralCode, code)).limit(1)

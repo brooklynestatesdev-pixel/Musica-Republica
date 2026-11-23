@@ -37,7 +37,7 @@ export default function FoundingArtistPage() {
       <div className="card p-12 text-center max-w-lg">
         <div className="text-5xl mb-4">⭐</div>
         <h1 className="font-display font-bold text-2xl text-mr-white mb-3">Founding Artist Programme</h1>
-        <p className="text-mr-muted leading-relaxed mb-6">Your regular artist dashboard is free. Explore the optional £25 Founding Artist upgrade and current verified availability. A historical registration badge is not proof of payment.</p>
+        <p className="text-mr-muted leading-relaxed mb-6">Founding Artist membership is £25 GBP once, with no founder renewal fee. Normal membership is €10 monthly after a seven-day trial. A historical registration badge is not proof of payment; existing access and records are preserved.</p>
         <Link href="/artist/payment" className="btn-primary w-auto px-6 inline-flex">Explore the optional upgrade</Link>
       </div>
     )
@@ -58,7 +58,7 @@ export default function FoundingArtistPage() {
     { icon: '🔝', title: 'Priority Placement', desc: 'Your profile appears first in artist listings, search results, and directories.' },
     { icon: '🌟', title: 'Showcase Feature', desc: 'Featured in the Founding Artists showcase section on the platform.' },
     { icon: '⚡', title: 'Early Access Features', desc: 'First access to beta features before general release.' },
-    { icon: '💸', title: 'Referral Commissions', desc: '£15 / £5 / £2 across 3 levels when you bring artists to the platform.' },
+    { icon: '💸', title: 'Referral Commissions', desc: 'Only approved rewards from qualifying verified payments become available. Pending historical proposals are not spendable earnings.' },
     { icon: '♾️', title: 'Lifetime Recognition', desc: 'Your founding status and number are permanent — never removed.' },
   ]
 
@@ -89,9 +89,9 @@ export default function FoundingArtistPage() {
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {[
-          { label: 'Direct Referrals', value: stats.l1Referrals, sub: 'Level 1 (£15 each)', color: '#7c3aed' },
-          { label: 'L2 Referrals', value: stats.l2Referrals, sub: 'Level 2 (£5 each)', color: '#2563eb' },
-          { label: 'L3 Referrals', value: stats.l3Referrals, sub: 'Level 3 (£2 each)', color: '#0891b2' },
+          { label: 'Direct Referrals', value: stats.l1Referrals, sub: 'Historical Level 1 records', color: '#7c3aed' },
+          { label: 'L2 Referrals', value: stats.l2Referrals, sub: 'Historical Level 2 records', color: '#2563eb' },
+          { label: 'L3 Referrals', value: stats.l3Referrals, sub: 'Historical Level 3 records', color: '#0891b2' },
           { label: 'Total Commissions', value: formatPence(stats.totalCommissionsPence), sub: 'Lifetime earned', color: '#f59e0b' },
         ].map(s => (
           <div key={s.label} className="card p-5">

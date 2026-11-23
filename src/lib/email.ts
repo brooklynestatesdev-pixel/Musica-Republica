@@ -164,8 +164,8 @@ export async function sendWelcomeEmail(data: {
        You can log in to your <strong style="color:#fff">Artist Dashboard</strong> right now to set up your profile, upload music, and explore the platform while we review your application.<br><br>
        We'll be in touch once your Founding Artist status has been confirmed.`
     : isArtist
-    ? `Your artist account is live. You can now upload tracks, set your own prices, and earn 80% of every sale — directly to you.<br><br>
-       Head to your Artist Dashboard to complete your profile and upload your first track.`
+    ? `Your artist account is live with a seven-day trial. Normal membership is €10 EUR per month after the trial, subject to the approved billing and access terms shown in Manage Subscription. No automatic charge will be made.<br><br>
+       You can upload tracks and set eligible music-sale prices. Artist revenue shares and payment verification are recorded separately; this email does not promise automatic payouts. Your dashboard shows your actual trial dates and current payment readiness.`
     : `You can now browse and discover independent artists, purchase music, and build your personal library — all in one place.`
 
   const ctaUrl = data.dashboardUrl || (isArtist ? 'https://musicarepublica.com/artist/dashboard' : 'https://musicarepublica.com/browse')

@@ -62,6 +62,7 @@ export default function AdminPage() {
           </div>
           <p className="text-mr-muted text-sm">Platform overview and management.</p>
           <Link href="/admin/payments" className="inline-block mt-3 text-mr-purple-lt underline">Manage Tide checkouts and verify payments →</Link>
+          <Link href="/admin/memberships" className="block mt-3 text-mr-purple-lt underline">Memberships, referral credits and commercial approvals →</Link>
           <Link href="/admin/support" className="block mt-3 text-mr-purple-lt underline">Read saved support and privacy requests →</Link>
         </div>
 

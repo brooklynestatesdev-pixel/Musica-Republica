@@ -4,7 +4,8 @@ import { artists, users } from '@/lib/db/schema'
 import { isUuid, hasPaidArtistAccess, ARTIST_MEMBERSHIP_FEE_PENCE } from '@/lib/payments'
 import { PaymentError } from '@/lib/payment-errors'
 import { reserveTideReference } from '@/lib/tide-receipts'
-import { sendMail, escapeHtml } from '@/lib/email'
+import { queueMembershipReminders, dispatchMembershipOutbox } from '@/lib/membership/jobs'
+import { pool } from '@/lib/db'
 
 export async function submitArtistMembershipReceipt(userId: string, reference: string) {
   if (typeof reference !== 'string' || reference.trim().length < 3 || reference.trim().length > 120) {
@@ -62,10 +63,14 @@ export async function reviewArtistMembership(adminId: string, artistId: string, 
   })
   let emailSent = false
   if (result.activated && result.email) {
-    emailSent = await sendMail({
-      to: result.email, subject: 'Your Musica Republica Founding Artist membership is verified',
-      html: `<h1>Founding Artist payment verified</h1><p>${escapeHtml(result.artistName || '')}, your £25 GBP Tide payment was manually verified.</p><p>Your verified Founding Artist number is ${result.number}. Your existing account and music are unchanged. Regular artist dashboard access is free.</p><p>This is the platform's confirmation, not a replacement for your Tide payment receipt. Keep your original receipt for your records. Contact build@musicarepublica.com for support.</p>`,
-    })
+    try {
+      await queueMembershipReminders([artistId])
+      const owner = (await pool.query('SELECT user_id FROM artists WHERE id=$1', [artistId])).rows[0]
+      await dispatchMembershipOutbox(10, [owner.user_id])
+      emailSent = !!(await pool.query('SELECT email_sent_at FROM membership_outbox WHERE event_key=$1', [`founder-active:${artistId}`])).rows[0]?.email_sent_at
+    } catch {
+      console.error('Founder membership is verified; its notification will be reconciled by the reminder job.')
+    }
   }
   return { ...result, emailSent }
 }

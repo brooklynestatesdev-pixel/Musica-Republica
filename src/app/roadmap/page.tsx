@@ -19,7 +19,7 @@ const PHASES: {
       { title: 'Public information pages', detail: 'Homepage, Founding Artist information and this roadmap are present. This status applies to these public pages, not every product workflow.', status: 'live' },
       { title: 'Artist credentials and account workflows', detail: 'Beta / limited availability pending current end-to-end tests by the main team.', status: 'beta' },
       { title: 'Artist profiles and music workflows', detail: 'Beta / limited availability pending current end-to-end tests by the main team.', status: 'beta' },
-      { title: 'Optional Founding Artist upgrade', detail: 'Optional £25 Founding Artist upgrade; no recurring billing is configured. Paid founder membership is manually verified; the regular artist account and tools remain free.', status: 'beta' },
+      { title: 'Artist memberships', detail: 'Normal artists: seven-day trial then €10 EUR monthly. Founders: £25 GBP once, manually verified, with no founder renewal fee. EUR checkout needs an approved compatible method.', status: 'beta' },
       { title: 'Transaction allocation and transfers', detail: 'The current transaction rule is 80% artist / 20% platform. Payouts are not automatic; transfers are manual and no transfer timing is promised.', status: 'beta' },
       { title: 'Withdrawals and refunds', detail: 'Handled manually only. No automated withdrawal or refund workflow is claimed.', status: 'beta' },
       { title: 'Progressive Web App', detail: 'PWA source exists; installation has not been tested.', status: 'beta' },
@@ -188,7 +188,7 @@ export default function RoadmapPage() {
           marginBottom: 48,
         }}>
           <p style={{ fontSize: 22, fontWeight: 700, fontStyle: 'italic', color: 'rgba(255,255,255,0.9)', lineHeight: 1.65, margin: 0 }}>
-            A regular artist account and its standard dashboard tools are free. The optional £25 Founding Artist upgrade is manually verified in Tide; proposed benefits are not guarantees.
+            Normal membership starts with a seven-day trial, then €10 EUR monthly. Founding Artist membership is £25 GBP once, manually verified in Tide, with no founder renewal fee. Proposed benefits are not guarantees.
           </p>
         </div>
 
@@ -202,7 +202,7 @@ export default function RoadmapPage() {
         }}>
           <h3 style={{ fontSize: 26, fontWeight: 800, marginBottom: 12 }}>Want to shape what we build?</h3>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.62)', marginBottom: 32, lineHeight: 1.65 }}>
-            Choose a free artist account or read about the optional paid founder upgrade. No promotion, fee change, equity, or financial return is promised.
+            Start a seven-day artist trial or read about one-time founder membership. Existing access remains preserved until a usable payment route and migration terms are approved. No promotion, equity or financial return is promised.
           </p>
           <div className="mr-rm-cta-btns" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/founding-artists" style={{
@@ -221,7 +221,7 @@ export default function RoadmapPage() {
               border: '1.5px solid rgba(255,255,255,0.18)',
               fontSize: 16, fontWeight: 600, textDecoration: 'none',
             }}>
-              Create a free artist account
+              Start a seven-day artist trial
             </Link>
             <Link href="/about" style={{
               display: 'inline-flex', alignItems: 'center', height: 52,

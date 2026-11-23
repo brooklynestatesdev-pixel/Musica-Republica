@@ -185,7 +185,7 @@ function FoundingArtistsInner() {
             Pay With Tide
           </h2>
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.55)', lineHeight: 1.65 }}>
-            Artist accounts and dashboard tools are free. The optional £25 Founding Artist upgrade has no recurring billing configured and is manually verified by our team in Tide.
+            Founding Artist membership is £25 GBP once, with no founder renewal fee, manually verified by our team in Tide. Normal membership is separate: a seven-day trial followed by €10 EUR per month.
           </p>
         </div>
 
@@ -195,7 +195,7 @@ function FoundingArtistsInner() {
             Not Just a Platform — A Music Republic.
           </p>
           <p style={{ fontSize: 'clamp(14px,1.6vw,17px)', color: 'rgba(255,255,255,0.65)', lineHeight: 1.75, maxWidth: 520, margin: '0 auto 18px' }}>
-            Founding status is an optional community contribution. Your standard artist account and dashboard tools remain free and are never locked behind membership.
+            Founding membership has no monthly or yearly founder renewal fee. Normal membership has a seven-day trial and €10 monthly price; existing artists retain current access until a migration and usable billing route are approved.
           </p>
           <p style={{ fontSize: 'clamp(13px,1.4vw,15px)', fontWeight: 700, color: '#9d5cf7', letterSpacing: '0.05em', margin: 0 }}>
             Connect Your Entire Music World In One Place.
@@ -205,7 +205,7 @@ function FoundingArtistsInner() {
         <div className="mr-fa-form-card" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 24, padding: '48px 40px' }}>
             <h3 style={{ fontSize: 24, fontWeight: 800, marginBottom: 16 }}>Continue to payment</h3>
             <p style={{ color: 'rgba(255,255,255,0.75)', lineHeight: 1.7, marginBottom: 24 }}>
-              Sign up for a free artist account to use the regular artist dashboard and tools. If you choose the optional £25 Founding Artist upgrade, pay through Tide and submit the transaction reference for manual verification.
+              Create an artist account with a seven-day trial. If you choose £25 GBP one-time Founding Artist membership, pay through Tide and submit the transaction reference for manual verification. The founder checkout is not the €10 EUR monthly checkout.
             </p>
             <Link href="/artist/payment"
               onClick={() => trackEvent('founding_artist_payment_clicked', { provider: 'tide', source: 'founding_artists' })}

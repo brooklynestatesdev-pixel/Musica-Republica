@@ -41,7 +41,7 @@ export default function ArtistPaymentPage() {
       })
       const data = await r.json()
       if (!r.ok) throw new Error(data.error)
-      setMessage('Reference submitted. Your optional Founding Artist upgrade is pending manual verification. Your regular dashboard remains free to use.')
+      setMessage('Reference submitted. Your one-time Founding Artist membership is pending manual verification. Your existing account and music are preserved.')
       await load()
     } catch (e: any) { setError(e.message || 'Could not submit payment reference.') }
     finally { setBusy(false) }
@@ -50,8 +50,8 @@ export default function ArtistPaymentPage() {
     <main className="max-w-2xl mx-auto min-h-screen px-5 pt-12 pb-28">
       <section className="card p-6 sm:p-9 space-y-5">
         <h1 className="text-3xl font-bold">Become a Founding Artist</h1>
-        <p className="text-mr-muted">Regular artist registration, dashboard access and uploads are free. This £25 upgrade is optional and uses your existing account.</p>
-        <Link href="/artist/dashboard" className="btn-secondary block text-center">Continue to my free artist dashboard</Link>
+        <p className="text-mr-muted">Founding Artist membership is £25 GBP once, with no founder renewal fee, and uses your existing account. It is separate from normal membership (€10 monthly after a seven-day trial).</p>
+        <Link href="/artist/dashboard/membership" className="btn-secondary block text-center">Manage my membership</Link>
         <p className="text-sm text-mr-muted">Proposed benefits include founder recognition, feedback opportunities and access to selected future tools. Benefits and membership terms require founder confirmation; promotional placement, income, equity and returns are not guaranteed. No recurring billing is configured.</p>
         <Link href="/founding-artists" className="underline text-sm">Read the proposed Founding Artist benefits</Link>
         {error && <p role="alert" className="text-red-300">{error}</p>}

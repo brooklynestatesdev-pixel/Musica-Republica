@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { pool } from '@/lib/db'
-import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { getArtistAccess, artistAccessError, memberFeatureError } from '@/lib/artist-access'
 import { createAudioPreview } from '@/lib/audio-preview'
 
 export const dynamic = 'force-dynamic'
@@ -17,6 +17,8 @@ export async function POST(req: NextRequest) {
   const access = await getArtistAccess()
   const denied = artistAccessError(access)
   if (denied) return denied
+  const restricted = await memberFeatureError(access.artist!.id, 'upload')
+  if (restricted) return restricted
   try {
     const form = await req.formData()
     const file = form.get('file')

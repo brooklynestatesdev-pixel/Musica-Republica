@@ -1,4 +1,5 @@
 import { Pool } from 'pg'
+import { membershipSchemaSql } from '../membership/schema'
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -488,6 +489,7 @@ async function migrate() {
         created_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
     `)
+    await client.query(membershipSchemaSql)
     console.log('Migration complete')
   } catch (err) {
     console.error('Migration error:', err)

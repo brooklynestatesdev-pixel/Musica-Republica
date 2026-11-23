@@ -3,7 +3,7 @@ import { db } from '@/lib/db'
 import { announcements } from '@/lib/db/schema'
 import { eq, desc } from 'drizzle-orm'
 import { notifyFollowers } from '@/lib/notifyFollowers'
-import { getArtistAccess, artistAccessError } from '@/lib/artist-access'
+import { getArtistAccess, artistAccessError, memberFeatureError } from '@/lib/artist-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,6 +27,8 @@ export async function POST(req: NextRequest) {
   const access = await getArtistAccess()
   const denied = artistAccessError(access)
   if (denied) return denied
+  const restricted = await memberFeatureError(access.artist!.id, 'announcements')
+  if (restricted) return restricted
   const artist = access.artist!
 
   const { content } = await req.json()

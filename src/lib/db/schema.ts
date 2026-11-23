@@ -41,6 +41,7 @@ export const artists = pgTable('artists', {
   membershipVerifiedBy: uuid('membership_verified_by').references(() => users.id),
   membershipVerifiedAt: timestamp('membership_verified_at'),
   verifiedFoundingNumber: integer('verified_founding_number'),
+  membershipCohort: text('membership_cohort').notNull().default('new'),
   stripeConnectAccountId: text('stripe_connect_account_id').default(''),
   stripeConnectOnboarded: boolean('stripe_connect_onboarded').notNull().default(false),
   // Founding Artist Programme
