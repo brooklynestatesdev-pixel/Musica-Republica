@@ -33,8 +33,8 @@ Use eligible GBP pricing for Tide music sales, not flexible USD checkout.
 
 **How to apply:** New tracks and explicitly repriced tracks must use eligible GBP amounts. Preserve historical USD amounts and earnings; do not merely relabel them as GBP or silently exchange currencies. A track needs its own price-matched, reusable Tide checkout, and manual verification before fulfillment; the membership link must never be used as a generic variable-price checkout.
 
-Artists must not have dashboard access until they pay. This applies to existing accounts too; do not grandfather accounts using a role or founder badge as payment evidence.
+Regular artist registration and dashboard access are free. The £25 payment is for an optional Founding Artist upgrade, not ordinary artist access.
 
-**Why:** The user explicitly required, “artists must not have dashboard access until they pay.”
+**Why:** On 2026-11-23 the user explicitly confirmed “Free dashboard, paid founder upgrade,” superseding the earlier requirement to block all unpaid artists.
 
-**How to apply:** Require verified membership payment for artist pages and management actions. Preserve accounts and music while access is locked. A redirect, receipt submission or client-controlled status must never grant access. Tide payment confirmation remains manual unless a supported, trusted provider confirmation mechanism is connected.
+**How to apply:** Preserve artist authentication and ownership checks, but do not require payment for ordinary artist pages, uploads or management. Require verified payment only for the optional Founding Artist upgrade; never use a role or existing founder badge as proof of payment. Preserve past payment evidence and all accounts/music. Do not configure recurring billing without confirming the payment frequency. Tide payment confirmation remains manual unless a supported, trusted provider confirmation mechanism is connected.

@@ -3,4 +3,4 @@
 - [Dashboard layout auth pattern](dashboard-auth.md) — layout.tsx uses getServerSession + redirect; pages are 'use client' with useEffect fetch to /api/artist/me.
 - [Follow & Share system](follow-share.md) — follows table (fan_user_id+artist_id UNIQUE) already in schema/migrate; notifyFollowers() helper in src/lib/notifyFollowers.ts used by track upload, profile PATCH, and announcements POST.
 - [Mail peer compatibility](mail-peer-compatibility.md) — preserve the scoped NextAuth mail peer override; avoid global force/legacy-peer-deps settings.
-- [Payment provider direction](payment-provider.md) — Tide only, eligible GBP song prices, and no artist dashboard access until membership payment is verified.
+- [Payment provider direction](payment-provider.md) — Tide only; regular artist dashboards are free, £25 founder upgrade is optional, and song prices use eligible GBP amounts.
