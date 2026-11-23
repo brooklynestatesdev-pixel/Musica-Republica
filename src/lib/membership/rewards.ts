@@ -1,9 +1,11 @@
 import { PaymentError } from '@/lib/payment-errors'
 import { admin, available, config, ensureTx, event, financial, ledger, message, type Tx } from './store'
 import type { Settings } from './domain'
+import { unwindUnspentConversions } from './conversion'
 
 export async function qualify(tx: Tx, sourceArtistId: string, sourceKey: string, kind: 'monthly'|'founder', currency: string, cash: number, version: {id:string|null;settings:Settings}) {
   if (cash <= 0) return // Internal credit spending is not new external revenue.
+  if((await tx.query('SELECT 1 FROM membership_referral_reversals WHERE source_key=$1',[sourceKey])).rows.length) return
   const source = (await tx.query('SELECT * FROM artists WHERE id=$1',[sourceArtistId])).rows[0]
   if (!source?.referred_by || source.referred_by===sourceArtistId) return
   const ref = (await tx.query('SELECT * FROM referrals WHERE referred_user_id=$1 AND referrer_artist_id=$2 ORDER BY created_at LIMIT 1',[source.user_id,source.referred_by])).rows[0]
@@ -38,7 +40,7 @@ export async function reconcileReferralStatus(tx:Tx,artistId:string){
   const paid=(await tx.query("SELECT settings,cash_minor FROM membership_invoices WHERE artist_id=$1 AND status='completed' AND cash_minor>0",[artistId])).rows
   const eligible=(s:Settings,kind:string,currency:string,cash:number)=>s.referral.enabled&&s.referral.accountingApproved&&s.referral.rules.some(r=>r.kind===kind&&r.currency===currency&&cash>=r.minimumCashMinor)
   let qualifies=paid.some(p=>eligible(p.settings,'monthly','EUR',p.cash_minor))
-  if(a.membership_payment_status==='paid'&&a.membership_verified_at&&a.membership_verified_by){
+  if(a.membership_payment_status==='paid'&&a.membership_verified_at&&a.membership_verified_by&&!(await tx.query('SELECT 1 FROM membership_referral_reversals WHERE source_key=$1',[`founder:${artistId}`])).rows.length){
     const m=await ensureTx(tx,artistId)
     const version=(await tx.query('SELECT settings FROM membership_config_versions WHERE scope=$1 AND created_at<=$2 ORDER BY id DESC LIMIT 1',[m.config_scope,a.membership_verified_at])).rows[0]
     qualifies ||= !!version&&eligible(version.settings,'founder','GBP',2500)
@@ -81,6 +83,7 @@ export async function reverseRewards(tx:Tx,sourceKey:string,actorId:string){
       if(submitted.length) throw new PaymentError('Review the referrer’s submitted split payment before recording this reversal; no changes were made.',409)
       const open=(await tx.query("SELECT * FROM membership_invoices WHERE artist_id=$1 AND status='pending' AND credit_minor>0",[r.artist_id])).rows
       for(const inv of open) await releaseInvoice(tx,inv,'cancelled')
+      if(r.currency==='GBP') await unwindUnspentConversions(tx,r.artist_id,r.amount_minor,actorId)
       const unspent=Math.min(r.amount_minor,await available(tx,r.artist_id,r.currency))
       await ledger(tx,r.artist_id,r.currency,-unspent,'commission_reversed',`reverse:${r.id}`,null,r.id)
       await tx.query('INSERT INTO membership_credit_recovery(reward_id,artist_id,currency,outstanding_minor) VALUES($1,$2,$3,$4)',[r.id,r.artist_id,r.currency,r.amount_minor-unspent])
@@ -88,6 +91,6 @@ export async function reverseRewards(tx:Tx,sourceKey:string,actorId:string){
     await tx.query("UPDATE membership_rewards SET status='reversed' WHERE id=$1",[r.id])
     await event(tx,r.artist_id,actorId,'commission_reversed',{rewardId:r.id,sourceKey})
     const owner=(await tx.query('SELECT user_id FROM artists WHERE id=$1',[r.artist_id])).rows[0]
-    await message(tx,owner.user_id,`reversed:${r.id}`,'Referral payment reversed','The qualifying payment for a referral commission was reversed. Unspent credit was removed; any already-used portion is recorded for recovery. Check your ledger. Your music has not been deleted.')
+    await message(tx,owner.user_id,`reversed:${r.id}`,'Referral payment reversed','The qualifying payment for a referral commission was reversed. Unspent credit was removed; any already-used or converted portion is recorded for recovery and further spending is held until resolved. Check your ledger. Your music has not been deleted.')
   }
 }

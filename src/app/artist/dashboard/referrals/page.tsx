@@ -1,10 +1,12 @@
 'use client'
+import CreditConversion from '@/components/CreditConversion'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 export const dynamic = 'force-dynamic'
 
 type ReferralData = {
+  programme?: { enabled:boolean; conversionEnabled:boolean }
   artist: { name: string; slug: string; referralCode: string; legacyFounder: boolean; founderVerified: boolean; founderNumber: number | null }
   balances: { currency: string; availableMinor: number; pendingMinor: number; usedMinor: number; withdrawnMinor: number; recoveryMinor: number }[]
   rewards: { id: number; level: number; currency: string; amount_minor: number; status: string; available_after: string | null; created_at: string }[]
@@ -65,6 +67,7 @@ export default function ReferralsPage() {
         <h1 className="section-title mt-1">Referrals</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mr-muted">Invite independent artists into the community. Qualification and credit are recorded only when the approved rules and verification steps are complete.</p>
       </header>
+      <CreditConversion onConverted={load} />
 
       <section className="card overflow-hidden">
         <div className="grid lg:grid-cols-[1fr_0.72fr]">
@@ -103,7 +106,7 @@ export default function ReferralsPage() {
                 <span className="text-mr-muted">Withdrawn</span><span className="text-right">{money(item?.withdrawnMinor ?? 0, currency)}</span>
                 <span className="text-mr-muted">Recovery balance</span><span className="text-right">{money(item?.recoveryMinor ?? 0, currency)}</span>
               </div>
-              {currency === 'GBP' && <p className="mt-4 text-xs leading-relaxed text-amber-200">GBP credit is separate from EUR membership credit and cannot be applied to monthly fees. Withdrawals are not currently implemented or approved.</p>}
+              {currency === 'GBP' && <p className="mt-4 text-xs leading-relaxed text-amber-200">{data.programme?.conversionEnabled?'Approved GBP credit can be converted to EUR using a displayed quote before confirmation.':'GBP credit stays separate until quoted conversion is enabled.'} Withdrawals are not implemented or approved.</p>}
             </article>
           })}
         </div>
@@ -134,7 +137,7 @@ export default function ReferralsPage() {
         </article>)}</div> : <Empty title="The credit ledger is empty" detail="Verified credit movements will be itemised here. Balances in EUR and GBP remain separate." />)}
 
         {tab === 'legacy' && <div className="space-y-4">
-          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 text-sm leading-relaxed text-amber-100">Preserved historical records only. These entries may reflect old proposals or pending records; they are not current rates, guaranteed earnings, spendable balance or payout authorization. The former £15 / £5 / £2 promises are not active terms.</div>
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4 text-sm leading-relaxed text-amber-100">Preserved historical records are not automatically spendable or payout authorization. {data.programme?.enabled?'The approved paid-founder programme pays £15 / £5 / £2 GBP once after verified qualification and commission approval. Historical rows require individual evidence review.':'Programme activation and individual payment evidence are required before old records become eligible credit.'}</div>
           {data.referrals.history.length ? <div className="space-y-2"><h3 className="font-semibold">Artist referral history</h3>{data.referrals.history.map(referral => <article key={referral.id} className="card flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{referral.artist_name || 'Artist record'}</p><p className="mt-1 text-xs text-mr-muted">Referral #{referral.id} · {date(referral.created_at)}</p></div><span className="badge" style={{ background: 'rgba(148,163,184,.1)', color: '#cbd5e1' }}>{referral.status.replaceAll('_', ' ')}</span></article>)}</div> : <Empty title="No preserved artist referrals" detail="New referrals and their qualification state will be listed here." />}
           {data.legacy.commissions.length ? <div className="space-y-2"><h3 className="font-semibold">Legacy commission records</h3>{data.legacy.commissions.map(item => <article key={item.id} className="card flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">Legacy level {item.level} record <span className="text-xs font-normal text-mr-muted">#{item.id}</span></p><p className="mt-1 text-xs text-mr-muted">{date(item.created_at)} · Historical status: {item.status}</p></div><span className="font-mono text-sm">{money(item.amount_pence, item.currency)}</span></article>)}</div> : <Empty title="No legacy commissions" detail="Old commission records, if any, remain separate from verified current rewards." />}
         </div>}

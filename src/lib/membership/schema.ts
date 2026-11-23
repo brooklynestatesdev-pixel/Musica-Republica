@@ -69,4 +69,24 @@ CREATE INDEX IF NOT EXISTS membership_rewards_artist ON membership_rewards(artis
 CREATE INDEX IF NOT EXISTS membership_outbox_due ON membership_outbox(next_attempt_at) WHERE email_sent_at IS NULL;
 ALTER TABLE membership_outbox ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ;
 ALTER TABLE membership_credit_ledger ADD COLUMN IF NOT EXISTS detail JSONB NOT NULL DEFAULT '{}';
+CREATE TABLE IF NOT EXISTS membership_fx_quotes (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(), artist_id UUID NOT NULL REFERENCES artists(id),
+ config_version BIGINT NOT NULL REFERENCES membership_config_versions(id),
+ gbp_minor INTEGER NOT NULL CHECK(gbp_minor>0), eur_minor INTEGER NOT NULL CHECK(eur_minor>0),
+ rate TEXT NOT NULL, rate_date TEXT NOT NULL, source TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT 'quoted' CHECK(status IN ('quoted','consumed','reversed')),
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NOT NULL,
+ consumed_at TIMESTAMPTZ, reversed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS membership_fx_artist ON membership_fx_quotes(artist_id,created_at);
+CREATE TABLE IF NOT EXISTS membership_referral_reversals (
+ source_key TEXT PRIMARY KEY, actor_id UUID NOT NULL REFERENCES users(id),
+ reason TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS membership_legacy_reviews (
+ legacy_commission_id UUID PRIMARY KEY REFERENCES referral_commissions(id),
+ reward_id UUID NOT NULL UNIQUE REFERENCES membership_rewards(id),
+ actor_id UUID NOT NULL REFERENCES users(id), reason TEXT NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 `;

@@ -1,4 +1,5 @@
 'use client'
+import AdminCreditConversions from '@/components/AdminCreditConversions'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Settings } from '@/lib/membership/domain'
@@ -111,6 +112,7 @@ export default function AdminMembershipsPage() {
         <h1 className="section-title mt-2">Membership operations</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mr-muted">Review invoices and rewards deliberately. Approvals record independently verified payments; they do not contact a payment provider. Notifications are queued, and the explicit outbox action can send email. No production reminder schedule is installed by this screen.</p>
       </header>
+      <AdminCreditConversions />
 
       {(actionError || error) && <p className="form-error" role="alert">{actionError || error}</p>}
       {message && <p className="form-success" role="status">{message}</p>}

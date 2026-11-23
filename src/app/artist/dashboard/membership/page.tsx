@@ -1,4 +1,5 @@
 'use client'
+import CreditConversion from '@/components/CreditConversion'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -138,6 +139,7 @@ export default function MembershipPage() {
         <h1 className="section-title mt-1">Membership</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mr-muted">A clear view of your access, referral credit and payment record. Monthly membership is separate from the one-time founding artist programme.</p>
       </header>
+      <CreditConversion onConverted={load} />
 
       <section className="card overflow-hidden">
         <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
@@ -182,7 +184,7 @@ export default function MembershipPage() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-mr-purple-lt">Referral credit</p>
               <h2 id="credit-title" className="mt-1 font-display text-2xl font-bold">Apply verified EUR credit</h2>
-              <p className="mt-2 text-sm leading-relaxed text-mr-muted">Only available EUR credit can reduce this €10 invoice. GBP balances, pending rewards and historical proposals are never spendable here.</p>
+              <p className="mt-2 text-sm leading-relaxed text-mr-muted">Only available EUR credit can reduce this €10 invoice. Convert approved GBP credit above first; pending rewards and unverified historical records are not spendable.</p>
               <div className="mt-5 space-y-2">
                 {['EUR', 'GBP'].map(currency => {
                   const balance = data.balances.find(item => item.currency === currency)

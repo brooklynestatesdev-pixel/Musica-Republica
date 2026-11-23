@@ -1,3 +1,19 @@
+# Approved founder credits and quoted GBP-to-EUR conversion
+
+The owner approved £15 / £5 / £2 GBP once per genuinely verified £25 paid-founder referral, and conversion of approved GBP internal credit into EUR subscription credit. Do not award these rates on €10 monthly renewals or merely on registration.
+
+The workspace-operator command `npm run membership:activate-founder-credits -- --confirm-project-owner-approval` records the owner's instruction with a NULL application actor (not an invented admin identity), appends a version and audit event, and leaves external checkout/access-enforcement settings unchanged. It is idempotent. It targets the **current workspace database**; execution is not proof of a production deployment. Do not run it without the owner's instruction.
+
+Artists can request a ten-minute server quote in Membership or Referrals. Reference data comes from Frankfurter's commercially available ECB daily-rate API, not an executable bank exchange. The date/source, exact GBP debit, EUR credit, expiry, zero added fee, and downward cent rounding are shown before confirmation. Stale data (over seven calendar days), outages, changed terms, insufficient credit, unapproved balances and recovery holds fail without a financial debit. Confirmation posts both currencies in one locked transaction. Replay cannot spend twice.
+
+Admin Memberships provides individual historical-commission review and recording of independently verified founder-funding reversals. A pending historical row alone is never payment proof. Reconciliation preserves the original row and links it to the existing/new unique paid-founder reward; it cannot grant the same underlying reward twice. Review requires a real DB-authorised admin, explicit evidence confirmation and a recorded reason. There is no blanket historical approval.
+
+Recording a funding reversal **does not execute a bank refund or revoke founder recognition**. It reverses the qualifying commissions, unwinds entirely unspent conversions, and places already-used/part-used converted funding into original-GBP recovery. All further conversion and subscription-credit spending is held while recovery remains; subsequent approved GBP rewards repay recovery before becoming newly available. Retained EUR credit is not spendable until its GBP funding is replenished. Original ledger entries and quote evidence are preserved.
+
+The personal history download includes all currency entries, conversion records and legacy-review links, beyond recent-screen limits. No cash withdrawal, USD/EUR Tide checkout, automatic debit or automatic email schedule is enabled by this feature. A genuine EUR cash-checkout connection remains separate.
+
+Regression: `npm run test:credit-conversion` uses isolated synthetic accounts/configuration, seven real Chromium UI checks, and no real bank charge/refund or email delivery. Never enable live financial settings just to satisfy a test.
+
 # Membership billing and referral operations
 
 ## Current release defaults

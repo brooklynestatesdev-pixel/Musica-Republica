@@ -40,6 +40,7 @@ export async function membershipSnapshot(userId:string,asOf:Date=new Date()){
       balances,invoices,rewards,ledger:entries,
       referrals:{totalArtists:history.length,pending:history.filter(r=>r.status!=='qualified_paid').length,qualified:history.filter(r=>r.status==='qualified_paid').length,history},
       legacy:{commissions:legacy},
+      programme:{enabled:cfg.settings.referral.enabled,rules:cfg.settings.referral.rules,conversionEnabled:!!cfg.settings.conversion?.enabled,cashWithdrawals:false},
     }
   })
 }
@@ -60,6 +61,8 @@ export async function exportMembershipHistory(userId:string){
       invoices:(await tx.query('SELECT * FROM membership_invoices WHERE artist_id=$1 ORDER BY created_at',[a.id])).rows,
       rewards:(await tx.query('SELECT * FROM membership_rewards WHERE artist_id=$1 ORDER BY created_at',[a.id])).rows,
       ledger:(await tx.query('SELECT * FROM membership_credit_ledger WHERE artist_id=$1 ORDER BY created_at',[a.id])).rows,
+      conversions:(await tx.query('SELECT * FROM membership_fx_quotes WHERE artist_id=$1 ORDER BY created_at',[a.id])).rows,
+      legacyReviews:(await tx.query('SELECT r.* FROM membership_legacy_reviews r JOIN membership_rewards w ON w.id=r.reward_id WHERE w.artist_id=$1',[a.id])).rows,
       legacyCommissions:(await tx.query('SELECT id,level,amount_pence,currency,status,created_at,paid_at FROM referral_commissions WHERE recipient_artist_id=$1 ORDER BY created_at',[a.id])).rows}
   })
 }
@@ -80,6 +83,14 @@ export async function adminSnapshot(actorId:string){
       versions:(await tx.query("SELECT id,reason,created_at,approved_by FROM membership_config_versions WHERE scope='live' ORDER BY id DESC LIMIT 30")).rows,
       invoices:(await tx.query('SELECT i.*,a.artist_name FROM membership_invoices i JOIN artists a ON a.id=i.artist_id ORDER BY i.created_at DESC LIMIT 200')).rows,
       rewards:(await tx.query('SELECT r.*,a.artist_name FROM membership_rewards r JOIN artists a ON a.id=r.artist_id ORDER BY r.created_at DESC LIMIT 200')).rows,
+      conversions:(await tx.query("SELECT q.*,a.artist_name,CASE WHEN q.status='quoted' AND q.expires_at<=now() THEN 'expired' ELSE q.status END AS status FROM membership_fx_quotes q JOIN artists a ON a.id=q.artist_id ORDER BY q.created_at DESC LIMIT 100")).rows,
+      legacyCommissions:(await tx.query(`SELECT c.id,c.level,c.amount_pence,c.currency,c.created_at,a.artist_name,s.id AS source_artist_id,s.artist_name AS source_artist_name,
+        (s.membership_payment_status='paid' AND s.membership_verified_at IS NOT NULL AND s.membership_verified_by IS NOT NULL AND s.membership_receipt_reference IS NOT NULL
+         AND NOT EXISTS(SELECT 1 FROM membership_referral_reversals v WHERE v.source_key='founder:'||s.id::text)) AS source_verified
+        FROM referral_commissions c JOIN artists a ON a.id=c.recipient_artist_id LEFT JOIN artists s ON s.user_id=c.triggering_user_id
+        WHERE c.status='pending' AND NOT EXISTS(SELECT 1 FROM membership_legacy_reviews r WHERE r.legacy_commission_id=c.id)
+        ORDER BY c.created_at DESC LIMIT 100`)).rows,
+      fundingReversals:(await tx.query('SELECT * FROM membership_referral_reversals ORDER BY created_at DESC LIMIT 100')).rows,
       recoveries:(await tx.query('SELECT d.*,a.artist_name FROM membership_credit_recovery d JOIN artists a ON a.id=d.artist_id WHERE d.outstanding_minor>0')).rows,
       delivery:(await tx.query('SELECT count(*) FILTER(WHERE email_sent_at IS NULL AND cancelled_at IS NULL)::integer AS pending,count(*) FILTER(WHERE email_sent_at IS NULL AND cancelled_at IS NULL AND attempts>0)::integer AS failed FROM membership_outbox')).rows[0],
       events:(await tx.query('SELECT * FROM membership_events ORDER BY created_at DESC LIMIT 100')).rows}

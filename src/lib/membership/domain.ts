@@ -3,6 +3,7 @@ import { PaymentError } from '@/lib/payment-errors'
 export const MONTHLY_AMOUNT_MINOR = 1000
 export const MONTHLY_CURRENCY = 'EUR'
 export type Settings = {
+  conversion?: { enabled: boolean }
   terms: string
   creditsApproved: boolean
   enforcement: { newArtists: boolean; existingArtists: boolean; features: string[] }
@@ -10,6 +11,7 @@ export type Settings = {
   referral: { enabled: boolean; accountingApproved: boolean; rules: { kind: 'monthly' | 'founder'; currency: 'EUR' | 'GBP'; rates: number[]; holdDays: number; minimumCashMinor: number; recurring: boolean }[] }
 }
 export const defaultSettings: Settings = {
+  conversion: { enabled: false },
   terms: '', creditsApproved: false,
   enforcement: { newArtists: false, existingArtists: false, features: [] },
   checkout: { enabled: false, provider: 'tide', currency: 'GBP', minimumMinor: 500, approval: '', links: [] },
@@ -29,6 +31,8 @@ export function monthlyEnd(start: Date, anchor: number): Date {
 }
 export function validateSettings(input: unknown): Settings {
   const s = input as Settings
+  if(s?.conversion!==undefined && typeof s.conversion?.enabled!=='boolean') throw new PaymentError('Invalid credit-conversion approval.')
+  if(s?.conversion?.enabled && !s.creditsApproved) throw new PaymentError('Approve internal credits before enabling conversion.')
   if (!s || typeof s.terms !== 'string' || s.terms.length > 300 || typeof s.creditsApproved !== 'boolean' ||
       typeof s.enforcement?.newArtists !== 'boolean' || typeof s.enforcement.existingArtists !== 'boolean' ||
       !Array.isArray(s.enforcement.features) || s.enforcement.features.some(f => !['upload','profile','announcements'].includes(f)) ||
