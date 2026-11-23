@@ -45,8 +45,8 @@ Paying early must preserve all remaining free-trial time, including when paying 
 
 **How to apply:** Schedule the paid period after the remaining trial and any prepaid period. Keep trial countdown/access visible until its end, then transition continuously to paid coverage. A scheduled paid period is not the same as one covering today's date.
 
-Referral earnings may fund normal artists' monthly subscriptions only after the qualifying-payment, commission-availability, refund, spending and accounting rules are approved.
+The user approved making referral commissions spendable and clarified that the rates had already been supplied: Level 1 £15, Level 2 £5, Level 3 £2, all GBP, tied to a verified paid Founding Artist membership.
 
-**Why:** The latest brief requests internal subscription credits but explicitly forbids activating the old £15/£5/£2 rates or treating illustrative amounts as approved rules.
+**Why:** The earlier Founding Artist referral brief explicitly lists these three amounts and requires successful payment before commission eligibility. After approving spendable earnings, the user said to check the previously provided rules rather than ask for the amounts again. The older £30/Stripe payment instructions were superseded by £25 once through Tide; do not restore them.
 
-**How to apply:** Preserve historical records; never make pending or unapproved commissions spendable. Separate internal credits from cash payouts and genuine external Tide payments, and do not fabricate provider transactions for credit-funded renewals.
+**How to apply:** Reuse the supplied GBP amounts and verified paid-founder trigger without asking for those again. This is a one-time reward for a one-time founder payment, not an approved £22 reward on every €10 normal monthly renewal. Record commissions/notifications after verified payment, not trial registration. Any missing availability/refund/accounting terms and permission to use GBP credits against EUR fees are separate from the known rates; never silently convert currencies. Preserve historical records and verify each qualifying payment rather than treating an old pending row as proof. Cash payouts remain separate and unapproved; do not fabricate provider transactions for credit-funded renewals.
