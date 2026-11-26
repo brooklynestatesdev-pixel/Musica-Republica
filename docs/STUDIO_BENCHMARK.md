@@ -2,6 +2,8 @@
 
 Date: 2026-11-26. Owner authorized this local test after the audit.
 
+Follow-up: the 15/30-second, three-format repeated tests and failure cleanup results are in `STUDIO_CAPACITY_REPORT.md`. Measurements below preserve the original five-second run.
+
 ## Result
 
 **PASS for this local feasibility test.** A real 5-second MP4 was rendered with Skia Canvas and FFmpeg. This is not a completed Video Studio or certification of production capacity.

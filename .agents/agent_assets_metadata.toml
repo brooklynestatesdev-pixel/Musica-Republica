@@ -70,3 +70,45 @@ mtime_ms = 1795673686708
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/841da5fb-43b3-4b1d-962a-7b22f61cea79/618eb35a-e926-4968-a3da-ee51c8bf7036"
 storage_version_token = "1795673763473995"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "-GvC9-j9yzwXC8MCtnlf_"
+uri = "file://generated-artifacts/studio-benchmark/portrait-15s-run1/musica-studio-benchmark.mp4"
+type = "video"
+title = "15-second portrait video — completed test"
+description = "Actual rendered 720×1280 MP4 with synthetic test audio. This format has passed duration, codec and full-decoding checks."
+logical_id = "90093ba9-0448-4d01-9e5d-0dfa560db21b"
+content_hash = "sha256:3e4425eb6fec631ce50c9cc46fd82f0538a896293162dab9722904cc0c8d7685"
+size = 4575143
+mtime_ms = 1795674828949
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/90093ba9-0448-4d01-9e5d-0dfa560db21b/e8b3f87c-b18e-4bf7-b9ac-b6e087e2938f"
+storage_version_token = "1795674883933255"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "Ac-mfPjUj9rTb0qIP61BM"
+uri = "file://generated-artifacts/studio-benchmark/landscape-30s-run1/musica-studio-benchmark.mp4"
+type = "video"
+title = "30-second landscape rendering test"
+description = "Real 1280×720 animated MP4 with synthetic test audio. Rendered in 8.94 seconds and passed codec, duration and complete decoding checks."
+logical_id = "da1a6324-827a-49d6-8232-b7e3e21b8225"
+content_hash = "sha256:8d08764aea3347bcc6a809279f03340a99fce708b9ac0ec995b90430e0f88f1b"
+size = 10138528
+mtime_ms = 1795674851776
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/da1a6324-827a-49d6-8232-b7e3e21b8225/d5d000e4-f92a-42a0-a838-6aad944a799b"
+storage_version_token = "1795674947535270"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "COgnj-3PHNcCUuuaYvCSR"
+uri = "file://generated-artifacts/studio-benchmark/portrait-30s-run1/musica-studio-benchmark.mp4"
+type = "video"
+title = "30-second portrait rendering test"
+description = "Real 720×1280 animated MP4 with synthetic test audio. Rendered in 8.83 seconds and passed codec, duration and complete decoding checks."
+logical_id = "9164af1b-a4ec-4247-b6c7-214c5b6a1929"
+content_hash = "sha256:39b0083f3edd97cb3bbb3a7f5d8d9e57ff0cd4e2a6036b134588385f385a1cef"
+size = 9117190
+mtime_ms = 1795674873840
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/9164af1b-a4ec-4247-b6c7-214c5b6a1929/b2f16f3e-fd44-4446-8929-97d8713703ce"
+storage_version_token = "1795674948432624"
+content_type = "video/mp4"
