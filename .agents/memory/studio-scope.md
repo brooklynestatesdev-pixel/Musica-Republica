@@ -3,7 +3,7 @@ name: Video Studio scope constraints
 description: Owner's restrictions on the procedural music video Studio and staged approval.
 ---
 
-The owner wants Musica AI Video Studio to produce real procedural, music-synchronised MP4s using local open-source software, not paid external AI APIs. Preserve existing accounts, music, memberships, trials, founders, referrals and Tide payments; no new charges or publishing without approval.
+The owner wants Musica AI Video Studio to produce real procedural, music-synchronised videos, not paid external AI footage. Preserve existing accounts, music, memberships, trials, founders, referrals and Tide payments; no new charges or publishing without approval.
 
 **Why:** These are explicit constraints in the owner's Studio master brief.
 
@@ -14,3 +14,15 @@ The owner separately approved building and testing the development creation flow
 **Why:** The owner wanted a working preview rather than waiting for hosting decisions.
 
 **How to apply:** Keep development-only persistence and queue limitations explicit; do not represent the local development flow as full completion of the original production architecture.
+
+The owner subsequently chose **device-based video creation** for the live website, after being told it avoids new paid rendering/storage services, requires keeping the page open, may export WebM rather than MP4, and does not permanently save videos to their online account.
+
+**Why:** The owner asked for a free way to make the Studio available live and approved these trade-offs instead of paid production hosting.
+
+**How to apply:** Treat device-based creation as the current delivery direction. Do not provision paid workers/storage or promise universal MP4/cloud history. Existing website hosting costs still apply; publication is a separate final user action after release checks pass.
+
+Browser-export acceptance must inspect the first audio timestamp and audible source, not just file existence, track presence or aligned stream end times.
+
+**Why:** Real browser recordings produced valid downloadable files with a silent lead-in even when the audio/video ends were aligned; multiple startup approaches did not remove it.
+
+**How to apply:** Require a genuine browser export and packet/decoding evidence before calling the device exporter release-ready. Keep timing failures visible rather than relaxing the test.

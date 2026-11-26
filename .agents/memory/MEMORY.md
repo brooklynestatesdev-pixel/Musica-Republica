@@ -5,4 +5,4 @@
 - [Controlled browser inputs](browser-test-interactions.md) — verify actual input values and native validity; headless insertion may append despite select-all shortcuts.
 - [Existing mobile apps](existing-mobile-apps.md) — the user confirms Android and iOS are published; iOS work is an update/redeployment, not a new app.
 - [Founding Artist messaging](founder-messaging.md) — owner confirmed 150 paid founders; report separately from account verification and remove “optional” from founder membership copy.
-- [Video Studio constraints](studio-scope.md) — local procedural MP4s, no paid AI APIs or billing changes, and staged approval before advanced phases.
+- [Video Studio constraints](studio-scope.md) — owner chose device-based creation without new paid services; WebM/no cloud history accepted; preserve billing and require verified exports before release.

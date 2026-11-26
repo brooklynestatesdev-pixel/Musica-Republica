@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -p 5000",
     "studio:worker": "node -r esbuild-register scripts/studio-worker.ts",
-    "test:studio": "node -r esbuild-register scripts/test-studio-dev.ts",
+    "test:studio": "node -r esbuild-register scripts/test-studio-device.ts",
+    "test:studio:worker": "node -r esbuild-register scripts/test-studio-dev.ts",
     "build": "next build",
     "start": "next start -p 5000",
     "prestart": "npm run db:migrate",

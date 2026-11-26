@@ -89,9 +89,8 @@ async function main() {
     await download.body?.cancel()
     const relogged = new Client(); await relogged.login(emails[0])
     check((await relogged.json('/api/studio')).data.projects.some((p: any) => p.id === projectId), 'Project survives a fresh authenticated session')
-    // Browser helper uses this fixture only while accounts exist.
-    const { studioBrowser } = require('./lib/studio-browser.cjs')
-    checks += await studioBrowser({ base, cookies: [...artist.cookies], projectId, audioPath })
+    // Legacy development worker checks only. The public page now records on
+    // the artist's device; its real UI tests live in test-studio-device.ts.
     const cancelled = await artist.json('/api/studio/projects', 'POST', { ...input, durationSeconds: 15 })
     check(cancelled.status === 201, 'Second real project can be queued after completion')
     check((await artist.json(`/api/studio/projects/${cancelled.data.id}/cancel`, 'POST')).status === 200, 'Cancel request accepted')

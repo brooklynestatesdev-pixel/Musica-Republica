@@ -1,5 +1,7 @@
 # Music Video Studio — working development version
 
+> Historical server-worker prototype. The owner subsequently chose a device-based approach without new paid rendering/storage services. See `STUDIO_DEVICE.md` for the current implementation and unresolved release checks. The worker described below is no longer started automatically.
+
 ## What now works
 
 Visit `/music-video` in the running development preview. It is linked from the main navigation. Existing artist accounts can sign in and use the Studio; anonymous visitors see an honest explainer and a sign-in link. Artists can also open `/artist/dashboard/studio` from the dashboard sidebar.

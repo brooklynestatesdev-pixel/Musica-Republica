@@ -1,9 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { drawStudioFrame } from '@/lib/studio/scenes'
-import type { StudioAspect, StudioAsset, StudioProject, StudioSnapshot, StudioSpec } from '@/lib/studio/types'
+import { interpretPrompt } from '@/lib/studio/interpret'
+import { deviceRecordingSupport, inspectDeviceAudio, renderDeviceVideo } from '@/lib/studio/device-render'
+import { DEVICE_EXPORT_VERIFIED } from '@/lib/studio/device-release'
+import type { StudioAspect, StudioSpec } from '@/lib/studio/types'
 import styles from './StudioPage.module.css'
 
 const examples = [
@@ -20,8 +24,14 @@ const rightsLabels = [
 ]
 const fallbackSpec: StudioSpec = { scene: 'rings', color: '#e8a65b', seed: 17, understood: [], approximated: [], unsupported: [] }
 const durations = [15, 20, 30] as const
+const MAX_AUDIO_BYTES = 30 * 1024 * 1024
+const MIN_AUDIO_SECONDS = 15
 
-type Access = 'loading' | 'ready' | 'anonymous' | 'artist-only' | 'unavailable' | 'error'
+type Access = 'loading' | 'ready' | 'anonymous' | 'artist-only' | 'error'
+type DeviceTrack = { id: string; title: string; duration: number; available: boolean }
+type DeviceData = { user: { id: string; name: string }; tracks: DeviceTrack[] }
+type DeviceSupport = ReturnType<typeof deviceRecordingSupport>
+type DeviceVideo = { blob: Blob; extension: string; mimeType: string }
 
 async function readError(response: Response) {
   try {
@@ -38,61 +48,116 @@ function formatTime(seconds: number) {
 function formatBytes(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
-function statusName(status: StudioProject['status']) {
-  return status === 'succeeded' ? 'Ready' : status === 'running' ? 'Rendering' : status === 'queued' ? 'In queue' : status === 'failed' ? 'Needs attention' : 'Cancelled'
+function safeFileName(value: string) {
+  return value.trim().replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'musica-republica-video'
 }
 
 export default function StudioPage() {
+  const { data: session, status: sessionStatus } = useSession()
+  const userId = (session?.user as ({ id?: string } | undefined))?.id
   const [access, setAccess] = useState<Access>('loading')
-  const [snapshot, setSnapshot] = useState<StudioSnapshot | null>(null)
+  const [device, setDevice] = useState<DeviceData | null>(null)
   const [pageError, setPageError] = useState('')
   const [prompt, setPrompt] = useState('')
   const [title, setTitle] = useState('')
   const [trackId, setTrackId] = useState('')
-  const [asset, setAsset] = useState<StudioAsset | null>(null)
+  const [sourceBlob, setSourceBlob] = useState<Blob | null>(null)
+  const [sourceName, setSourceName] = useState('')
+  const [sourceDuration, setSourceDuration] = useState(0)
+  const [sourceError, setSourceError] = useState('')
+  const [sourceLoading, setSourceLoading] = useState(false)
+  const [sourceUrl, setSourceUrl] = useState('')
+  const [output, setOutput] = useState<DeviceVideo | null>(null)
+  const [outputUrl, setOutputUrl] = useState('')
   const [start, setStart] = useState(0)
   const [duration, setDuration] = useState<15 | 20 | 30>(15)
   const [aspect, setAspect] = useState<StudioAspect>('landscape')
   const [rights, setRights] = useState([false, false, false, false])
   const [spec, setSpec] = useState<StudioSpec | null>(null)
-  const [busy, setBusy] = useState('')
+  const [interpretedPrompt, setInterpretedPrompt] = useState('')
+  const [busy, setBusy] = useState<'interpret' | 'render' | ''>('')
+  const [renderProgress, setRenderProgress] = useState(0)
+  const [renderStage, setRenderStage] = useState('')
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
   const [previewTime, setPreviewTime] = useState(0)
+  const [support, setSupport] = useState<DeviceSupport | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const sourceAudioRef = useRef<HTMLAudioElement>(null)
+  const outputVideoRef = useRef<HTMLVideoElement>(null)
+  const renderAbortRef = useRef<AbortController | null>(null)
+  const sourceAbortRef = useRef<AbortController | null>(null)
+  const sourceGenerationRef = useRef(0)
+  const interpretationGenerationRef = useRef(0)
+  const promptValueRef = useRef('')
 
-  const loadSnapshot = useCallback(async (initial = false) => {
-    if (initial) setAccess('loading')
+  const clearSensitiveData = useCallback(() => {
+    sourceGenerationRef.current += 1
+    interpretationGenerationRef.current += 1
+    sourceAudioRef.current?.pause()
+    outputVideoRef.current?.pause()
+    sourceAbortRef.current?.abort()
+    renderAbortRef.current?.abort()
+    sourceAbortRef.current = null
+    renderAbortRef.current = null
+    setDevice(null)
+    setTrackId('')
+    setSourceBlob(null)
+    setSourceName('')
+    setSourceDuration(0)
+    setSourceError('')
+    setSourceLoading(false)
+    setOutput(null)
+    setStart(0)
+    setTitle('')
+    setPrompt('')
+    promptValueRef.current = ''
+    setSpec(null)
+    setInterpretedPrompt('')
+    setRights([false, false, false, false])
+    setBusy('')
+    setRenderProgress(0)
+    setRenderStage('')
+    setNotice('')
+    setFormError('')
+    if (fileRef.current) fileRef.current.value = ''
+  }, [])
+
+  const loadDevice = useCallback(async (signal: AbortSignal) => {
+    setAccess('loading')
+    setPageError('')
     try {
-      const response = await fetch('/api/studio', { credentials: 'same-origin', cache: 'no-store' })
-      if (response.status === 401) { setSnapshot(null); setAccess('anonymous'); return }
-      if (response.status === 403) { setSnapshot(null); setAccess('artist-only'); return }
-      if (response.status === 503) { setSnapshot(null); setAccess('unavailable'); return }
+      const response = await fetch('/api/studio/device', { credentials: 'same-origin', cache: 'no-store', signal })
+      if (response.status === 401) { setDevice(null); setAccess('anonymous'); return }
+      if (response.status === 403) { setDevice(null); setAccess('artist-only'); return }
       if (!response.ok) throw new Error(await readError(response))
-      const data = await response.json() as StudioSnapshot
-      setSnapshot(data)
-      setAccess(data.enabled ? 'ready' : 'unavailable')
-      setPageError('')
+      const data = await response.json() as DeviceData
+      if (signal.aborted) return
+      setDevice(data)
+      setAccess('ready')
     } catch (error) {
-      setPageError(error instanceof Error ? error.message : 'Could not load the studio.')
+      if (signal.aborted) return
+      setPageError(error instanceof Error ? error.message : 'The studio could not load.')
       setAccess('error')
     }
   }, [])
 
-  useEffect(() => { void loadSnapshot(true) }, [loadSnapshot])
-
-  const hasActiveWork = useMemo(() => snapshot?.projects.some(project => project.status === 'queued' || project.status === 'running') ?? false, [snapshot])
   useEffect(() => {
-    if (!hasActiveWork) return
-    const timer = window.setInterval(() => { void loadSnapshot() }, 3000)
-    return () => window.clearInterval(timer)
-  }, [hasActiveWork, loadSnapshot])
+    if (sessionStatus === 'loading') return
+    clearSensitiveData()
+    const controller = new AbortController()
+    void loadDevice(controller.signal)
+    return () => {
+      controller.abort()
+      sourceAbortRef.current?.abort()
+      renderAbortRef.current?.abort()
+    }
+  }, [sessionStatus, userId, clearSensitiveData, loadDevice])
 
-  const sourceDuration = asset?.duration ?? snapshot?.tracks.find(track => track.id === trackId)?.duration ?? 0
-  const artistName = snapshot?.user.name ?? 'Your name'
-  const previewTitle = title.trim() || 'A song in motion'
-  const previewSpec = spec ?? fallbackSpec
+  useEffect(() => {
+    setSupport(deviceRecordingSupport())
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -103,105 +168,249 @@ export default function StudioPage() {
     const width = Math.max(1, Math.round(bounds.width * ratio))
     const height = Math.max(1, Math.round(bounds.height * ratio))
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-    drawStudioFrame(ctx, width, height, previewTime, 0.48, previewSpec, previewTitle, artistName)
-  }, [previewTime, previewSpec, previewTitle, artistName, aspect])
+    drawStudioFrame(ctx, width, height, previewTime, 0.48, spec ?? fallbackSpec, title.trim() || 'A song in motion', device?.user.name ?? 'Your name')
+  }, [previewTime, spec, title, device, aspect])
+
   useEffect(() => {
+    if (busy === 'render') return
     const timer = window.setInterval(() => setPreviewTime(value => value + 0.035), 35)
     return () => window.clearInterval(timer)
+  }, [busy])
+
+  useEffect(() => {
+    if (!sourceBlob) { setSourceUrl(''); return }
+    const url = URL.createObjectURL(sourceBlob)
+    setSourceUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [sourceBlob])
+
+  useEffect(() => {
+    if (!output) { setOutputUrl(''); return }
+    const url = URL.createObjectURL(output.blob)
+    setOutputUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [output])
+
+  useEffect(() => {
+    if (busy === 'render') sourceAudioRef.current?.pause()
+  }, [busy])
+
+  useEffect(() => () => {
+    sourceAbortRef.current?.abort()
+    renderAbortRef.current?.abort()
+    sourceAbortRef.current = null
+    renderAbortRef.current = null
   }, [])
 
-  function changePrompt(value: string) {
-    setPrompt(value)
-    setSpec(null)
-    setNotice('')
+  const sourceSelected = Boolean(sourceBlob)
+  const sourceValid = sourceSelected && sourceDuration >= MIN_AUDIO_SECONDS && Number.isFinite(sourceDuration) && start >= 0 && start + duration <= sourceDuration
+  const interpretedCurrentPrompt = !!spec && prompt.trim().length > 0 && prompt.trim() === interpretedPrompt
+  const canCreate = access === 'ready' && !!support?.supported && sourceValid && interpretedCurrentPrompt && rights.length === 4 && rights.every(Boolean) && !busy && !sourceLoading
+  const previewSpec = spec ?? fallbackSpec
+  const signInHref = '/login?callbackUrl=/music-video'
+  const formatLabel = output?.mimeType || 'Browser video'
+  const extension = output?.extension.replace(/^\./, '') || ''
+
+  function resetOutput() {
+    setOutput(null)
+    setOutputUrl('')
   }
-  async function uploadAudio(file?: File) {
-    if (!file) return
-    setBusy('upload')
+
+  async function chooseTrack(id: string) {
+    sourceGenerationRef.current += 1
+    const generation = sourceGenerationRef.current
+    sourceAbortRef.current?.abort()
+    renderAbortRef.current?.abort()
+    resetOutput()
+    setTrackId(id)
+    setSourceBlob(null)
+    setSourceName('')
+    setSourceDuration(0)
+    setStart(0)
+    setSourceError('')
     setFormError('')
+    setNotice('')
+    setSourceLoading(false)
+    if (!id) return
+    const track = device?.tracks.find(item => item.id === id)
+    if (!track?.available) {
+      setSourceError('This catalogue track is not available for local video creation.')
+      return
+    }
+    const controller = new AbortController()
+    sourceAbortRef.current = controller
+    setSourceLoading(true)
     try {
-      const body = new FormData()
-      body.append('file', file)
-      const response = await fetch('/api/studio/assets', { method: 'POST', credentials: 'same-origin', body })
+      const response = await fetch(`/api/studio/device?trackId=${encodeURIComponent(id)}`, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
       if (!response.ok) throw new Error(await readError(response))
-      const uploaded = await response.json() as StudioAsset
-      setAsset(uploaded)
-      setTrackId('')
-      setStart(0)
-      setNotice(`Audio added: ${uploaded.name}`)
+      const blob = await response.blob()
+      if (generation !== sourceGenerationRef.current) return
+      const metadata = await inspectDeviceAudio(blob)
+      if (generation !== sourceGenerationRef.current) return
+      setSourceBlob(blob)
+      setSourceDuration(metadata.duration)
+      setSourceName(track.title)
+      if (metadata.duration < MIN_AUDIO_SECONDS) setSourceError('Choose audio that is at least 15 seconds long.')
+      else setNotice(`Audio ready on this device · ${formatBytes(blob.size)}`)
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Audio could not be uploaded.')
+      if (controller.signal.aborted || generation !== sourceGenerationRef.current) return
+      setTrackId('')
+      setSourceError(error instanceof Error ? error.message : 'Could not read this track on your device.')
     } finally {
-      setBusy('')
+      if (generation === sourceGenerationRef.current) setSourceLoading(false)
+    }
+  }
+
+  async function chooseFile(file?: File) {
+    if (!file) return
+    sourceGenerationRef.current += 1
+    const generation = sourceGenerationRef.current
+    sourceAbortRef.current?.abort()
+    renderAbortRef.current?.abort()
+    resetOutput()
+    setTrackId('')
+    setSourceBlob(null)
+    setSourceName('')
+    setSourceDuration(0)
+    setStart(0)
+    setSourceError('')
+    setFormError('')
+    setNotice('')
+    setSourceLoading(false)
+    if (file.size > MAX_AUDIO_BYTES) {
+      setSourceError('Audio files must be 30 MiB or smaller.')
+      if (fileRef.current) fileRef.current.value = ''
+      return
+    }
+    setSourceLoading(true)
+    try {
+      const metadata = await inspectDeviceAudio(file)
+      if (generation !== sourceGenerationRef.current) return
+      setSourceBlob(file)
+      setSourceName(file.name)
+      setSourceDuration(metadata.duration)
+      if (metadata.duration < MIN_AUDIO_SECONDS) setSourceError('Choose audio that is at least 15 seconds long.')
+      else setNotice(`Audio ready on this device · ${formatBytes(file.size)} · not uploaded`)
+    } catch (error) {
+      if (generation !== sourceGenerationRef.current) return
+      setSourceError(error instanceof Error ? error.message : 'This audio could not be read.')
+    } finally {
+      if (generation === sourceGenerationRef.current) setSourceLoading(false)
       if (fileRef.current) fileRef.current.value = ''
     }
   }
-  async function interpret() {
-    if (!prompt.trim()) { setFormError('Write a visual direction first.'); return }
-    setBusy('interpret')
-    setFormError('')
+
+  function removeAudio() {
+    sourceGenerationRef.current += 1
+    sourceAbortRef.current?.abort()
+    renderAbortRef.current?.abort()
+    setTrackId('')
+    setSourceBlob(null)
+    setSourceName('')
+    setSourceDuration(0)
+    setSourceLoading(false)
+    setSourceError('')
+    setStart(0)
+    resetOutput()
     setNotice('')
-    try {
-      const response = await fetch('/api/studio/interpret', {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: prompt.trim() }),
-      })
-      if (!response.ok) throw new Error(await readError(response))
-      setSpec(await response.json() as StudioSpec)
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'The direction could not be interpreted.')
-    } finally { setBusy('') }
-  }
-  async function createProject(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormError('')
-    if (!snapshot || access !== 'ready') return
-    if (!spec) { setFormError('Interpret your visual direction before creating a video.'); return }
-    if (!asset && !trackId) { setFormError('Choose one of your tracks or upload an audio file.'); return }
-    if (!rights.every(Boolean)) { setFormError('Confirm all four rights statements to continue.'); return }
-    if (sourceDuration && start + duration > sourceDuration) { setFormError('The selected segment extends beyond the audio.'); return }
-    setBusy('create')
-    try {
-      const response = await fetch('/api/studio/projects', {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: title.trim() || 'Untitled video', prompt: prompt.trim(), ...(trackId ? { trackId } : {}),
-          ...(asset ? { assetId: asset.id } : {}), startSeconds: Number(start), durationSeconds: duration, aspect,
-          rights: [true, true, true, true],
-        }),
-      })
-      if (!response.ok) throw new Error(await readError(response))
-      const project = await response.json() as StudioProject
-      setSnapshot(current => current ? { ...current, projects: [project, ...current.projects.filter(item => item.id !== project.id)] } : current)
-      setNotice('Your video is in the render queue.')
-      setTitle('')
-      void loadSnapshot()
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'The project could not be created.')
-    } finally { setBusy('') }
-  }
-  async function projectAction(id: string, action: 'cancel' | 'retry' | 'delete') {
-    setBusy(`${action}:${id}`)
-    setPageError('')
-    try {
-      const response = await fetch(`/api/studio/projects/${encodeURIComponent(id)}${action === 'delete' ? '' : `/${action}`}`, {
-        method: action === 'delete' ? 'DELETE' : 'POST', credentials: 'same-origin',
-      })
-      if (!response.ok) throw new Error(await readError(response))
-      if (action === 'delete') {
-        setSnapshot(current => current ? { ...current, projects: current.projects.filter(project => project.id !== id) } : current)
-      } else {
-        const updated = await response.json() as StudioProject
-        setSnapshot(current => current ? { ...current, projects: current.projects.map(project => project.id === id ? updated : project) } : current)
-      }
-    } catch (error) {
-      setPageError(error instanceof Error ? error.message : `Could not ${action} this project.`)
-    } finally { setBusy('') }
   }
 
-  const signInHref = '/login?callbackUrl=/music-video'
-  const sourceSelected = Boolean(trackId || asset)
-  const canCreate = access === 'ready' && !!spec && sourceSelected && rights.every(Boolean) && !busy && !!snapshot?.workerOnline
+  async function interpret(showError = true) {
+    const value = promptValueRef.current.trim()
+    if (!value) {
+      if (showError) setFormError('Write a visual direction first.')
+      return
+    }
+    const generation = ++interpretationGenerationRef.current
+    setBusy('interpret')
+    setFormError('')
+    try {
+      const result = await interpretPrompt(value)
+      if (generation !== interpretationGenerationRef.current) return
+      setSpec(result)
+      setInterpretedPrompt(value)
+    } catch (error) {
+      if (generation === interpretationGenerationRef.current && showError) setFormError(error instanceof Error ? error.message : 'The direction could not be interpreted.')
+    } finally {
+      if (generation === interpretationGenerationRef.current) setBusy(current => current === 'interpret' ? '' : current)
+    }
+  }
+
+  function changePrompt(value: string) {
+    promptValueRef.current = value
+    interpretationGenerationRef.current += 1
+    setBusy(current => current === 'interpret' ? '' : current)
+    setPrompt(value)
+    setSpec(null)
+    setInterpretedPrompt('')
+    setNotice('')
+  }
+
+  async function createVideo(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setFormError('')
+    if (!support?.supported) { setFormError(support?.reason || 'This browser cannot create a video locally. Try a current version of Chrome, Edge, or Safari.'); return }
+    if (!sourceBlob || !sourceValid) { setFormError('Choose valid audio and a segment that fits within it.'); return }
+    if (!interpretedCurrentPrompt) { setFormError('Interpret the current visual direction before creating a video.'); return }
+    if (!rights.every(Boolean)) { setFormError('Confirm all four rights statements to continue.'); return }
+    if (access !== 'ready' || !device || busy === 'render') return
+    sourceAudioRef.current?.pause()
+    outputVideoRef.current?.pause()
+    const controller = new AbortController()
+    renderAbortRef.current?.abort()
+    renderAbortRef.current = controller
+    setBusy('render')
+    setRenderProgress(0)
+    setRenderStage('Preparing your device')
+    setNotice('')
+    resetOutput()
+    setFormError('')
+    try {
+      const result = await renderDeviceVideo({
+        blob: sourceBlob,
+        title: title.trim() || 'Untitled video',
+        artist: device?.user.name ?? 'Independent artist',
+        prompt: prompt.trim(),
+        startSeconds: Number(start),
+        durationSeconds: duration,
+        aspect,
+        rights: [true, true, true, true],
+        signal: controller.signal,
+        onProgress: (progress, stage) => {
+          if (controller.signal.aborted) return
+          setRenderProgress(Math.max(0, Math.min(100, progress)))
+          setRenderStage(stage)
+        },
+      })
+      if (controller.signal.aborted) return
+      setOutput({ blob: result.blob, extension: result.extension, mimeType: result.mimeType })
+      setRenderProgress(100)
+      setRenderStage('Ready to download')
+      setNotice('Your video is ready on this device. Download it before leaving this page.')
+    } catch (error) {
+      if (!controller.signal.aborted) setFormError(error instanceof Error ? error.message : 'The local render did not finish. Check available memory and try again.')
+    } finally {
+      if (renderAbortRef.current === controller) {
+        renderAbortRef.current = null
+        setBusy(current => current === 'render' ? '' : current)
+      }
+    }
+  }
+
+  function cancelRender() {
+    renderAbortRef.current?.abort()
+    renderAbortRef.current = null
+    resetOutput()
+    setBusy('')
+    setRenderProgress(0)
+    setRenderStage('')
+    setNotice('Render cancelled. The source audio and your direction are still here; no partial video was kept.')
+    setFormError('')
+  }
+
+  const segmentEnd = start + duration
+  const durationOptions = useMemo(() => durations, [])
+  const outputFileName = `${safeFileName(title || sourceName.replace(/\.[^.]+$/, '') || 'musica-republica-video')}.${extension || 'webm'}`
 
   return (
     <main className={styles.page}>
@@ -211,7 +420,7 @@ export default function StudioPage() {
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span className={styles.liveDot} /> A studio for your own sound</p>
             <h1>Make a little<br /><em>motion</em> around it.</h1>
-            <p className={styles.intro}>Turn a recording you own into a short, expressive visual. No paid AI APIs. No pretending to be something it isn’t.</p>
+            <p className={styles.intro}>Turn audio you own into expressive motion, made right here on your device. No paid rendering service. No upload. No pretending it’s something it isn’t.</p>
           </div>
           <div className={styles.heroAside}>
             <div className={styles.previewShell}>
@@ -219,92 +428,100 @@ export default function StudioPage() {
               <div className={`${styles.canvasFrame} ${styles[aspect]}`}><canvas ref={canvasRef} aria-label="Animated style preview; not synchronised to a song" /><span className={styles.canvasLabel}>Style preview · not song-synchronised</span></div>
               <div className={styles.previewFoot}><span>{previewSpec.scene.toUpperCase()} / {aspect.toUpperCase()}</span><span>PROCEDURAL MOTION</span></div>
             </div>
-            <p className={styles.capability}>15–30-second procedural motion graphics. Not realistic AI footage or humans.</p>
+            <p className={styles.capability}>Procedural motion graphics. Not realistic AI footage or generated humans.</p>
           </div>
         </header>
 
-        <div className={styles.devBanner}><span className={styles.bannerMark}>i</span><span><strong>Development preview.</strong> Projects and videos are stored privately in this workspace, not production-ready storage.</span></div>
+        <div className={styles.devBanner}><span className={styles.bannerMark} aria-hidden="true">i</span><span><strong>Made on this device.</strong> Your selected audio and rendered video stay in this browser session. Nothing is uploaded or cloud-saved. Normal website hosting costs still apply.</span></div>
 
         {access === 'loading' && <section className={styles.loading} aria-label="Loading studio"><div className={styles.skeletonLine} /><div className={styles.skeletonBlock} /><div className={styles.skeletonLine} /></section>}
-        {access === 'error' && <div className={styles.alertError} role="alert"><span>{pageError || 'The studio could not load.'}</span><button type="button" onClick={() => void loadSnapshot(true)}>Try again</button></div>}
+        {access === 'error' && <div className={styles.alertError} role="alert"><span>{pageError || 'The studio could not load.'}</span><button type="button" onClick={() => {
+          const controller = new AbortController()
+          void loadDevice(controller.signal)
+        }}>Try again</button></div>}
         {access === 'anonymous' && <section className={styles.gate}>
           <div className={styles.gateIcon} aria-hidden="true"><span /><span /><span /></div>
-          <div><p className={styles.eyebrow}>YOUR RECORDING, YOUR VISUAL</p><h2>Made for independent artists.</h2><p>Bring a track you’ve released or upload audio you have rights to use. Shape a visual direction, review the interpretation, then queue a short procedural video.</p></div>
+          <div><p className={styles.eyebrow}>YOUR RECORDING, YOUR VISUAL</p><h2>Made for independent artists.</h2><p>Sign in with an artist account to use tracks from your catalogue or choose a local audio file. Local files are never uploaded. Create and download a video on this device.</p></div>
           <Link className={styles.primaryLink} href={signInHref}>Sign in to use the studio <span aria-hidden="true">↗</span></Link>
         </section>}
         {access === 'artist-only' && <div className={styles.alertInfo} role="status">The studio is available to artist accounts. Sign in with an artist profile to create a video. <Link href={signInHref}>Sign in</Link></div>}
-        {access === 'unavailable' && <div className={styles.alertInfo} role="status">The studio is temporarily unavailable. Your work is not affected; check back later.</div>}
 
-        {access === 'ready' && snapshot && <>
-          {!snapshot.workerOnline && <div className={styles.workerAlert} role="status"><span className={styles.offlineDot} /><div><strong>Render worker is offline.</strong><span>You can prepare your project, but new renders cannot start until the worker is available.</span></div></div>}
+        {access === 'ready' && device && <>
+          {!DEVICE_EXPORT_VERIFIED && <div className={styles.alertInfo} role="note"><strong>Export testing is not finished.</strong> Browser recordings currently add a delay before the audio starts. This preview is for testing and is not ready for live use.</div>}
+          {support && !support.supported && <div className={styles.alertInfo} role="status"><strong>This browser can’t create videos locally.</strong> {support.reason || 'Try a current version of Chrome, Edge, or Safari on a device with available memory.'}</div>}
+          <div className={styles.alertInfo} role="note">Rendering runs in real time. Keep this tab in the foreground and your device awake; slower phones may struggle. Download your video before leaving. There is no server upload, cloud save, or extra paid rendering service.</div>
           {pageError && <div className={styles.alertError} role="alert"><span>{pageError}</span><button type="button" onClick={() => setPageError('')}>Dismiss</button></div>}
           <section className={styles.workspace}>
-            <form className={styles.formPanel} onSubmit={createProject}>
+            <form className={styles.formPanel} onSubmit={createVideo}>
               <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>01 / SET THE SCENE</p><h2>Start with a song.</h2></div><span className={styles.stepCount}>AUDIO → VISUAL → VIDEO</span></div>
               <div className={styles.field}>
                 <label htmlFor="studio-title">Video title <span className={styles.optional}>OPTIONAL</span></label>
-                <input id="studio-title" className={styles.input} value={title} onChange={event => setTitle(event.target.value)} placeholder="Give this video a name" maxLength={100} />
+                <input id="studio-title" className={styles.input} value={title} onChange={event => setTitle(event.target.value)} placeholder="Give this video a name" maxLength={100} disabled={busy === 'render'} />
               </div>
               <fieldset className={styles.fieldset}>
                 <legend>Choose audio <span className={styles.required}>REQUIRED</span></legend>
                 <label className={styles.selectLabel} htmlFor="studio-track">Your tracks</label>
-                <select id="studio-track" className={styles.select} value={trackId} onChange={event => { setTrackId(event.target.value); setAsset(null); setStart(0) }}>
+                <select id="studio-track" className={styles.select} value={trackId} onChange={event => void chooseTrack(event.target.value)} disabled={busy === 'render' || sourceLoading}>
                   <option value="">Select a track from your catalogue</option>
-                  {snapshot.tracks.map(track => <option key={track.id} value={track.id}>{track.title} · {formatTime(track.duration)}</option>)}
+                  {device.tracks.map(track => <option key={track.id} value={track.id} disabled={!track.available}>{track.title} · {formatTime(track.duration)}{track.available ? '' : ' · unavailable'}</option>)}
                 </select>
-                {snapshot.tracks.length === 0 && <p className={styles.fieldHint}>No catalogue tracks available. Upload audio you have the right to use instead.</p>}
-                <div className={styles.orLine}><span>OR UPLOAD AUDIO</span></div>
-                <input ref={fileRef} className={styles.fileInput} type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" aria-label="Upload audio file" onChange={event => void uploadAudio(event.target.files?.[0])} />
-                <button className={styles.uploadButton} type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}>＋ <span>{busy === 'upload' ? 'Uploading audio…' : 'Choose an audio file'}</span></button>
-                {asset && <div className={styles.assetChip}><span><strong>{asset.name}</strong><small>{formatTime(asset.duration)} · {formatBytes(asset.bytes)}</small></span><button type="button" aria-label="Remove uploaded audio" onClick={() => { setAsset(null); setStart(0) }}>Remove</button></div>}
+                {device.tracks.length === 0 && <p className={styles.fieldHint}>No catalogue tracks are available. Choose an audio file you have the right to use instead.</p>}
+                <div className={styles.orLine}><span>OR CHOOSE A LOCAL FILE</span></div>
+                <input ref={fileRef} className={styles.fileInput} type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" aria-label="Choose a local audio file" onChange={event => void chooseFile(event.target.files?.[0])} disabled={busy === 'render'} />
+                <button className={styles.uploadButton} type="button" onClick={() => fileRef.current?.click()} disabled={busy === 'render' || sourceLoading}>＋ <span>{sourceLoading ? 'Reading audio on this device…' : 'Choose an audio file'}</span></button>
+                {sourceLoading && <div className={styles.sourceLoading} aria-live="polite"><span className={styles.skeletonLine} /> Inspecting audio locally; it is not being uploaded.</div>}
+                {sourceBlob && <div className={styles.assetChip}><span><strong>{sourceName}</strong><small>{formatTime(sourceDuration)} · {formatBytes(sourceBlob.size)} · local only</small></span><button type="button" aria-label="Remove selected audio" onClick={removeAudio} disabled={busy === 'render'}>Remove</button></div>}
+                {sourceUrl && sourceBlob && busy !== 'render' && <audio ref={sourceAudioRef} className={styles.sourceAudio} controls preload="metadata" src={sourceUrl} aria-label="Listen to selected audio" />}
+                {sourceError && <div className={styles.alertError} role="alert">{sourceError}</div>}
               </fieldset>
               <div className={styles.segmentRow}>
-                <div className={styles.field}><label htmlFor="studio-start">Segment starts at</label><div className={styles.timeInput}><input id="studio-start" type="number" className={styles.input} min={0} max={Math.max(0, sourceDuration - duration)} step={1} value={start} onChange={event => setStart(Math.max(0, Number(event.target.value)))} disabled={!sourceSelected} /><span>sec</span></div></div>
-                <fieldset className={styles.fieldset}><legend>Clip length</legend><div className={styles.segmentChoices}>{durations.map(value => <button type="button" key={value} aria-pressed={duration === value} className={duration === value ? styles.choiceActive : styles.choice} onClick={() => { setDuration(value); if (sourceDuration) setStart(current => Math.min(current, Math.max(0, sourceDuration - value))) }}>{value}s</button>)}</div></fieldset>
+                <div className={styles.field}><label htmlFor="studio-start">Segment starts at</label><div className={styles.timeInput}><input id="studio-start" type="number" className={styles.input} min={0} max={Math.max(0, sourceDuration - duration)} step={1} value={start} onChange={event => setStart(Math.max(0, Number(event.target.value) || 0))} disabled={!sourceSelected || busy === 'render'} /><span>sec</span></div></div>
+                <fieldset className={styles.fieldset}><legend>Clip length</legend><div className={styles.segmentChoices}>{durationOptions.map(value => <button type="button" key={value} aria-pressed={duration === value} className={duration === value ? styles.choiceActive : styles.choice} onClick={() => { setDuration(value); if (sourceDuration) setStart(current => Math.min(current, Math.max(0, sourceDuration - value))) }} disabled={busy === 'render'}>{value}s</button>)}</div></fieldset>
               </div>
-              <div className={styles.fieldset}><span className={styles.legend}>Frame shape</span><div className={styles.aspectChoices}>{(['landscape', 'portrait', 'square'] as StudioAspect[]).map(value => <button key={value} type="button" aria-pressed={aspect === value} className={`${styles.aspectChoice} ${aspect === value ? styles.aspectActive : ''}`} onClick={() => setAspect(value)}><span className={`${styles.aspectGlyph} ${styles[`glyph-${value}`]}`} />{value}</button>)}</div></div>
+              {sourceSelected && <p className={styles.segmentReadout}>Selected window: {formatTime(start)}–{formatTime(segmentEnd)} of {formatTime(sourceDuration)}</p>}
+              <div className={styles.fieldset}><span className={styles.legend}>Frame shape</span><div className={styles.aspectChoices}>{(['landscape', 'portrait', 'square'] as StudioAspect[]).map(value => <button key={value} type="button" aria-pressed={aspect === value} className={`${styles.aspectChoice} ${aspect === value ? styles.aspectActive : ''}`} onClick={() => setAspect(value)} disabled={busy === 'render'}><span className={`${styles.aspectGlyph} ${styles[`glyph-${value}`]}`} />{value}</button>)}</div></div>
               <div className={styles.field}>
                 <div className={styles.promptHead}><label htmlFor="studio-prompt">Describe the feeling, not a film set.</label><span>{prompt.length}/500</span></div>
-                <textarea id="studio-prompt" className={`${styles.input} ${styles.textarea}`} value={prompt} onChange={event => changePrompt(event.target.value.slice(0, 500))} placeholder="A quiet road at dusk, with distant lights arriving one by one…" maxLength={500} />
-                <div className={styles.examples}><span>TRY A DIRECTION</span>{examples.map(example => <button type="button" key={example} onClick={() => changePrompt(example)}>{example}</button>)}</div>
-                <button type="button" className={styles.interpretButton} disabled={!prompt.trim() || !!busy} onClick={() => void interpret()}>{busy === 'interpret' ? 'Interpreting…' : 'Interpret this direction'} <span aria-hidden="true">→</span></button>
-                {spec && <div className={styles.interpretation} aria-live="polite">
-                  <div className={styles.interpretTitle}><span className={styles.okMark}>✓</span><strong>Direction interpreted</strong><button type="button" onClick={() => setSpec(null)}>Clear</button></div>
+                <textarea id="studio-prompt" className={`${styles.input} ${styles.textarea}`} value={prompt} onChange={event => changePrompt(event.target.value.slice(0, 500))} placeholder="A quiet road at dusk, with distant lights arriving one by one…" maxLength={500} disabled={busy === 'render'} />
+                <div className={styles.examples}><span>TRY A DIRECTION</span>{examples.map(example => <button type="button" key={example} onClick={() => changePrompt(example)} disabled={busy === 'render'}>{example}</button>)}</div>
+                <button type="button" className={styles.interpretButton} disabled={!prompt.trim() || busy === 'render'} onClick={() => void interpret()}>{busy === 'interpret' ? 'Interpreting…' : 'Interpret this direction'} <span aria-hidden="true">→</span></button>
+                {spec && interpretedCurrentPrompt && <div className={styles.interpretation} aria-live="polite">
+                  <div className={styles.interpretTitle}><span className={styles.okMark}>✓</span><strong>Direction interpreted</strong><button type="button" onClick={() => { setSpec(null); setInterpretedPrompt('') }} disabled={busy === 'render'}>Clear</button></div>
                   <p><b>Scene</b> {spec.scene} <span className={styles.colorSwatch} style={{ backgroundColor: spec.color }} /> <span className={styles.srOnly}>Accent colour</span></p>
                   {spec.understood.length > 0 && <p><b>Understood</b> {spec.understood.join(', ')}</p>}
                   {spec.approximated.length > 0 && <p><b>Approximated</b> {spec.approximated.join(', ')}</p>}
                   {spec.unsupported.length > 0 && <p className={styles.unsupported}><b>Not represented</b> {spec.unsupported.join(', ')}</p>}
                   <small>Review this interpretation before creating your video. Unsupported requests will not appear in the render.</small>
                 </div>}
+                {prompt.trim() && !interpretedCurrentPrompt && <p className={styles.fieldHint} aria-live="polite">{busy === 'interpret' ? 'Interpreting this direction…' : 'Your direction changed; it must be interpreted again before rendering.'}</p>}
               </div>
               <fieldset className={`${styles.fieldset} ${styles.rightsFieldset}`}><legend>Rights & responsibility</legend>
                 <p className={styles.rightsIntro}>A clear rights check protects artists and the people whose work may be included.</p>
-                {rightsLabels.map((label, index) => <label className={styles.checkRow} key={label}><input type="checkbox" checked={rights[index]} onChange={event => setRights(current => current.map((checked, item) => item === index ? event.target.checked : checked))} /><span>{label}</span></label>)}
+                {rightsLabels.map((label, index) => <label className={styles.checkRow} key={label}><input type="checkbox" checked={rights[index]} onChange={event => setRights(current => current.map((checked, item) => item === index ? event.target.checked : checked))} disabled={busy === 'render'} /><span>{label}</span></label>)}
               </fieldset>
               {formError && <div className={styles.alertError} role="alert">{formError}</div>}
               {notice && <div className={styles.alertSuccess} role="status">{notice}</div>}
-              <button className={styles.createButton} type="submit" disabled={!canCreate}>{busy === 'create' ? 'Adding to render queue…' : !snapshot.workerOnline ? 'Waiting for render worker' : 'Create music video'}<span aria-hidden="true">↗</span></button>
-              <p className={styles.submitNote}>{!spec ? 'Interpret your direction to continue.' : !sourceSelected ? 'Choose audio to continue.' : 'Your video is queued automatically. You can cancel while it is waiting.'}</p>
+              {busy === 'render' && <div className={styles.renderProgress} role="status" aria-live="polite">
+                <div className={styles.progressHeading}><strong>Creating on this device</strong><span>{Math.round(renderProgress)}%</span></div>
+                <div className={styles.progressTrack} role="progressbar" aria-label="Video render progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(renderProgress)}><span style={{ width: `${Math.max(0, Math.min(100, renderProgress))}%` }} /></div>
+                <p>{renderStage || 'Rendering audio timeline'} · This takes at least as long as the selected segment.</p>
+                <button className={styles.cancelButton} type="button" onClick={cancelRender}>Cancel render</button>
+              </div>}
+              <button className={styles.createButton} type="submit" disabled={!canCreate}>{busy === 'render' ? 'Creating video on this device…' : 'Create music video'}<span aria-hidden="true">↗</span></button>
+              <p className={styles.submitNote}>{!support ? 'Checking browser support…' : !support.supported ? 'This browser does not support local video creation.' : !sourceValid ? 'Choose valid audio and a segment that fits within it.' : !interpretedCurrentPrompt ? 'Interpret your current direction to continue.' : !rights.every(Boolean) ? 'Confirm all four rights statements to continue.' : 'Your audio is processed locally. Keep this tab open while the video is created.'}</p>
             </form>
 
             <aside className={styles.sidePanel}>
-              <div className={styles.sideIntro}><p className={styles.eyebrow}>02 / YOUR WORK</p><div className={styles.sideTitle}><h2>Render queue</h2><span>{snapshot.projects.length.toString().padStart(2, '0')}</span></div><p>Videos stay private to your account while they render.</p></div>
-              {snapshot.projects.length === 0 ? <div className={styles.emptyQueue}><div className={styles.emptyGlyph} aria-hidden="true"><span /><span /><span /><span /></div><h3>Nothing in the queue.</h3><p>Your first video starts with a recording you can use and a visual direction that feels like yours.</p></div> : <div className={styles.projectList}>{snapshot.projects.map(project => <article className={styles.project} key={project.id}>
-                <div className={styles.projectTop}><span className={`${styles.status} ${styles[`status-${project.status}`]}`}><i />{statusName(project.status)}</span><time dateTime={project.createdAt}>{new Date(project.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</time></div>
-                <h3>{project.title}</h3><p className={styles.projectPrompt}>{project.prompt}</p>
-                {(project.status === 'queued' || project.status === 'running') && <div className={styles.progressBlock}><div className={styles.progressTrack}><span style={{ width: `${Math.max(0, Math.min(100, project.progress))}%` }} /></div><div className={styles.progressInfo}><span>{project.stage || statusName(project.status)}</span><span>{Math.round(project.progress)}%</span></div></div>}
-                {project.status === 'failed' && <div className={styles.projectError} role="alert"><strong>Render didn’t finish.</strong><span>{project.error || 'Check the audio and visual direction, then retry this project.'}</span></div>}
-                {project.status === 'succeeded' && project.output && <div className={styles.outputBlock}>
-                  <video className={styles.video} controls preload="none" poster={`/api/studio/projects/${encodeURIComponent(project.id)}/thumbnail`} src={`/api/studio/projects/${encodeURIComponent(project.id)}/video`} aria-label={`${project.title} final video`} />
-                  <a className={styles.downloadLink} href={`/api/studio/projects/${encodeURIComponent(project.id)}/video?download=1`}>Download video <span aria-hidden="true">↓</span></a>
-                </div>}
-                <div className={styles.projectActions}>
-                  {(project.status === 'queued' || project.status === 'running') && <button type="button" onClick={() => void projectAction(project.id, 'cancel')} disabled={busy === `cancel:${project.id}`}>{busy === `cancel:${project.id}` ? 'Cancelling…' : 'Cancel render'}</button>}
-                  {(project.status === 'failed' || project.status === 'cancelled') && <button type="button" className={styles.retryAction} onClick={() => void projectAction(project.id, 'retry')} disabled={busy === `retry:${project.id}`}>{busy === `retry:${project.id}` ? 'Retrying…' : 'Retry render'}</button>}
-                  {project.status !== 'queued' && project.status !== 'running' && <button type="button" onClick={() => void projectAction(project.id, 'delete')} disabled={busy === `delete:${project.id}`}>{busy === `delete:${project.id}` ? 'Removing…' : 'Remove project'}</button>}
-                </div>
-              </article>)}</div>}
-              <div className={styles.sideFoot}><span className={snapshot.workerOnline ? styles.workerOnline : styles.workerOffline}><i />{snapshot.workerOnline ? 'RENDER WORKER ONLINE' : 'WORKER OFFLINE'}</span><span>PRIVATE WORKSPACE STORAGE</span></div>
+              <div className={styles.sideIntro}><p className={styles.eyebrow}>02 / THIS SESSION</p><div className={styles.sideTitle}><h2>Your video</h2><span>{output ? '01' : '—'}</span></div><p>Created in your browser; no saved history or cloud storage.</p></div>
+              {!output && busy !== 'render' && <div className={styles.emptyQueue}><div className={styles.emptyGlyph} aria-hidden="true"><span /><span /><span /><span /></div><h3>No video yet.</h3><p>Choose audio, interpret a direction, and create a video to download it straight from this device.</p></div>}
+              {busy === 'render' && <div className={styles.renderAside}><div className={styles.renderPulse} /><h3>Your sound is taking shape.</h3><p>Keep this tab in the foreground. Rendering happens in real time on this device.</p><span>{Math.round(renderProgress)}% · {renderStage || 'Preparing'}</span></div>}
+              {output && outputUrl && <div className={styles.sessionOutput}>
+                <div className={styles.outputLabel}><span>READY · {formatLabel}</span><span>.{extension}</span></div>
+                <video ref={outputVideoRef} className={styles.video} controls playsInline preload="metadata" src={outputUrl} aria-label={`${title || 'Your'} final video`} />
+                <div className={styles.outputActions}><a className={styles.downloadLink} href={outputUrl} download={outputFileName}>Download video <span aria-hidden="true">↓</span></a><a className={styles.openVideo} href={outputUrl} target="_blank" rel="noreferrer">Open video</a></div>
+                <p className={styles.outputNote}>Download this file before leaving. This session does not save a copy to your account.</p>
+              </div>}
+              <div className={styles.sideFoot}><span className={styles.workerOnline}><i />DEVICE RENDERING</span><span>NO CLOUD VIDEO STORAGE</span></div>
             </aside>
           </section>
         </>}
