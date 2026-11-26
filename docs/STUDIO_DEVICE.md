@@ -19,16 +19,17 @@ The obsolete automatic development worker was removed. Existing prototype files 
 - Both tracks start at timestamp zero, with explicit `frameIndex / 30` video timestamps and an audio buffer containing precisely the selected segment. Progress counts actual encoded frames, not a timer.
 - Encoding respects backpressure and periodically yields to keep the UI/cancellation responsive. Encoders are cancelled on abort, hidden tab or a two-minute deadline. Output is capped at 60 MiB; no partial download is offered.
 - Unsupported browsers receive an explanation. Device speed, memory and available codecs vary. Keep the tab visible and device awake; download before leaving.
-- The canvas is a style preview, not a song preview. Actual export visuals respond to the selected audio's measured amplitude. The local interpreter controls abstract scenes or a prepared style's palette, not unrestricted AI footage or real-person likeness.
+- The canvas is a style preview, not a song preview. Actual export visuals respond to the selected audio's measured amplitude. Motion interprets abstract scenes, Lyrics uses a palette, and Cartoon follows the limited instructions below. None produces unrestricted AI footage or a real-person likeness.
 
 ## 2D visual styles
 
 - **Motion:** the original procedural rings/city/road scenes, unchanged as the default.
-- **Cartoon:** illustrated musicians with time-driven strumming, limbs and body motion. Prepared stage, city and sunset settings; these are reusable characters, not an AI-generated likeness or a custom story from a prompt. Lyrics are optional.
+- **Cartoon:** reusable illustrated performers controlled by a limited English prompt grammar. Supports nine shirt colours; guitar playing, singing into a microphone, dancing or waving; stage/city/sunset; day/night for stage and city; one or two performers sharing the same outfit and action. Prompt setting overrides the default selector. Blank prompts show explicit defaults: one blue-shirted guitarist in the selected setting (city defaults to night). Lyrics are optional.
+- For example: `A person wearing a white shirt dancing on a stage`. The same parsed parameters drive preview and download. Any unknown words, conflicting details or negative instructions block creation; the preview stops instead of showing a misleading approximation. Non-empty prompts must be checked before export, and the encoder independently revalidates the original prompt. Named people, additional props, unsupported clothing/actions, sequential scenes and arbitrary stories are not supported. Singing is an illustrated action, not voice or phoneme lip sync.
 - **Lyrics:** artist-supplied text with animated entry, wrapping and line progress, optionally over a locally selected artwork background with gentle pan/zoom. Without artwork, the background uses the chosen palette.
 - Lyrics allow 2,000 characters, at most 24 non-empty lines, each up to 120 Unicode code points. Each line gets an equal share of the selected clip; this is not transcription, beat detection, manual timestamp editing or word-perfect singing sync.
 - Artwork accepts genuine JPEG/PNG/WebP raster files up to 5 MiB, 16 megapixels and 8,192 pixels per side. MIME and file signatures are checked before decoding; decoded dimensions are checked before a bounded canvas copy (longest side 1,280 pixels). No SVG, GIF, remote URL, output upload or saved cloud history.
-- Mode/lyric/artwork changes discard the old output preview. Inputs are locked during rendering; account changes invalidate pending local image reads and clear selected content. Rights confirmation includes lyrics and artwork.
+- Mode/prompt/lyric/artwork changes discard the old output preview. Inputs are locked during rendering; account changes invalidate pending local image reads and clear selected content. Rights confirmation includes lyrics and artwork.
 
 ## Timing issue resolved
 
@@ -40,13 +41,15 @@ The timestamped encoder produced 15/20/30-second WebM files with approximately 2
 
 ## Verification
 
-The production build completed successfully. Against that compiled production server (using disposable development-database fixtures), all **28 deterministic visual/validation checks** and **77 authenticated device Studio checks** passed. This includes genuine downloaded cartoon and artwork/lyric videos with audible audio, aligned timestamps, full decoding and browser playback. It does not mean the owner has published the changes.
+The earlier 2D release passed its production build, 28 visual/validation checks and 77 authenticated device checks against that compiled server. The prompt-controlled cartoon update additionally passed **72 parser/actual-frame checks**, the original 28 visual checks, TypeScript, a production build, and **31 targeted authenticated device checks** in development. The targeted flow downloaded a genuine 15-second white-shirt/dancing video, verified the shirt pixels in the encoded file, checked audible audio, timestamps and full media decoding, and checked unsupported instructions and mobile layout. These results do not mean the owner has published the changes.
 
 Build/start scripts explicitly select production mode so inherited development environment settings cannot change the publishing build or runtime. Development still uses `npm run dev`.
 
 `npm run test:studio` runs the visual/validation suite and normal credential login with disposable `.invalid` accounts and synthetic audio. It covers artist ownership/privacy, rights, local-file and catalogue selection, cancellation, real downloads, landscape/portrait/square, 15/20/30-second timestamps, full media decode, audible source, browser playback, desktop/phone widths, reload clearing session-only output, WebM fallback, no Studio upload/render requests, background interruption and unsupported browsers. The visual suite checks animation, active lyric boundaries, actual artwork pixels and safe wrapping. Browser tests cover blank-prompt cartoons, lyric validation, invalid artwork, replacement/removal and stale-output clearing.
 
 `npm run test:studio -- --unsupported-only` is a quicker capability/error-path check. The browser's Page domain must be enabled before installing new-document capability overrides; the test explicitly verifies the encoder really is unavailable instead of assuming injection worked.
+
+`npm run test:studio:visuals` also runs `scripts/test-cartoon-direction.ts` (all shirt colours and performer counts at all three export sizes, four animated actions, day/night, conflicts and unsupported requests). `node -r esbuild-register scripts/test-studio-device.ts --cartoon-only` runs the targeted prompt/download flow with disposable accounts. Evidence includes `prompt-white-shirt-export.png` and phone/desktop prompt-control screenshots.
 
 The tests remove their own database fixtures and leave evidence only under ignored `generated-artifacts/device-studio/`. No real checkout is opened.
 

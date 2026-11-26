@@ -66,7 +66,7 @@ export function drawDeviceFrame(
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'
     ctx.textBaseline = 'alphabetic'
     if (visuals.mode === 'cartoon') {
-      drawCartoonScene(ctx, w, h, time, pulse, spec, visuals.cartoonScene)
+      drawCartoonScene(ctx, w, h, time, pulse, spec, visuals.cartoonScene, visuals.cartoonDirection)
     } else {
       const bg = ctx.createLinearGradient(0, 0, w, h)
       bg.addColorStop(0, '#161126'); bg.addColorStop(1, spec.color)

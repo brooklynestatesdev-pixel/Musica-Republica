@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { interpretPrompt } from '@/lib/studio/interpret'
+import { interpretCartoonDirection } from '@/lib/studio/cartoon-direction'
 import { deviceRecordingSupport, inspectDeviceAudio, renderDeviceVideo } from '@/lib/studio/device-render'
 import { DEVICE_EXPORT_VERIFIED } from '@/lib/studio/device-release'
 import { prepareDeviceArtwork } from '@/lib/studio/device-artwork'
@@ -17,6 +18,11 @@ const examples = [
   'A long road into a copper sunset, quiet and open',
   'Slow concentric rings that bloom and recede like a held note',
   'A rain-lit skyline, small windows flickering against the dark',
+]
+const cartoonExamples = [
+  'A person wearing a white shirt playing guitar on a stage',
+  'A person wearing a red shirt dancing in a city at night',
+  'Two performers wearing blue shirts waving at sunset',
 ]
 const rightsLabels = [
   'I own or have licensed the audio I am using.',
@@ -100,6 +106,10 @@ export default function StudioPage() {
   const interpretationGenerationRef = useRef(0)
   const artworkGenerationRef = useRef(0)
   const promptValueRef = useRef('')
+  const cartoonInterpretation = useMemo(() => interpretCartoonDirection(prompt, visuals.cartoonScene), [prompt, visuals.cartoonScene])
+  const directedVisuals = useMemo(() => visuals.mode === 'cartoon'
+    ? { ...visuals, cartoonDirection: cartoonInterpretation.direction }
+    : visuals, [visuals, cartoonInterpretation])
 
   const clearSensitiveData = useCallback(() => {
     sourceGenerationRef.current += 1
@@ -184,8 +194,14 @@ export default function StudioPage() {
     const width = Math.max(1, Math.round(bounds.width * ratio))
     const height = Math.max(1, Math.round(bounds.height * ratio))
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-    drawDeviceFrame(ctx, width, height, previewTime % duration, 0.48, spec ?? fallbackSpec, title.trim() || 'A song in motion', device?.user.name ?? 'Your name', visuals, artwork ?? undefined, duration)
-  }, [previewTime, spec, title, device, aspect, visuals, artwork, duration])
+    if (visuals.mode === 'cartoon' && cartoonInterpretation.error) {
+      ctx.fillStyle = '#151025'; ctx.fillRect(0, 0, width, height)
+      ctx.fillStyle = '#ffffff'; ctx.font = `${Math.min(width * 0.04, 24)}px sans-serif`; ctx.textAlign = 'center'
+      ctx.fillText('Edit unsupported instructions to preview', width / 2, height / 2, width * 0.9)
+      return
+    }
+    drawDeviceFrame(ctx, width, height, previewTime % duration, 0.48, spec ?? fallbackSpec, title.trim() || 'A song in motion', device?.user.name ?? 'Your name', directedVisuals, artwork ?? undefined, duration)
+  }, [previewTime, spec, title, device, aspect, visuals, directedVisuals, cartoonInterpretation, artwork, duration])
 
   useEffect(() => {
     if (busy === 'render') return
@@ -222,8 +238,11 @@ export default function StudioPage() {
   const sourceSelected = Boolean(sourceBlob)
   const sourceValid = sourceSelected && sourceDuration >= MIN_AUDIO_SECONDS && Number.isFinite(sourceDuration) && start >= 0 && start + duration <= sourceDuration
   const interpretedCurrentPrompt = !!spec && prompt.trim().length > 0 && prompt.trim() === interpretedPrompt
+  const directionError = visuals.mode === 'cartoon'
+    ? cartoonInterpretation.error || (prompt.trim() && !interpretedCurrentPrompt ? 'Check the current cartoon direction before creating your video.' : '')
+    : visuals.mode === 'motion' && !interpretedCurrentPrompt ? 'Interpret your current direction to continue.' : ''
   const artworkReady = visuals.mode !== 'lyrics' || (!artworkLoading && !artworkError)
-  const canCreate = access === 'ready' && !!support?.supported && sourceValid && (visuals.mode !== 'motion' || interpretedCurrentPrompt) && !visualOptionsError(visuals) && artworkReady && rights.length === 4 && rights.every(Boolean) && !busy && !sourceLoading
+  const canCreate = access === 'ready' && !!support?.supported && sourceValid && !directionError && !visualOptionsError(visuals) && artworkReady && rights.length === 4 && rights.every(Boolean) && !busy && !sourceLoading
   const previewSpec = spec ?? fallbackSpec
   const signInHref = '/login?callbackUrl=/music-video'
   const formatLabel = output?.mimeType || 'Browser video'
@@ -400,6 +419,8 @@ export default function StudioPage() {
     setPrompt(value)
     setSpec(null)
     setInterpretedPrompt('')
+    resetOutput()
+    setFormError('')
     setNotice('')
   }
 
@@ -411,7 +432,7 @@ export default function StudioPage() {
     const visualError = visualOptionsError(visuals)
     if (visualError) { setFormError(visualError); return }
     if (!artworkReady) { setFormError(artworkError || 'Wait for the local artwork to finish preparing.'); return }
-    if (visuals.mode === 'motion' && !interpretedCurrentPrompt) { setFormError('Interpret the current visual direction before creating a video.'); return }
+    if (directionError) { setFormError(directionError); return }
     if (!rights.every(Boolean)) { setFormError('Confirm all four rights statements to continue.'); return }
     if (access !== 'ready' || !device || busy === 'render') return
     sourceAudioRef.current?.pause()
@@ -430,7 +451,7 @@ export default function StudioPage() {
         blob: sourceBlob,
         title: title.trim() || 'Untitled video',
         artist: device?.user.name ?? 'Independent artist',
-        prompt: interpretedCurrentPrompt ? prompt.trim() : '',
+        prompt: visuals.mode === 'cartoon' || interpretedCurrentPrompt ? prompt.trim() : '',
         startSeconds: Number(start),
         durationSeconds: duration,
         aspect,
@@ -488,9 +509,9 @@ export default function StudioPage() {
             <div className={styles.previewShell}>
               <div className={styles.previewMeta}><span>STYLE PREVIEW</span><span className={styles.previewIndicator}>LIVE DRAW</span></div>
               <div className={`${styles.canvasFrame} ${styles[aspect]}`}><canvas ref={canvasRef} aria-label="Animated style preview; not synchronised to a song" /><span className={styles.canvasLabel}>Style preview · not song-synchronised</span></div>
-              <div className={styles.previewFoot}><span>{visuals.mode === 'cartoon' ? visuals.cartoonScene.toUpperCase() : visuals.mode.toUpperCase()} / {aspect.toUpperCase()}</span><span>{visuals.mode === 'cartoon' ? 'ILLUSTRATED TEMPLATE' : visuals.mode === 'lyrics' ? 'LOCAL ARTWORK + LYRICS' : 'PROCEDURAL MOTION'}</span></div>
+              <div className={styles.previewFoot}><span>{visuals.mode === 'cartoon' ? cartoonInterpretation.direction.scene.toUpperCase() : visuals.mode.toUpperCase()} / {aspect.toUpperCase()}</span><span>{visuals.mode === 'cartoon' ? 'SUPPORTED CARTOON DETAILS' : visuals.mode === 'lyrics' ? 'LOCAL ARTWORK + LYRICS' : 'PROCEDURAL MOTION'}</span></div>
             </div>
-            <p className={styles.capability}>{visuals.mode === 'cartoon' ? 'Prepared cartoon templates with illustrated musicians; not arbitrary AI or real-person likenesses.' : visuals.mode === 'lyrics' ? 'Artwork and evenly timed lyric lines are prepared locally. No transcription or word-level singing sync.' : 'Procedural motion graphics. Not realistic AI footage or generated humans.'}</p>
+            <p className={styles.capability}>{visuals.mode === 'cartoon' ? 'Free, device-based cartoons follow supported shirt colours, settings and actions. Unsupported details block creation. Not unrestricted AI or real-person likenesses.' : visuals.mode === 'lyrics' ? 'Artwork and evenly timed lyric lines are prepared locally. No transcription or word-level singing sync.' : 'Procedural motion graphics. Not realistic AI footage or generated humans.'}</p>
           </div>
         </header>
 
@@ -545,11 +566,11 @@ export default function StudioPage() {
                   </button>)}
                 </div>
                 {visuals.mode === 'cartoon' && <div className={styles.field}>
-                  <label htmlFor="studio-cartoon-scene">Prepared cartoon scene</label>
+                  <label htmlFor="studio-cartoon-scene">Default cartoon setting</label>
                   <select id="studio-cartoon-scene" className={styles.select} value={visuals.cartoonScene} onChange={event => changeVisuals({ ...visuals, cartoonScene: event.target.value as CartoonScene })} disabled={busy === 'render'}>
                     <option value="stage">Warm stage</option><option value="city">After-dark city</option><option value="sunset">Copper sunset</option>
                   </select>
-                  <p className={styles.fieldHint}>Choose from prepared illustrated templates. These are not arbitrary AI generations or depictions of real people.</p>
+                  <p className={styles.fieldHint}>The prompt overrides this default when it names a setting. Use the direction field below to choose a shirt colour, action and time of day.</p>
                   <div className={styles.promptHead}><label htmlFor="studio-lyrics-cartoon">Add lyric lines <span className={styles.optional}>OPTIONAL</span></label><span>{visuals.lyrics.length}/{MAX_LYRIC_CHARACTERS}</span></div>
                   <textarea id="studio-lyrics-cartoon" className={`${styles.input} ${styles.lyricsTextarea}`} value={visuals.lyrics} onChange={event => changeVisuals({ ...visuals, lyrics: event.target.value.slice(0, MAX_LYRIC_CHARACTERS) })} maxLength={MAX_LYRIC_CHARACTERS} placeholder="Optional lyrics appear in the lower third" disabled={busy === 'render'} />
                   <p className={styles.fieldHint}>{lyricLines(visuals.lyrics).length}/{MAX_LYRIC_LINES} non-empty lines, evenly timed across {duration} seconds. No transcription or word-level singing sync.</p>
@@ -576,19 +597,28 @@ export default function StudioPage() {
               {sourceSelected && <p className={styles.segmentReadout}>Selected window: {formatTime(start)}–{formatTime(segmentEnd)} of {formatTime(sourceDuration)}</p>}
               <div className={styles.fieldset}><span className={styles.legend}>Frame shape</span><div className={styles.aspectChoices}>{(['landscape', 'portrait', 'square'] as StudioAspect[]).map(value => <button key={value} type="button" aria-pressed={aspect === value} className={`${styles.aspectChoice} ${aspect === value ? styles.aspectActive : ''}`} onClick={() => setAspect(value)} disabled={busy === 'render'}><span className={`${styles.aspectGlyph} ${styles[`glyph-${value}`]}`} />{value}</button>)}</div></div>
               <div className={styles.field}>
-                <div className={styles.promptHead}><label htmlFor="studio-prompt">Describe the feeling, not a film set.</label><span>{prompt.length}/500</span></div>
-                <textarea id="studio-prompt" className={`${styles.input} ${styles.textarea}`} value={prompt} onChange={event => changePrompt(event.target.value.slice(0, 500))} placeholder="A quiet road at dusk, with distant lights arriving one by one…" maxLength={500} disabled={busy === 'render'} />
-                <div className={styles.examples}><span>TRY A DIRECTION</span>{examples.map(example => <button type="button" key={example} onClick={() => changePrompt(example)} disabled={busy === 'render'}>{example}</button>)}</div>
-                <button type="button" className={styles.interpretButton} disabled={!prompt.trim() || busy === 'render'} onClick={() => void interpret()}>{busy === 'interpret' ? 'Interpreting…' : 'Interpret this direction'} <span aria-hidden="true">→</span></button>
+                <div className={styles.promptHead}><label htmlFor="studio-prompt">{visuals.mode === 'cartoon' ? 'Describe your cartoon using the supported details.' : 'Describe the feeling, not a film set.'}</label><span>{prompt.length}/500</span></div>
+                <textarea id="studio-prompt" className={`${styles.input} ${styles.textarea}`} value={prompt} onChange={event => changePrompt(event.target.value.slice(0, 500))} placeholder={visuals.mode === 'cartoon' ? cartoonExamples[0] : 'A quiet road at dusk, with distant lights arriving one by one…'} aria-describedby={visuals.mode === 'cartoon' ? 'studio-cartoon-help' : undefined} maxLength={500} disabled={busy === 'render'} />
+                {visuals.mode === 'cartoon' && <>
+                  <p id="studio-cartoon-help" className={styles.fieldHint}>Shirts: white, black, red, blue, green, yellow, pink, purple or orange. Actions: playing guitar, singing, dancing or waving. Settings: stage, city or sunset. Time: day or night (except sunset). One or two performers share the same outfit and action. No named people, other objects, sequential scenes or lip sync. Leave blank for one blue-shirted guitarist in the default setting.</p>
+                  <div data-cartoon-direction className={styles.interpretation} aria-live="polite">
+                    <strong>{cartoonInterpretation.error ? 'Cannot create this direction' : 'Your cartoon will contain'}</strong>
+                    {cartoonInterpretation.error
+                      ? <p className={styles.unsupported} role="alert">{cartoonInterpretation.unsupported.join('. ')}. Edit these details; they will not be silently left out.</p>
+                      : <p>{cartoonInterpretation.applied.join(' · ')}. Unspecified details use the defaults shown here.</p>}
+                  </div>
+                </>}
+                <div className={styles.examples}><span>TRY A DIRECTION</span>{(visuals.mode === 'cartoon' ? cartoonExamples : examples).map(example => <button type="button" key={example} onClick={() => changePrompt(example)} disabled={busy === 'render'}>{example}</button>)}</div>
+                <button type="button" className={styles.interpretButton} disabled={!prompt.trim() || busy === 'render' || (visuals.mode === 'cartoon' && !!cartoonInterpretation.error)} onClick={() => void interpret()}>{busy === 'interpret' ? 'Interpreting…' : visuals.mode === 'cartoon' ? 'Check cartoon direction' : 'Interpret this direction'} <span aria-hidden="true">→</span></button>
                 {spec && interpretedCurrentPrompt && <div className={styles.interpretation} aria-live="polite">
                   <div className={styles.interpretTitle}><span className={styles.okMark}>✓</span><strong>Direction interpreted</strong><button type="button" onClick={() => { setSpec(null); setInterpretedPrompt('') }} disabled={busy === 'render'}>Clear</button></div>
-                  <p><b>Scene</b> {visuals.mode === 'cartoon' ? `Prepared ${visuals.cartoonScene} cartoon` : visuals.mode === 'lyrics' ? 'Lyrics and optional artwork' : spec.scene} <span className={styles.colorSwatch} style={{ backgroundColor: spec.color }} /> <span className={styles.srOnly}>Accent colour</span></p>
+                  <p><b>Scene</b> {visuals.mode === 'cartoon' ? `${cartoonInterpretation.direction.scene} cartoon` : visuals.mode === 'lyrics' ? 'Lyrics and optional artwork' : spec.scene} {visuals.mode !== 'cartoon' && <><span className={styles.colorSwatch} style={{ backgroundColor: spec.color }} /> <span className={styles.srOnly}>Accent colour</span></>}</p>
                   {visuals.mode === 'motion' && spec.understood.length > 0 && <p><b>Understood</b> {spec.understood.join(', ')}</p>}
                   {visuals.mode === 'motion' && spec.approximated.length > 0 && <p><b>Approximated</b> {spec.approximated.join(', ')}</p>}
                   {visuals.mode === 'motion' && spec.unsupported.length > 0 && <p className={styles.unsupported}><b>Not represented</b> {spec.unsupported.join(', ')}</p>}
-                  <small>{visuals.mode === 'motion' ? 'Review this interpretation before creating your video. Unsupported requests will not appear in the render.' : 'Only the palette is taken from this direction. Your selected template, lyrics and artwork define the video; this does not generate new characters or footage.'}</small>
+                  <small>{visuals.mode === 'motion' ? 'Review this interpretation before creating your video. Unsupported requests will not appear in the render.' : visuals.mode === 'cartoon' ? 'The supported details listed above control the actual cartoon and downloaded video. This is a limited local cartoon system, not unrestricted AI.' : 'Only the palette is taken from this direction. Your selected template, lyrics and artwork define the video; this does not generate new characters or footage.'}</small>
                 </div>}
-              {prompt.trim() && !interpretedCurrentPrompt && <p className={styles.fieldHint} aria-live="polite">{busy === 'interpret' ? 'Interpreting this direction…' : visuals.mode === 'motion' ? 'Your direction changed; it must be interpreted again before rendering.' : 'Interpret this optional direction to apply its palette, or use the default palette.'}</p>}
+              {prompt.trim() && !interpretedCurrentPrompt && <p className={styles.fieldHint} aria-live="polite">{busy === 'interpret' ? 'Interpreting this direction…' : visuals.mode === 'cartoon' ? 'Check the current cartoon direction before creating a video.' : visuals.mode === 'motion' ? 'Your direction changed; it must be interpreted again before rendering.' : 'Interpret this optional direction to apply its palette, or use the default palette.'}</p>}
               </div>
               <fieldset className={`${styles.fieldset} ${styles.rightsFieldset}`}><legend>Rights & responsibility</legend>
                 <p className={styles.rightsIntro}>A clear rights check protects artists and the people whose work may be included.</p>
@@ -603,7 +633,7 @@ export default function StudioPage() {
                 <button className={styles.cancelButton} type="button" onClick={cancelRender}>Cancel render</button>
               </div>}
               <button className={styles.createButton} type="submit" disabled={!canCreate}>{busy === 'render' ? 'Creating video on this device…' : 'Create music video'}<span aria-hidden="true">↗</span></button>
-              <p className={styles.submitNote}>{!support ? 'Checking browser support…' : !support.supported ? 'This browser does not support local video creation.' : !sourceValid ? 'Choose valid audio and a segment that fits within it.' : visualOptionsError(visuals) || (visuals.mode === 'motion' && !interpretedCurrentPrompt) ? (visualOptionsError(visuals) || 'Interpret your current direction to continue.') : !rights.every(Boolean) ? 'Confirm all four rights statements to continue.' : 'Your audio and visual assets are processed locally. Keep this tab open while the video is created.'}</p>
+              <p className={styles.submitNote}>{!support ? 'Checking browser support…' : !support.supported ? 'This browser does not support local video creation.' : !sourceValid ? 'Choose valid audio and a segment that fits within it.' : visualOptionsError(visuals) || directionError ? (visualOptionsError(visuals) || directionError) : !rights.every(Boolean) ? 'Confirm all four rights statements to continue.' : 'Your audio and visual assets are processed locally. Keep this tab open while the video is created.'}</p>
             </form>
 
             <aside className={styles.sidePanel}>

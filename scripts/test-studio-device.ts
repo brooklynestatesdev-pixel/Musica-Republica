@@ -56,7 +56,7 @@ async function main() {
     check(source.status === 200 && Buffer.from(await source.arrayBuffer()).equals(wav), 'Only the owning artist can read exact original audio bytes')
     check((await (await other.get('/api/studio/device')).json()).tracks.length === 0, 'Artist catalogue does not disclose other artists’ tracks')
     const { deviceStudioBrowser } = require('./lib/device-studio-browser.cjs')
-    checks += await deviceStudioBrowser({ base, cookies: [...artist.cookies], audioPath, trackId, onlyUnsupported: process.argv.includes('--unsupported-only') })
+    checks += await deviceStudioBrowser({ base, cookies: [...artist.cookies], audioPath, trackId, onlyUnsupported: process.argv.includes('--unsupported-only'), onlyCartoon: process.argv.includes('--cartoon-only') })
     console.log(`PASS ${checks} device Studio checks; no paid API, upload, server rendering or new storage`)
   } finally {
     await pool.query('DELETE FROM tracks WHERE id=$1', [trackId])

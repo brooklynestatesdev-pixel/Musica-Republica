@@ -1,5 +1,6 @@
 import type { CartoonScene } from './visual-options'
 import type { StudioSpec } from './types'
+import { SHIRT_COLOURS, type CartoonDirection } from './cartoon-direction'
 
 type Point = { x: number; y: number }
 
@@ -24,20 +25,32 @@ function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number
   ctx.stroke()
 }
 
-function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, scene: CartoonScene, accent: string) {
+function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, scene: CartoonScene, accent: string, timeOfDay?: 'day' | 'night') {
   const gradient = ctx.createLinearGradient(0, 0, w * 0.2, h)
   if (scene === 'sunset') {
     gradient.addColorStop(0, '#f7b58d')
     gradient.addColorStop(.58, '#df806f')
     gradient.addColorStop(1, '#574b71')
   } else if (scene === 'city') {
-    gradient.addColorStop(0, '#344d75')
-    gradient.addColorStop(.58, '#676d91')
-    gradient.addColorStop(1, '#d18c76')
+    if (timeOfDay === 'day') {
+      gradient.addColorStop(0, '#8dc5d1')
+      gradient.addColorStop(.58, '#c8d7c5')
+      gradient.addColorStop(1, '#f0bd87')
+    } else {
+      gradient.addColorStop(0, '#243253')
+      gradient.addColorStop(.58, '#495170')
+      gradient.addColorStop(1, '#926c79')
+    }
   } else {
-    gradient.addColorStop(0, '#243c56')
-    gradient.addColorStop(.66, '#485a72')
-    gradient.addColorStop(1, '#ad766f')
+    if (timeOfDay === 'day') {
+      gradient.addColorStop(0, '#8fc7d0')
+      gradient.addColorStop(.66, '#d8ba91')
+      gradient.addColorStop(1, '#e9a675')
+    } else {
+      gradient.addColorStop(0, '#243c56')
+      gradient.addColorStop(.66, '#485a72')
+      gradient.addColorStop(1, '#ad766f')
+    }
   }
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, w, h)
@@ -59,30 +72,37 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: nu
     ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill()
   } else if (scene === 'city') {
     const horizon = h * .69
+    if (timeOfDay === 'day') {
+      ellipse(ctx, w * .82, h * .19, Math.min(w, h) * .075, Math.min(w, h) * .075, '#ffe6a2', 'rgba(255,255,255,.45)', 1)
+    }
     for (let i = 0; i < 12; i++) {
       const bw = w / 10
       const x = i * bw - (t * 5 % bw)
       const bh = h * (.16 + ((i * 17 + 11) % 7) * .035)
-      ctx.fillStyle = i % 2 ? '#404c69' : '#34445f'
+      ctx.fillStyle = timeOfDay === 'day'
+        ? (i % 2 ? '#687b7d' : '#536c77')
+        : (i % 2 ? '#303d5b' : '#263752')
       ctx.fillRect(x, horizon - bh, bw + 2, h - horizon + bh)
-      ctx.fillStyle = i % 3 === 0 ? '#f3c985' : '#e9a77d'
+      ctx.fillStyle = timeOfDay === 'day'
+        ? '#e4c995'
+        : (i % 3 === 0 ? '#f3c985' : '#e9a77d')
       for (let row = 0; row < Math.floor(bh / (h * .075)); row++) {
         for (let col = 0; col < 2; col++) {
           if ((i + row + col) % 3 !== 0) ctx.fillRect(x + bw * (.23 + col * .38), horizon - bh + h * .04 + row * h * .075, Math.max(2, w * .008), h * .025)
         }
       }
     }
-    ctx.fillStyle = '#6c6073'
+    ctx.fillStyle = timeOfDay === 'day' ? '#b28d78' : '#514e69'
     ctx.fillRect(0, horizon, w, h - horizon)
   } else {
-    ctx.fillStyle = '#d89a78'
+    ctx.fillStyle = timeOfDay === 'day' ? '#e8b27f' : '#d89a78'
     ctx.fillRect(0, h * .7, w, h * .3)
-    ctx.fillStyle = '#30475a'
+    ctx.fillStyle = timeOfDay === 'day' ? '#6b8b84' : '#30475a'
     ctx.fillRect(0, h * .78, w, h * .22)
-    ctx.fillStyle = '#533b50'
+    ctx.fillStyle = timeOfDay === 'day' ? '#75605b' : '#533b50'
     ctx.fillRect(0, h * .18, w * .09, h * .57)
     ctx.fillRect(w * .91, h * .18, w * .09, h * .57)
-    ctx.fillStyle = '#f6d28f'
+    ctx.fillStyle = timeOfDay === 'day' ? '#fff0c8' : '#f6d28f'
     for (let i = 0; i < 9; i++) {
       const x = w * (.16 + i * .085)
       ellipse(ctx, x, h * .14, Math.max(2, w * .009), Math.max(2, h * .016), '#ffe2a0', 'rgba(255,255,255,.5)', 1)
@@ -92,6 +112,118 @@ function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: nu
     ctx.beginPath(); ctx.moveTo(w * .18, h * .18); ctx.lineTo(w * .42, h * .18); ctx.lineTo(w * .62, h * .78); ctx.lineTo(w * .38, h * .78); ctx.fill()
     ctx.globalAlpha = 1
   }
+}
+
+function drawDirectedMusician(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  t: number,
+  energy: number,
+  variant: number,
+  direction: CartoonDirection,
+) {
+  const { action } = direction
+  const bob = Math.sin(t * 3.3 + variant * 1.7) * .025 + energy * .018
+  const sway = Math.sin(t * 2.2 + variant) * .08
+  const step = Math.sin(t * 4 + variant) * (action === 'dance' ? .27 : .08)
+  const skin = variant ? '#9b5d4e' : '#f1bd8a'
+  const shirt = SHIRT_COLOURS[direction.shirtColor]
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.scale(scale, scale)
+  ctx.translate(0, bob * 250)
+
+  // Dancing gets a wider, visibly shifting stance; other poses stay compact.
+  const leftStep = action === 'dance' ? step : Math.sin(t * 4 + variant) * .07
+  const rightStep = action === 'dance' ? -step : Math.sin(t * 4 + variant) * .07
+  path(ctx, [{ x: -27, y: 91 }, { x: -35 + leftStep * 38, y: 148 }, { x: -48 + leftStep * 60, y: 191 }], '#392e45', 18)
+  path(ctx, [{ x: 27, y: 91 }, { x: 36 + rightStep * 38, y: 148 }, { x: 52 + rightStep * 60, y: 191 }], '#392e45', 18)
+  path(ctx, [{ x: -54 + leftStep * 60, y: 192 }, { x: -25 + leftStep * 60, y: 192 }], '#f2d1a5', 11)
+  path(ctx, [{ x: 45 + rightStep * 60, y: 192 }, { x: 74 + rightStep * 60, y: 192 }], '#f2d1a5', 11)
+
+  ctx.save()
+  ctx.rotate(sway)
+  ctx.beginPath()
+  ctx.moveTo(-46, -12); ctx.quadraticCurveTo(-61, 2, -53, 91)
+  ctx.quadraticCurveTo(0, 113, 53, 91); ctx.quadraticCurveTo(61, 2, 46, -12)
+  ctx.closePath(); ctx.fillStyle = shirt; ctx.fill(); ctx.strokeStyle = '#342a3d'; ctx.lineWidth = 5; ctx.stroke()
+  // Sleeves are part of the shirt, not bare arms: their color matches the torso.
+  ctx.beginPath()
+  ctx.moveTo(-43, -7); ctx.lineTo(-60, 3); ctx.lineTo(-52, 29); ctx.lineTo(-34, 22); ctx.closePath()
+  ctx.fillStyle = shirt; ctx.fill(); ctx.strokeStyle = '#342a3d'; ctx.lineWidth = 4; ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(43, -7); ctx.lineTo(60, 3); ctx.lineTo(52, 29); ctx.lineTo(34, 22); ctx.closePath()
+  ctx.fillStyle = shirt; ctx.fill(); ctx.strokeStyle = '#342a3d'; ctx.lineWidth = 4; ctx.stroke()
+  path(ctx, [{ x: 0, y: -3 }, { x: 0, y: 87 }], 'rgba(255,255,255,.5)', 3)
+  ellipse(ctx, -14, 27, 3, 3, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.7)', 1)
+  ellipse(ctx, 14, 27, 3, 3, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.7)', 1)
+
+  // Head and expression. Singing uses a clearly open, animated mouth.
+  ellipse(ctx, 0, -57, 42, 46, skin)
+  ctx.fillStyle = variant ? '#312a43' : '#493047'
+  ctx.beginPath()
+  ctx.moveTo(-42, -68); ctx.quadraticCurveTo(-39, -119, 8, -111)
+  ctx.quadraticCurveTo(43, -107, 41, -70); ctx.lineTo(18, -82)
+  ctx.quadraticCurveTo(-5, -61, -42, -68); ctx.fill()
+  ellipse(ctx, -14, -57, 4, 5, '#302941', '#302941', 1)
+  ellipse(ctx, 14, -57, 4, 5, '#302941', '#302941', 1)
+  if (action === 'sing') {
+    ellipse(ctx, 0, -40, 6, 9, '#6f303d', '#552c3c', 2)
+    ellipse(ctx, 0, -37, 3.5, 3, '#dc8c88', '#dc8c88', 1)
+  } else {
+    ctx.beginPath(); ctx.arc(0, -42, 11, .18, Math.PI - .18); ctx.strokeStyle = '#8e4e4c'; ctx.lineWidth = 3; ctx.stroke()
+  }
+  ellipse(ctx, -25, -42, 6, 3, '#e9937b', '#e9937b', 1)
+  ellipse(ctx, 25, -42, 6, 3, '#e9937b', '#e9937b', 1)
+  ctx.restore()
+
+  if (action === 'guitar') {
+    // A complete guitar body, neck, strings and two animated playing hands.
+    ctx.save(); ctx.translate(0, 47); ctx.rotate(-.28 + Math.sin(t * 2.5 + variant) * .08)
+    path(ctx, [{ x: -45, y: 5 }, { x: -81, y: -32 }, { x: -72, y: -64 }], skin, 10)
+    ctx.beginPath(); ctx.ellipse(-14, 13, 38, 27, -.2, 0, Math.PI * 2); ctx.fillStyle = '#e5a75f'; ctx.fill(); ctx.strokeStyle = '#342a3d'; ctx.lineWidth = 4; ctx.stroke()
+    ellipse(ctx, -10, 12, 10, 10, '#433b50', '#342a3d', 2)
+    ctx.fillStyle = '#f0d3a2'; ctx.fillRect(-78, -73, 10, 52); ctx.strokeStyle = '#342a3d'; ctx.lineWidth = 3; ctx.strokeRect(-78, -73, 10, 52)
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(-8 + i * 3, -55); ctx.lineTo(-14 + i * 3, 39); ctx.strokeStyle = 'rgba(255,245,220,.8)'; ctx.lineWidth = 1; ctx.stroke()
+    }
+    ellipse(ctx, -71, -69, 5, 4, '#e5a75f', '#342a3d', 2)
+    ctx.restore()
+    const strum = Math.sin(t * 8 + variant) * 14
+    path(ctx, [{ x: 40, y: 7 }, { x: 26, y: 38 + strum * .3 }, { x: -8, y: 52 + strum }], skin, 13)
+    ellipse(ctx, -8, 52 + strum, 8, 8, skin)
+    path(ctx, [{ x: -43, y: 12 }, { x: -63, y: -5 }, { x: -74, y: -35 }], skin, 13)
+    ellipse(ctx, -74, -35, 8, 8, skin)
+  } else if (action === 'sing') {
+    // Handheld microphone held at the open singing mouth.
+    const micX = 32 + Math.sin(t * 4 + variant) * 3
+    path(ctx, [{ x: 42, y: 5 }, { x: 29, y: -9 }, { x: micX, y: -35 }], skin, 12)
+    path(ctx, [{ x: micX, y: -35 }, { x: micX, y: -48 }], '#342a3d', 7)
+    ellipse(ctx, micX, -52, 8, 11, '#d9d7d3', '#342a3d', 3)
+    path(ctx, [{ x: micX - 5, y: -53 }, { x: micX + 5, y: -53 }], '#6f7180', 2)
+    path(ctx, [{ x: -42, y: 6 }, { x: -57, y: 23 }, { x: -62, y: 35 }], skin, 12)
+    ellipse(ctx, -62, 35, 8, 8, skin)
+  } else if (action === 'wave') {
+    // Raised arm and separated fingers make the wave readable at small sizes.
+    const wave = Math.sin(t * 7 + variant) * 5
+    path(ctx, [{ x: 43, y: 5 }, { x: 65, y: -26 }, { x: 69, y: -67 + wave }], skin, 13)
+    ellipse(ctx, 69, -69 + wave, 10, 10, skin)
+    path(ctx, [{ x: 64, y: -72 + wave }, { x: 58, y: -88 + wave }], skin, 5)
+    path(ctx, [{ x: 68, y: -75 + wave }, { x: 68, y: -94 + wave }], skin, 5)
+    path(ctx, [{ x: 73, y: -73 + wave }, { x: 79, y: -90 + wave }], skin, 5)
+    path(ctx, [{ x: -43, y: 8 }, { x: -62, y: 32 }, { x: -48, y: 52 }], skin, 13)
+    ellipse(ctx, -48, 52, 8, 8, skin)
+  } else {
+    // Dance pose: both arms swing freely, with no instrument or microphone.
+    const arm = Math.sin(t * 5 + variant) * 18
+    path(ctx, [{ x: 43, y: 7 }, { x: 69, y: -13 - arm * .35 }, { x: 57 + arm, y: -48 - Math.abs(arm) }], skin, 13)
+    ellipse(ctx, 57 + arm, -48 - Math.abs(arm), 8, 8, skin)
+    path(ctx, [{ x: -43, y: 7 }, { x: -68, y: -14 + arm * .35 }, { x: -57 - arm, y: -46 + Math.abs(arm) }], skin, 13)
+    ellipse(ctx, -57 - arm, -46 + Math.abs(arm), 8, 8, skin)
+  }
+  ctx.restore()
 }
 
 function drawMusician(ctx: CanvasRenderingContext2D, cx: number, cy: number, scale: number, t: number, energy: number, variant: number) {
@@ -148,21 +280,33 @@ function drawMusician(ctx: CanvasRenderingContext2D, cx: number, cy: number, sca
 }
 
 /** Deterministic, flat-illustrated music scene; safe for any aspect ratio. */
-export function drawCartoonScene(ctx: CanvasRenderingContext2D, width: number, height: number, t: number, energy: number, spec: StudioSpec, scene: CartoonScene): void {
+export function drawCartoonScene(ctx: CanvasRenderingContext2D, width: number, height: number, t: number, energy: number, spec: StudioSpec, scene: CartoonScene, direction?: CartoonDirection): void {
   const w = Math.max(1, width), h = Math.max(1, height)
   const pulse = Math.max(0, Math.min(1, energy))
   ctx.save()
   ctx.globalAlpha = 1
   ctx.globalCompositeOperation = 'source-over'
-  drawBackdrop(ctx, w, h, t, scene, spec.color)
+  const selectedScene = direction?.scene ?? scene
+  drawBackdrop(ctx, w, h, t, selectedScene, spec.color, direction?.timeOfDay)
   const unit = Math.min(w / 460, h / 500)
   const cx = w * .5
-  const cy = h * .66
-  if (w / h > 1.3) {
+  if (direction) {
+    const count = direction.performers
+    const landscape = w / h > 1.3
+    const performerScale = unit * (count === 1 ? .78 : landscape ? .7 : .54)
+    const spread = Math.min(w * (landscape ? .12 : .19), performerScale * 108)
+    for (let index = 0; index < count; index++) {
+      const variant = index % 2
+      const x = count === 1 ? cx : cx + (index === 0 ? -spread : spread)
+      const y = h * (landscape && count === 2 && index === 1 ? .655 : .65)
+      drawDirectedMusician(ctx, x, y, performerScale, t, pulse, variant, direction)
+    }
+  } else if (w / h > 1.3) {
+    const cy = h * .66
     drawMusician(ctx, cx - w * .11, cy, unit * .82, t, pulse, 0)
     drawMusician(ctx, cx + w * .13, cy + h * .045, unit * .67, t, pulse, 1)
   } else {
-    drawMusician(ctx, cx, cy + h * .015, unit * .84, t, pulse, 0)
+    drawMusician(ctx, cx, h * .66 + h * .015, unit * .84, t, pulse, 0)
   }
   ctx.globalAlpha = .27
   ellipse(ctx, cx, h * .92, Math.min(w * .22, h * .22), h * .035, '#282c46', '#282c46', 1)

@@ -1,5 +1,6 @@
 import { drawDeviceFrame } from './device-scenes'
 import { interpretPrompt } from './interpret'
+import { interpretCartoonDirection } from './cartoon-direction'
 import type { StudioAspect } from './types'
 import { DEFAULT_VISUAL_OPTIONS, visualOptionsError, type StudioArtwork, type StudioVisualOptions } from './visual-options'
 
@@ -68,9 +69,14 @@ export async function renderDeviceVideo(input: RenderInput): Promise<{ blob: Blo
   const dimensions = sizes[input.aspect]
   if (!dimensions) throw new Error('Choose a supported frame shape.')
   const spec = interpretPrompt(input.prompt)
-  const visuals = input.visuals ?? DEFAULT_VISUAL_OPTIONS
+  let visuals = input.visuals ?? DEFAULT_VISUAL_OPTIONS
   const visualError = visualOptionsError(visuals)
   if (visualError) throw new Error(visualError)
+  if (visuals.mode === 'cartoon') {
+    const interpreted = interpretCartoonDirection(input.prompt, visuals.cartoonScene)
+    if (interpreted.error) throw new Error(`${interpreted.error} ${interpreted.unsupported.join('. ')}`)
+    visuals = { ...visuals, cartoonDirection: interpreted.direction }
+  }
   if (visuals.mode === 'lyrics' && input.artwork && (!input.artwork.image.width || !input.artwork.image.height)) {
     throw new Error('The selected artwork is no longer available. Choose it again.')
   }

@@ -4,7 +4,7 @@ const path = require('node:path')
 const WebSocket = require('next/dist/compiled/ws')
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsupported = false }) {
+async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsupported = false, onlyCartoon = false }) {
   const profile = `${process.cwd()}/generated-artifacts/device-browser-${process.pid}`
   const directory = path.resolve('generated-artifacts/device-studio')
   const chrome = spawn('chromium', ['--headless', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
@@ -111,6 +111,41 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsu
     await call('Page.navigate', { url: base + '/music-video' }); await ready()
     check(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`), 'Desktop Studio has no horizontal overflow')
     await file()
+    if (onlyCartoon) {
+      await evaluate(`document.querySelector('[data-visual-mode="cartoon"]').click();for(const c of document.querySelectorAll('form input[type=checkbox]'))if(!c.checked)c.click()`)
+      await fill('#studio-prompt', 'A person wearing a white shirt dancing on a stage')
+      await wait(`document.querySelector('[data-cartoon-direction]').innerText.includes('white shirt')`)
+      check(await evaluate(`document.querySelector('button[type=submit]').disabled`), 'Edited cartoon must be checked before export')
+      await clickButton('Check cartoon direction')
+      await wait(`!document.querySelector('button[type=submit]').disabled`)
+      check(await evaluate(`document.querySelector('[data-cartoon-direction]').innerText.includes('dancing')`), 'Supported shirt colour and action are listed before creation')
+      await evaluate(`document.querySelector('#studio-prompt').scrollIntoView({block:'center',behavior:'instant'})`)
+      fs.writeFileSync(path.join(directory, 'prompt-controls-desktop.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
+      const output = await recordAndCheck('White shirt dancing', 15, 'landscape')
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2', '-i', path.join(directory, output), '-frames:v', '1', path.join(directory, 'prompt-white-shirt-export.png')])
+      const torso = execFileSync('ffmpeg', ['-v', 'error', '-ss', '2', '-i', path.join(directory, output), '-frames:v', '1', '-vf', 'crop=100:65:590:495', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'])
+      let whitePixels = 0
+      for (let i = 0; i < torso.length; i += 3) if (torso[i] > 235 && torso[i + 1] > 235 && torso[i + 2] > 235) whitePixels++
+      check(whitePixels > 300, 'Downloaded video—not just preview—contains the requested white shirt')
+      await fill('#studio-prompt', 'A person wearing a white shirt flying over Paris')
+      await wait(`document.querySelector('[data-cartoon-direction]').innerText.includes('Not supported')`)
+      check(await evaluate(`document.querySelector('button[type=submit]').disabled && !document.querySelector('a[download]')`), 'Unsupported edit blocks creation and clears stale output')
+      await evaluate(`document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))`)
+      await wait(`[...document.querySelectorAll('[role=alert]')].some(x=>x.innerText.includes('unsupported or conflicting'))`)
+      check(await evaluate(`!document.querySelector('[role=progressbar]')`), 'Submit handler also refuses unsupported instructions')
+      await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+      await fill('#studio-prompt', 'Two performers wearing red shirts waving in a city at night')
+      await clickButton('Check cartoon direction')
+      await wait(`!document.querySelector('button[type=submit]').disabled`)
+      check(await evaluate(`document.querySelector('[data-cartoon-direction]').innerText.includes('Two performers') && document.querySelector('[data-cartoon-direction]').innerText.includes('night-time')`), 'Corrected mobile prompt applies count, clothing, action and night setting')
+      check(await evaluate(`document.documentElement.scrollWidth <= innerWidth+1`), 'Prompt controls fit a phone without horizontal overflow')
+      await evaluate(`document.querySelector('#studio-prompt').scrollIntoView({block:'start',behavior:'instant'});window.scrollBy(0,-100)`)
+      fs.writeFileSync(path.join(directory, 'prompt-controls-mobile.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
+      await fill('#studio-prompt', '')
+      check(await evaluate(`!document.querySelector('button[type=submit]').disabled`), 'Clearing the prompt restores explicitly displayed cartoon defaults')
+      check(studioRequests.every(r => r.method === 'GET' && new URL(r.url).pathname === '/api/studio/device'), 'Prompt flow makes no Studio uploads or server render requests')
+      return checks
+    }
     await fill('#studio-title', 'Device landscape')
     await fill('#studio-prompt', 'A golden sunset road')
     await clickButton('Interpret this direction')
