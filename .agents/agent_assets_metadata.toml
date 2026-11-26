@@ -56,3 +56,17 @@ mtime_ms = 1795418656547
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/5714a753-2ba6-43b2-8468-41ae47fe0645/848648ed-065e-4556-8bd3-841a42c09550"
 storage_version_token = "1795418750915465"
 content_type = "text/html"
+
+[[outputs]]
+id = "v9A00HItPTCPWLtr4-SXA"
+uri = "file://generated-artifacts/studio-benchmark/musica-studio-benchmark.mp4"
+type = "video"
+title = "Musica Video Studio — local rendering test"
+description = "Actual five-second 720p procedural animation with original synthetic audio. Rendered locally in 3.62 seconds; not the finished Studio."
+logical_id = "841da5fb-43b3-4b1d-962a-7b22f61cea79"
+content_hash = "sha256:b22faf4810b6ee8714c52d75f7cd7dfe2bb02f24a8bb1ee26551c752b1390a75"
+size = 1812002
+mtime_ms = 1795673686708
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/841da5fb-43b3-4b1d-962a-7b22f61cea79/618eb35a-e926-4968-a3da-ee51c8bf7036"
+storage_version_token = "1795673763473995"
+content_type = "video/mp4"

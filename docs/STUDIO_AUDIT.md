@@ -4,6 +4,8 @@ Audit date: 2026-11-26. Scope: audit only, as explicitly approved by the owner.
 
 ## Decision
 
+**Follow-up:** The owner subsequently approved a local renderer test. Its measurements and narrowly scoped dependency changes are recorded in `docs/STUDIO_BENCHMARK.md`; the original audit below describes the pre-benchmark state. Production worker/storage approval remains outstanding.
+
 **Do not begin Studio implementation yet.** The existing application can support the proposed integration, and FFmpeg is available in development. Production worker/storage capacity is not approved or proven. The required Skia rendering benchmark remains unperformed because the renderer is not installed; this report is not a completed performance certification.
 
 No application code, packages, environment settings, database records/schema, hosting settings or payment behavior were changed during this audit. No Studio routes, jobs or videos were created. Only audit documentation and project guidance were written.

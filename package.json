@@ -18,6 +18,7 @@
     "test:memberships": "esbuild scripts/test-memberships.ts --bundle --platform=node --packages=external --outfile=/tmp/musica-membership-tests.cjs && NODE_PATH=\"$PWD/node_modules\" node /tmp/musica-membership-tests.cjs"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@types/nodemailer": "^8.0.0",
     "bcryptjs": "2.4.3",
     "clsx": "2.1.1",
