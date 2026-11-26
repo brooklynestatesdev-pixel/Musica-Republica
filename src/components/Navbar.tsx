@@ -17,6 +17,7 @@ const NAV_LINKS = [
 ]
 
 const MORE_LINKS = [
+  { href: '/music-video',                 label: 'Music Video Studio' },
   { href: '/coming-soon/live-events',      label: 'Live Events' },
   { href: '/coming-soon/ticketing',        label: 'Ticketing' },
   { href: '/coming-soon/merchandise',      label: 'Merchandise' },
@@ -310,6 +311,10 @@ export default function Navbar() {
             </Link>
           ))}
           <div className="border-t border-mr-border my-1" />
+          <Link href="/music-video" onClick={() => setMobileOpen(false)}
+            className="px-4 py-3 rounded-xl text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5">
+            Music Video Studio
+          </Link>
           <p className="px-4 pt-1 pb-0.5 text-xs font-semibold text-mr-muted uppercase tracking-wider">Coming Soon</p>
           {MORE_LINKS.filter(l => l.href.startsWith('/coming-soon')).map(l => (
             <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)}

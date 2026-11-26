@@ -8,3 +8,9 @@ The owner wants Musica AI Video Studio to produce real procedural, music-synchro
 **Why:** These are explicit constraints in the owner's Studio master brief.
 
 **How to apply:** Audit and establish feasibility before building; stop for review after Phase 3's first genuine MP4 acceptance. Phases 4–6 require separate approval. Describe animation honestly; do not promise photorealistic people or generative footage.
+
+The owner separately approved building and testing the development creation flow before the production hosting/storage review. This does not authorize production activation or new paid infrastructure.
+
+**Why:** The owner wanted a working preview rather than waiting for hosting decisions.
+
+**How to apply:** Keep development-only persistence and queue limitations explicit; do not represent the local development flow as full completion of the original production architecture.

@@ -24,6 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <DashNav href="/artist/dashboard/membership" label="Manage Subscription" icon={<EarningsIcon />} />
             <DashNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
             <DashNav href="/artist/dashboard/upload" label="Upload Track" icon={<UploadIcon />} />
+            <DashNav href="/artist/dashboard/studio" label="Music Video Studio" icon={<GridIcon />} />
             <DashNav href="/artist/dashboard/earnings" label="Earnings" icon={<EarningsIcon />} />
             <DashNav href="/artist/dashboard/followers" label="Followers" icon={<FollowersIcon />} />
             <DashNav href="/artist/dashboard/announcements" label="Announcements" icon={<AnnouncementIcon />} />
