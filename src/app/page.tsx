@@ -519,9 +519,12 @@ export default function HomePage() {
               Start a seven-day trial of the artist tools. Normal membership is €10 EUR monthly; Founding Artist membership is a separate £25 GBP one-time option.
             </p>
             <div className="mr-facts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 20, marginBottom: 48 }}>
-              {[{ stat: '7 days', label: 'Normal artist trial' }, { stat: '€10/month', label: 'Normal membership' }, { stat: '£25 once', label: 'Founding Artist membership' }].map(({ stat, label }) => (
-                <div key={label} style={{ background: 'rgba(10,5,20,0.6)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 18, padding: '28px 16px', backdropFilter: 'blur(12px)' }}>
-                  <p style={{ fontSize: 48, fontWeight: 900, color: '#f59e0b', letterSpacing: '-0.03em', marginBottom: 6, lineHeight: 1 }}>{stat}</p>
+              {[{ stat: '7', period: 'days', label: 'Normal artist trial' }, { stat: '€10', period: 'per month', label: 'Normal membership' }, { stat: '£25', period: 'once', label: 'Founding Artist membership' }].map(({ stat, period, label }) => (
+                <div key={label} style={{ minWidth: 0, background: 'rgba(10,5,20,0.6)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 18, padding: '28px 16px', backdropFilter: 'blur(12px)' }}>
+                  <p style={{ fontSize: 48, fontWeight: 900, color: '#f59e0b', letterSpacing: '-0.03em', marginBottom: 12, lineHeight: 1 }}>
+                    {stat}
+                    <span style={{ display: 'block', marginTop: 8, fontSize: 18, fontWeight: 600, letterSpacing: 'normal', lineHeight: 1.3 }}>{period}</span>
+                  </p>
                   <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.78)', fontWeight: 600 }}>{label}</p>
                 </div>
               ))}
