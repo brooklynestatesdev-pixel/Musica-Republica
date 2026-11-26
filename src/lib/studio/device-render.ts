@@ -1,6 +1,7 @@
-import { drawStudioFrame } from './scenes'
+import { drawDeviceFrame } from './device-scenes'
 import { interpretPrompt } from './interpret'
 import type { StudioAspect } from './types'
+import { DEFAULT_VISUAL_OPTIONS, visualOptionsError, type StudioArtwork, type StudioVisualOptions } from './visual-options'
 
 const MAX_BYTES = 30 * 1024 * 1024
 const preparedAudio = new WeakMap<Blob, AudioBuffer>()
@@ -53,6 +54,7 @@ export async function inspectDeviceAudio(blob: Blob): Promise<{ duration: number
 type RenderInput = {
   blob: Blob; title: string; artist: string; prompt: string; startSeconds: number
   durationSeconds: number; aspect: StudioAspect; rights: boolean[]
+  visuals?: StudioVisualOptions; artwork?: StudioArtwork
   signal: AbortSignal; onProgress: (progress: number, stage: string) => void
 }
 
@@ -66,6 +68,12 @@ export async function renderDeviceVideo(input: RenderInput): Promise<{ blob: Blo
   const dimensions = sizes[input.aspect]
   if (!dimensions) throw new Error('Choose a supported frame shape.')
   const spec = interpretPrompt(input.prompt)
+  const visuals = input.visuals ?? DEFAULT_VISUAL_OPTIONS
+  const visualError = visualOptionsError(visuals)
+  if (visualError) throw new Error(visualError)
+  if (visuals.mode === 'lyrics' && input.artwork && (!input.artwork.image.width || !input.artwork.image.height)) {
+    throw new Error('The selected artwork is no longer available. Choose it again.')
+  }
   const decoded = preparedAudio.get(input.blob)
   if (!decoded) throw new Error('Select your audio again and let it finish preparing before creating a video.')
   if (input.startSeconds + input.durationSeconds > decoded.duration + 0.001) throw new Error('The selected clip extends beyond the audio. Choose an earlier start or shorter clip.')
@@ -133,7 +141,7 @@ export async function renderDeviceVideo(input: RenderInput): Promise<{ blob: Blo
       const time = i / 30, start = Math.floor(time * clip.sampleRate)
       let sum = 0, count = 0
       for (let j = start; j < Math.min(start + 1600, samples.length); j++) { sum += samples[j] * samples[j]; count++ }
-      drawStudioFrame(ctx, width, height, time, Math.min(1, Math.sqrt(sum / Math.max(1, count)) * 4), spec, input.title.slice(0, 100), input.artist.slice(0, 100))
+      drawDeviceFrame(ctx, width, height, time, Math.min(1, Math.sqrt(sum / Math.max(1, count)) * 4), spec, input.title.slice(0, 100), input.artist.slice(0, 100), visuals, input.artwork, input.durationSeconds)
       await video.add(time, 1 / 30, { keyFrame: i % 60 === 0 })
       input.onProgress(Math.min(97, 3 + Math.floor((i + 1) / frames * 94)), `Encoding frame ${i + 1}/${frames} on this device`)
       // Keep cancellation and the UI responsive, including software encoders.

@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
-import { drawStudioFrame } from '@/lib/studio/scenes'
 import { interpretPrompt } from '@/lib/studio/interpret'
 import { deviceRecordingSupport, inspectDeviceAudio, renderDeviceVideo } from '@/lib/studio/device-render'
 import { DEVICE_EXPORT_VERIFIED } from '@/lib/studio/device-release'
+import { prepareDeviceArtwork } from '@/lib/studio/device-artwork'
+import { DEFAULT_VISUAL_OPTIONS, MAX_LYRIC_CHARACTERS, MAX_LYRIC_LINES, lyricLines, visualOptionsError, type CartoonScene, type StudioArtwork, type StudioVisualOptions } from '@/lib/studio/visual-options'
+import { drawDeviceFrame } from '@/lib/studio/device-scenes'
 import type { StudioAspect, StudioSpec } from '@/lib/studio/types'
 import styles from './StudioPage.module.css'
 
@@ -18,11 +20,11 @@ const examples = [
 ]
 const rightsLabels = [
   'I own or have licensed the audio I am using.',
-  'I have permission to use any artwork included in this video.',
+  'I have permission to use any artwork or lyrics included in this video.',
   'I am responsible for commercial copyright use and clearance.',
   'I will not use someone’s likeness without their consent.',
 ]
-const fallbackSpec: StudioSpec = { scene: 'rings', color: '#e8a65b', seed: 17, understood: [], approximated: [], unsupported: [] }
+const fallbackSpec: StudioSpec = interpretPrompt('')
 const durations = [15, 20, 30] as const
 const MAX_AUDIO_BYTES = 30 * 1024 * 1024
 const MIN_AUDIO_SECONDS = 15
@@ -82,19 +84,27 @@ export default function StudioPage() {
   const [notice, setNotice] = useState('')
   const [previewTime, setPreviewTime] = useState(0)
   const [support, setSupport] = useState<DeviceSupport | null>(null)
+  const [visuals, setVisuals] = useState<StudioVisualOptions>(DEFAULT_VISUAL_OPTIONS)
+  const [artwork, setArtwork] = useState<StudioArtwork | null>(null)
+  const [artworkPreview, setArtworkPreview] = useState('')
+  const [artworkLoading, setArtworkLoading] = useState(false)
+  const [artworkError, setArtworkError] = useState('')
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const artworkFileRef = useRef<HTMLInputElement>(null)
   const sourceAudioRef = useRef<HTMLAudioElement>(null)
   const outputVideoRef = useRef<HTMLVideoElement>(null)
   const renderAbortRef = useRef<AbortController | null>(null)
   const sourceAbortRef = useRef<AbortController | null>(null)
   const sourceGenerationRef = useRef(0)
   const interpretationGenerationRef = useRef(0)
+  const artworkGenerationRef = useRef(0)
   const promptValueRef = useRef('')
 
   const clearSensitiveData = useCallback(() => {
     sourceGenerationRef.current += 1
     interpretationGenerationRef.current += 1
+    artworkGenerationRef.current += 1
     sourceAudioRef.current?.pause()
     outputVideoRef.current?.pause()
     sourceAbortRef.current?.abort()
@@ -116,12 +126,18 @@ export default function StudioPage() {
     setSpec(null)
     setInterpretedPrompt('')
     setRights([false, false, false, false])
+    setVisuals(DEFAULT_VISUAL_OPTIONS)
+    setArtwork(null)
+    setArtworkPreview('')
+    setArtworkLoading(false)
+    setArtworkError('')
     setBusy('')
     setRenderProgress(0)
     setRenderStage('')
     setNotice('')
     setFormError('')
     if (fileRef.current) fileRef.current.value = ''
+    if (artworkFileRef.current) artworkFileRef.current.value = ''
   }, [])
 
   const loadDevice = useCallback(async (signal: AbortSignal) => {
@@ -168,8 +184,8 @@ export default function StudioPage() {
     const width = Math.max(1, Math.round(bounds.width * ratio))
     const height = Math.max(1, Math.round(bounds.height * ratio))
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-    drawStudioFrame(ctx, width, height, previewTime, 0.48, spec ?? fallbackSpec, title.trim() || 'A song in motion', device?.user.name ?? 'Your name')
-  }, [previewTime, spec, title, device, aspect])
+    drawDeviceFrame(ctx, width, height, previewTime % duration, 0.48, spec ?? fallbackSpec, title.trim() || 'A song in motion', device?.user.name ?? 'Your name', visuals, artwork ?? undefined, duration)
+  }, [previewTime, spec, title, device, aspect, visuals, artwork, duration])
 
   useEffect(() => {
     if (busy === 'render') return
@@ -196,6 +212,7 @@ export default function StudioPage() {
   }, [busy])
 
   useEffect(() => () => {
+    artworkGenerationRef.current += 1
     sourceAbortRef.current?.abort()
     renderAbortRef.current?.abort()
     sourceAbortRef.current = null
@@ -205,7 +222,8 @@ export default function StudioPage() {
   const sourceSelected = Boolean(sourceBlob)
   const sourceValid = sourceSelected && sourceDuration >= MIN_AUDIO_SECONDS && Number.isFinite(sourceDuration) && start >= 0 && start + duration <= sourceDuration
   const interpretedCurrentPrompt = !!spec && prompt.trim().length > 0 && prompt.trim() === interpretedPrompt
-  const canCreate = access === 'ready' && !!support?.supported && sourceValid && interpretedCurrentPrompt && rights.length === 4 && rights.every(Boolean) && !busy && !sourceLoading
+  const artworkReady = visuals.mode !== 'lyrics' || (!artworkLoading && !artworkError)
+  const canCreate = access === 'ready' && !!support?.supported && sourceValid && (visuals.mode !== 'motion' || interpretedCurrentPrompt) && !visualOptionsError(visuals) && artworkReady && rights.length === 4 && rights.every(Boolean) && !busy && !sourceLoading
   const previewSpec = spec ?? fallbackSpec
   const signInHref = '/login?callbackUrl=/music-video'
   const formatLabel = output?.mimeType || 'Browser video'
@@ -214,6 +232,45 @@ export default function StudioPage() {
   function resetOutput() {
     setOutput(null)
     setOutputUrl('')
+  }
+
+  function changeVisuals(next: StudioVisualOptions) {
+    setVisuals(next)
+    resetOutput()
+    setFormError('')
+    setNotice('')
+  }
+
+  async function chooseArtwork(file?: File) {
+    if (!file) return
+    const generation = ++artworkGenerationRef.current
+    resetOutput()
+    setArtwork(null)
+    setArtworkPreview('')
+    setArtworkError('')
+    setArtworkLoading(true)
+    try {
+      const prepared = await prepareDeviceArtwork(file)
+      if (generation !== artworkGenerationRef.current) return
+      const thumbnail = prepared.image.toDataURL('image/jpeg', 0.82)
+      setArtwork(prepared)
+      setArtworkPreview(thumbnail)
+    } catch (error) {
+      if (generation === artworkGenerationRef.current) setArtworkError(error instanceof Error ? error.message : 'This artwork could not be prepared locally.')
+    } finally {
+      if (generation === artworkGenerationRef.current) setArtworkLoading(false)
+      if (generation === artworkGenerationRef.current && artworkFileRef.current) artworkFileRef.current.value = ''
+    }
+  }
+
+  function removeArtwork() {
+    artworkGenerationRef.current += 1
+    setArtwork(null)
+    setArtworkPreview('')
+    setArtworkLoading(false)
+    setArtworkError('')
+    resetOutput()
+    if (artworkFileRef.current) artworkFileRef.current.value = ''
   }
 
   async function chooseTrack(id: string) {
@@ -351,7 +408,10 @@ export default function StudioPage() {
     setFormError('')
     if (!support?.supported) { setFormError(support?.reason || 'This browser cannot create a video locally. Try a current version of Chrome, Edge, or Safari.'); return }
     if (!sourceBlob || !sourceValid) { setFormError('Choose valid audio and a segment that fits within it.'); return }
-    if (!interpretedCurrentPrompt) { setFormError('Interpret the current visual direction before creating a video.'); return }
+    const visualError = visualOptionsError(visuals)
+    if (visualError) { setFormError(visualError); return }
+    if (!artworkReady) { setFormError(artworkError || 'Wait for the local artwork to finish preparing.'); return }
+    if (visuals.mode === 'motion' && !interpretedCurrentPrompt) { setFormError('Interpret the current visual direction before creating a video.'); return }
     if (!rights.every(Boolean)) { setFormError('Confirm all four rights statements to continue.'); return }
     if (access !== 'ready' || !device || busy === 'render') return
     sourceAudioRef.current?.pause()
@@ -370,10 +430,12 @@ export default function StudioPage() {
         blob: sourceBlob,
         title: title.trim() || 'Untitled video',
         artist: device?.user.name ?? 'Independent artist',
-        prompt: prompt.trim(),
+        prompt: interpretedCurrentPrompt ? prompt.trim() : '',
         startSeconds: Number(start),
         durationSeconds: duration,
         aspect,
+        visuals,
+        artwork: visuals.mode === 'lyrics' ? artwork ?? undefined : undefined,
         rights: [true, true, true, true],
         signal: controller.signal,
         onProgress: (progress, stage) => {
@@ -426,9 +488,9 @@ export default function StudioPage() {
             <div className={styles.previewShell}>
               <div className={styles.previewMeta}><span>STYLE PREVIEW</span><span className={styles.previewIndicator}>LIVE DRAW</span></div>
               <div className={`${styles.canvasFrame} ${styles[aspect]}`}><canvas ref={canvasRef} aria-label="Animated style preview; not synchronised to a song" /><span className={styles.canvasLabel}>Style preview · not song-synchronised</span></div>
-              <div className={styles.previewFoot}><span>{previewSpec.scene.toUpperCase()} / {aspect.toUpperCase()}</span><span>PROCEDURAL MOTION</span></div>
+              <div className={styles.previewFoot}><span>{visuals.mode === 'cartoon' ? visuals.cartoonScene.toUpperCase() : visuals.mode.toUpperCase()} / {aspect.toUpperCase()}</span><span>{visuals.mode === 'cartoon' ? 'ILLUSTRATED TEMPLATE' : visuals.mode === 'lyrics' ? 'LOCAL ARTWORK + LYRICS' : 'PROCEDURAL MOTION'}</span></div>
             </div>
-            <p className={styles.capability}>Procedural motion graphics. Not realistic AI footage or generated humans.</p>
+            <p className={styles.capability}>{visuals.mode === 'cartoon' ? 'Prepared cartoon templates with illustrated musicians; not arbitrary AI or real-person likenesses.' : visuals.mode === 'lyrics' ? 'Artwork and evenly timed lyric lines are prepared locally. No transcription or word-level singing sync.' : 'Procedural motion graphics. Not realistic AI footage or generated humans.'}</p>
           </div>
         </header>
 
@@ -468,11 +530,44 @@ export default function StudioPage() {
                 {device.tracks.length === 0 && <p className={styles.fieldHint}>No catalogue tracks are available. Choose an audio file you have the right to use instead.</p>}
                 <div className={styles.orLine}><span>OR CHOOSE A LOCAL FILE</span></div>
                 <input ref={fileRef} className={styles.fileInput} type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg" aria-label="Choose a local audio file" onChange={event => void chooseFile(event.target.files?.[0])} disabled={busy === 'render'} />
+                <input ref={artworkFileRef} className={styles.fileInput} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose local artwork" onChange={event => void chooseArtwork(event.target.files?.[0])} disabled={busy === 'render' || artworkLoading} />
                 <button className={styles.uploadButton} type="button" onClick={() => fileRef.current?.click()} disabled={busy === 'render' || sourceLoading}>＋ <span>{sourceLoading ? 'Reading audio on this device…' : 'Choose an audio file'}</span></button>
                 {sourceLoading && <div className={styles.sourceLoading} aria-live="polite"><span className={styles.skeletonLine} /> Inspecting audio locally; it is not being uploaded.</div>}
                 {sourceBlob && <div className={styles.assetChip}><span><strong>{sourceName}</strong><small>{formatTime(sourceDuration)} · {formatBytes(sourceBlob.size)} · local only</small></span><button type="button" aria-label="Remove selected audio" onClick={removeAudio} disabled={busy === 'render'}>Remove</button></div>}
                 {sourceUrl && sourceBlob && busy !== 'render' && <audio ref={sourceAudioRef} className={styles.sourceAudio} controls preload="metadata" src={sourceUrl} aria-label="Listen to selected audio" />}
                 {sourceError && <div className={styles.alertError} role="alert">{sourceError}</div>}
+              </fieldset>
+              <fieldset className={`${styles.fieldset} ${styles.visualFieldset}`}>
+                <legend>Visual treatment <span className={styles.optional}>MOTION IS THE DEFAULT</span></legend>
+                <div className={styles.visualModes} role="group" aria-label="Choose video visual treatment">
+                  {(['motion', 'cartoon', 'lyrics'] as const).map(mode => <button key={mode} type="button" data-visual-mode={mode} aria-pressed={visuals.mode === mode} className={`${styles.visualMode} ${visuals.mode === mode ? styles.visualModeActive : ''}`} onClick={() => changeVisuals({ ...visuals, mode })} disabled={busy === 'render'}>
+                    <span className={styles.modeMark} aria-hidden="true">{mode === 'motion' ? '01' : mode === 'cartoon' ? '02' : '03'}</span><strong>{mode === 'motion' ? 'Motion' : mode === 'cartoon' ? 'Cartoon' : 'Lyrics'}</strong><small>{mode === 'motion' ? 'Abstract, interpreted scene' : mode === 'cartoon' ? 'Illustrated performers' : 'Your words, timed to the clip'}</small>
+                  </button>)}
+                </div>
+                {visuals.mode === 'cartoon' && <div className={styles.field}>
+                  <label htmlFor="studio-cartoon-scene">Prepared cartoon scene</label>
+                  <select id="studio-cartoon-scene" className={styles.select} value={visuals.cartoonScene} onChange={event => changeVisuals({ ...visuals, cartoonScene: event.target.value as CartoonScene })} disabled={busy === 'render'}>
+                    <option value="stage">Warm stage</option><option value="city">After-dark city</option><option value="sunset">Copper sunset</option>
+                  </select>
+                  <p className={styles.fieldHint}>Choose from prepared illustrated templates. These are not arbitrary AI generations or depictions of real people.</p>
+                  <div className={styles.promptHead}><label htmlFor="studio-lyrics-cartoon">Add lyric lines <span className={styles.optional}>OPTIONAL</span></label><span>{visuals.lyrics.length}/{MAX_LYRIC_CHARACTERS}</span></div>
+                  <textarea id="studio-lyrics-cartoon" className={`${styles.input} ${styles.lyricsTextarea}`} value={visuals.lyrics} onChange={event => changeVisuals({ ...visuals, lyrics: event.target.value.slice(0, MAX_LYRIC_CHARACTERS) })} maxLength={MAX_LYRIC_CHARACTERS} placeholder="Optional lyrics appear in the lower third" disabled={busy === 'render'} />
+                  <p className={styles.fieldHint}>{lyricLines(visuals.lyrics).length}/{MAX_LYRIC_LINES} non-empty lines, evenly timed across {duration} seconds. No transcription or word-level singing sync.</p>
+                  {visualOptionsError(visuals) && <p className={styles.visualError} role="alert">{visualOptionsError(visuals)}</p>}
+                </div>}
+                {visuals.mode === 'lyrics' && <div className={styles.lyricsPanel}>
+                  <div className={styles.promptHead}><label htmlFor="studio-lyrics">Lyrics <span className={styles.required}>REQUIRED</span></label><span>{visuals.lyrics.length}/{MAX_LYRIC_CHARACTERS}</span></div>
+                  <textarea id="studio-lyrics" className={`${styles.input} ${styles.lyricsTextarea}`} value={visuals.lyrics} onChange={event => changeVisuals({ ...visuals, lyrics: event.target.value.slice(0, MAX_LYRIC_CHARACTERS) })} maxLength={MAX_LYRIC_CHARACTERS} placeholder={'One lyric line per screen\nYour words, as you wrote them'} disabled={busy === 'render'} aria-describedby="studio-lyrics-note" />
+                  <p id="studio-lyrics-note" className={styles.fieldHint}>{lyricLines(visuals.lyrics).length}/{MAX_LYRIC_LINES} non-empty lines; evenly timed across this {duration}-second clip. No transcription, beat detection or word-level singing sync.</p>
+                  {visualOptionsError(visuals) && <p className={styles.visualError} role="alert">{visualOptionsError(visuals)}</p>}
+                  <div className={styles.artworkControls}>
+                    <div><strong>Artwork background</strong><small>Optional JPEG, PNG or WebP · up to 5 MiB · prepared on this device</small></div>
+                    <button className={styles.artworkButton} type="button" onClick={() => artworkFileRef.current?.click()} disabled={busy === 'render' || artworkLoading}>{artworkLoading ? 'Preparing artwork…' : artwork ? 'Replace artwork' : 'Choose artwork'}</button>
+                  </div>
+                  {artworkLoading && <div className={styles.artworkLoading} role="status"><span className={styles.skeletonLine} />Preparing a bounded local preview…</div>}
+                  {artworkError && <div className={styles.alertError} role="alert"><span>{artworkError}</span><button type="button" onClick={() => setArtworkError('')}>Dismiss</button></div>}
+                  {artwork && artworkPreview && <div className={styles.artworkChip}><img src={artworkPreview} alt={`Local artwork preview: ${artwork.name}`} /><span><strong>{artwork.name}</strong><small>{artwork.width} × {artwork.height} · local only</small></span><button type="button" aria-label="Remove artwork" onClick={removeArtwork} disabled={busy === 'render'}>Remove</button></div>}
+                </div>}
               </fieldset>
               <div className={styles.segmentRow}>
                 <div className={styles.field}><label htmlFor="studio-start">Segment starts at</label><div className={styles.timeInput}><input id="studio-start" type="number" className={styles.input} min={0} max={Math.max(0, sourceDuration - duration)} step={1} value={start} onChange={event => setStart(Math.max(0, Number(event.target.value) || 0))} disabled={!sourceSelected || busy === 'render'} /><span>sec</span></div></div>
@@ -487,13 +582,13 @@ export default function StudioPage() {
                 <button type="button" className={styles.interpretButton} disabled={!prompt.trim() || busy === 'render'} onClick={() => void interpret()}>{busy === 'interpret' ? 'Interpreting…' : 'Interpret this direction'} <span aria-hidden="true">→</span></button>
                 {spec && interpretedCurrentPrompt && <div className={styles.interpretation} aria-live="polite">
                   <div className={styles.interpretTitle}><span className={styles.okMark}>✓</span><strong>Direction interpreted</strong><button type="button" onClick={() => { setSpec(null); setInterpretedPrompt('') }} disabled={busy === 'render'}>Clear</button></div>
-                  <p><b>Scene</b> {spec.scene} <span className={styles.colorSwatch} style={{ backgroundColor: spec.color }} /> <span className={styles.srOnly}>Accent colour</span></p>
-                  {spec.understood.length > 0 && <p><b>Understood</b> {spec.understood.join(', ')}</p>}
-                  {spec.approximated.length > 0 && <p><b>Approximated</b> {spec.approximated.join(', ')}</p>}
-                  {spec.unsupported.length > 0 && <p className={styles.unsupported}><b>Not represented</b> {spec.unsupported.join(', ')}</p>}
-                  <small>Review this interpretation before creating your video. Unsupported requests will not appear in the render.</small>
+                  <p><b>Scene</b> {visuals.mode === 'cartoon' ? `Prepared ${visuals.cartoonScene} cartoon` : visuals.mode === 'lyrics' ? 'Lyrics and optional artwork' : spec.scene} <span className={styles.colorSwatch} style={{ backgroundColor: spec.color }} /> <span className={styles.srOnly}>Accent colour</span></p>
+                  {visuals.mode === 'motion' && spec.understood.length > 0 && <p><b>Understood</b> {spec.understood.join(', ')}</p>}
+                  {visuals.mode === 'motion' && spec.approximated.length > 0 && <p><b>Approximated</b> {spec.approximated.join(', ')}</p>}
+                  {visuals.mode === 'motion' && spec.unsupported.length > 0 && <p className={styles.unsupported}><b>Not represented</b> {spec.unsupported.join(', ')}</p>}
+                  <small>{visuals.mode === 'motion' ? 'Review this interpretation before creating your video. Unsupported requests will not appear in the render.' : 'Only the palette is taken from this direction. Your selected template, lyrics and artwork define the video; this does not generate new characters or footage.'}</small>
                 </div>}
-                {prompt.trim() && !interpretedCurrentPrompt && <p className={styles.fieldHint} aria-live="polite">{busy === 'interpret' ? 'Interpreting this direction…' : 'Your direction changed; it must be interpreted again before rendering.'}</p>}
+              {prompt.trim() && !interpretedCurrentPrompt && <p className={styles.fieldHint} aria-live="polite">{busy === 'interpret' ? 'Interpreting this direction…' : visuals.mode === 'motion' ? 'Your direction changed; it must be interpreted again before rendering.' : 'Interpret this optional direction to apply its palette, or use the default palette.'}</p>}
               </div>
               <fieldset className={`${styles.fieldset} ${styles.rightsFieldset}`}><legend>Rights & responsibility</legend>
                 <p className={styles.rightsIntro}>A clear rights check protects artists and the people whose work may be included.</p>
@@ -508,7 +603,7 @@ export default function StudioPage() {
                 <button className={styles.cancelButton} type="button" onClick={cancelRender}>Cancel render</button>
               </div>}
               <button className={styles.createButton} type="submit" disabled={!canCreate}>{busy === 'render' ? 'Creating video on this device…' : 'Create music video'}<span aria-hidden="true">↗</span></button>
-              <p className={styles.submitNote}>{!support ? 'Checking browser support…' : !support.supported ? 'This browser does not support local video creation.' : !sourceValid ? 'Choose valid audio and a segment that fits within it.' : !interpretedCurrentPrompt ? 'Interpret your current direction to continue.' : !rights.every(Boolean) ? 'Confirm all four rights statements to continue.' : 'Your audio is processed locally. Keep this tab open while the video is created.'}</p>
+              <p className={styles.submitNote}>{!support ? 'Checking browser support…' : !support.supported ? 'This browser does not support local video creation.' : !sourceValid ? 'Choose valid audio and a segment that fits within it.' : visualOptionsError(visuals) || (visuals.mode === 'motion' && !interpretedCurrentPrompt) ? (visualOptionsError(visuals) || 'Interpret your current direction to continue.') : !rights.every(Boolean) ? 'Confirm all four rights statements to continue.' : 'Your audio and visual assets are processed locally. Keep this tab open while the video is created.'}</p>
             </form>
 
             <aside className={styles.sidePanel}>

@@ -217,6 +217,32 @@
 .outputLabel { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: #9cb9a7; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; overflow-wrap: anywhere; }
 .outputLabel span:last-child { color: #aaa5b0; }
 .sessionOutput .video { max-height: 420px; }
+.visualFieldset { padding-top: 20px; border-top: 1px solid var(--line); }
+.visualModes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.visualMode { display: grid; justify-items: start; align-content: start; min-height: 112px; padding: 12px 11px; border: 1px solid rgba(221, 207, 183, .16); background: rgba(10, 10, 18, .72); color: #b9b4bc; text-align: left; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.visualMode:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(232, 166, 91, .5); }
+.visualModeActive { border-color: rgba(232, 166, 91, .72); background: linear-gradient(145deg, rgba(232, 166, 91, .12), rgba(232, 166, 91, .035)); color: var(--accent-light); }
+.modeMark { margin-bottom: 10px; color: #777685; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+.visualModeActive .modeMark { color: var(--accent); }
+.visualMode strong { color: inherit; font-size: 12px; font-weight: 600; }
+.visualMode small { margin-top: 4px; color: #85818c; font-size: 9px; line-height: 1.4; }
+.lyricsPanel { padding: 14px; border: 1px solid rgba(221, 207, 183, .12); background: rgba(10, 10, 18, .45); }
+.lyricsTextarea { min-height: 148px; resize: vertical; line-height: 1.7; }
+.visualError { margin: 8px 0 0; color: #e0aaa0; font-size: 11px; }
+.artworkControls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
+.artworkControls > div { display: grid; gap: 3px; min-width: 0; }
+.artworkControls strong { color: #ded5ca; font-size: 11px; font-weight: 550; }
+.artworkControls small { color: #85818c; font-size: 9px; line-height: 1.45; }
+.artworkButton { flex: 0 0 auto; min-height: 36px; padding: 0 11px; border: 1px solid rgba(232, 166, 91, .42); background: rgba(232, 166, 91, .07); color: var(--accent-light); font: inherit; font-size: 10px; cursor: pointer; }
+.artworkButton:hover:not(:disabled) { background: rgba(232, 166, 91, .14); }
+.artworkChip { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 12px; padding: 8px; border: 1px solid rgba(142, 185, 165, .2); background: rgba(142, 185, 165, .055); }
+.artworkChip img { display: block; width: 54px; height: 48px; object-fit: cover; background: #171723; }
+.artworkChip span { display: grid; min-width: 0; }
+.artworkChip strong { overflow: hidden; color: #d5e2d8; font-size: 10px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.artworkChip small { color: #8e9190; font-size: 9px; }
+.artworkChip button { border: 0; padding: 5px; background: transparent; color: #d0a79e; font: inherit; font-size: 10px; cursor: pointer; }
+.artworkLoading { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 10px; }
+.artworkLoading .skeletonLine { width: 100%; height: 8px; margin: 0; }
 .outputActions { display: flex; flex-wrap: wrap; align-items: center; gap: 17px; margin-top: 10px; }
 .outputActions .downloadLink { margin-top: 0; font-size: 12px; }
 .openVideo { color: #b7b2bd; font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
@@ -262,6 +288,11 @@
   .sideFoot { font-size: 7px; }
   .sessionOutput { padding: 16px; }
   .renderAside { padding: 31px 18px; }
+  .visualModes { gap: 5px; }
+  .visualMode { min-height: 102px; padding: 10px 7px; }
+  .visualMode small { font-size: 8px; }
+  .lyricsPanel { padding: 11px; }
+  .artworkControls { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

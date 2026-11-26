@@ -21,6 +21,12 @@ The owner subsequently chose **device-based video creation** for the live websit
 
 **How to apply:** Treat device-based creation as the current delivery direction. Do not provision paid workers/storage or promise universal MP4/cloud history. Existing website hosting costs still apply; publication is a separate final user action after release checks pass.
 
+The owner approved both prepared 2D cartoon scenes and animated lyrics/artwork within the device-based approach.
+
+**Why:** They selected “Both styles” after the distinction between reusable illustrated animations and unrestricted AI-generated cartoon footage was explained.
+
+**How to apply:** Keep the two styles available without adding paid generation services. Do not turn this approval into permission for arbitrary prompt-to-video, voice transcription, real-person likeness generation or new hosting costs.
+
 Browser-export acceptance must inspect the first audio timestamp and audible source, not just file existence, track presence or aligned stream end times.
 
 **Why:** MediaRecorder capture clocks produced valid files with a silent lead-in despite aligned stream ends. Explicit-timestamp encoding removed that error; capture-start scheduling changes did not.
