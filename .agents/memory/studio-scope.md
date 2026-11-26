@@ -23,6 +23,6 @@ The owner subsequently chose **device-based video creation** for the live websit
 
 Browser-export acceptance must inspect the first audio timestamp and audible source, not just file existence, track presence or aligned stream end times.
 
-**Why:** Real browser recordings produced valid downloadable files with a silent lead-in even when the audio/video ends were aligned; multiple startup approaches did not remove it.
+**Why:** MediaRecorder capture clocks produced valid files with a silent lead-in despite aligned stream ends. Explicit-timestamp encoding removed that error; capture-start scheduling changes did not.
 
-**How to apply:** Require a genuine browser export and packet/decoding evidence before calling the device exporter release-ready. Keep timing failures visible rather than relaxing the test.
+**How to apply:** Preserve explicit-timestamp device encoding, or require equivalent browser packet/decoding evidence before changing it. Keep timing failures visible rather than relaxing the test.

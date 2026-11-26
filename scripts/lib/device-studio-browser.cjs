@@ -4,7 +4,7 @@ const path = require('node:path')
 const WebSocket = require('next/dist/compiled/ws')
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-async function deviceStudioBrowser({ base, cookies, audioPath, trackId }) {
+async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsupported = false }) {
   const profile = `${process.cwd()}/generated-artifacts/device-browser-${process.pid}`
   const directory = path.resolve('generated-artifacts/device-studio')
   const chrome = spawn('chromium', ['--headless', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
@@ -36,7 +36,7 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId }) {
     const wait = async (expression, seconds = 35) => {
       for (let i = 0; i < seconds * 4; i++) { if (await evaluate(expression)) return; await delay(250) }
       const message = await evaluate(`document.querySelector('[role=alert]')?.innerText || document.querySelector('[role=status]')?.innerText || ''`)
-      throw Error(`Browser state missing: ${expression}; ${message}`)
+      throw Error(`Browser state missing: ${expression}; ${message}; ${await evaluate('document.body.innerText.slice(-1100)')}`)
     }
     const check = (condition, why) => { if (!condition) throw Error(why); checks++; console.log(`PASS ${why}`) }
     const clickButton = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()===${JSON.stringify(text)} || b.textContent.trim().startsWith(${JSON.stringify(text)}))?.click()`)
@@ -81,8 +81,8 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId }) {
       const packets = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'packet=pts_time,duration_time,stream_index', '-of', 'json', out], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })).packets
       const end = index => Math.max(...packets.filter(p => p.stream_index === index && Number.isFinite(Number(p.pts_time))).map(p => Number(p.pts_time) + Number(p.duration_time || 0)))
       const audioStart = Number(packets.find(p => p.stream_index === audio.index)?.pts_time)
-      check(audioStart < 0.15, `Source audio starts promptly rather than after a silent lead-in (first audio ${audioStart}s)`)
-      check(Math.abs(end(video.index) - seconds) < 0.8 && Math.abs(end(video.index) - end(audio.index)) < 0.25, `Real ${seconds}s ${filename.split('.').pop()} output has aligned audio/video timing`)
+      check(Math.abs(audioStart) < 0.15, `Source audio starts promptly rather than after a silent lead-in (first audio ${audioStart}s)`)
+      check(Math.abs(end(video.index) - seconds) < 0.1 && Math.abs(end(video.index) - end(audio.index)) < 0.1, `Real ${seconds}s ${filename.split('.').pop()} output has aligned audio/video timing`)
       execFileSync('ffmpeg', ['-v', 'error', '-i', out, '-f', 'null', '-'], { timeout: 20000 })
       check(true, 'Generated video fully decodes without media errors')
       // Decode sample bytes as well; an audio stream filled with silence is not a pass.
@@ -93,10 +93,20 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId }) {
       check(playback, 'Browser plays and advances the downloaded output')
       return filename
     }
+    await call('Page.enable')
     await call('Network.enable')
     await call('Network.setBypassServiceWorker', { bypass: true })
     await call('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: directory })
     for (const [name, value] of cookies) await call('Network.setCookie', { name, value, url: base, secure: true, httpOnly: true, sameSite: 'Lax' })
+    const verifyUnsupported = async () => {
+      await call('Page.addScriptToEvaluateOnNewDocument', { source: 'Object.defineProperty(window,"AudioEncoder",{value:undefined,configurable:true})' })
+      await call('Page.navigate', { url: base + '/music-video' })
+      await wait(`!!document.querySelector('#studio-title')`)
+      check(await evaluate(`typeof window.AudioEncoder === 'undefined'`), 'Missing encoder is genuinely simulated before page initialization')
+      await wait(`document.body.innerText.includes('This browser can’t create videos locally')`)
+      check(await evaluate(`document.querySelector('button[type=submit]').disabled`), 'Unsupported browsers see honest explanation and cannot start encoding')
+    }
+    if (onlyUnsupported) { await verifyUnsupported(); return checks }
     await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     await call('Page.navigate', { url: base + '/music-video' }); await ready()
     check(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`), 'Desktop Studio has no horizontal overflow')
@@ -117,10 +127,10 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId }) {
     await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
     await delay(200)
     check(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`), 'Phone viewport has no horizontal overflow')
-    await evaluate(`document.querySelector('aside').scrollIntoView({block:'center'})`)
+    await evaluate(`document.querySelector('a[download]').closest('aside').scrollIntoView({block:'center'})`)
     fs.writeFileSync(path.join(directory, 'mobile-output.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
     // Force the genuine WebM fallback path, not a fake recording implementation.
-    await call('Page.addScriptToEvaluateOnNewDocument', { source: `const supports=MediaRecorder.isTypeSupported.bind(MediaRecorder);MediaRecorder.isTypeSupported=t=>!t.startsWith('video/mp4')&&supports(t)` })
+    await call('Page.addScriptToEvaluateOnNewDocument', { source: `const supports=AudioEncoder.isConfigSupported.bind(AudioEncoder);AudioEncoder.isConfigSupported=c=>c.codec.startsWith('mp4a')?Promise.resolve({supported:false,config:c}):supports(c)` })
     await call('Page.navigate', { url: base + '/music-video' }); await ready()
     check(await evaluate(`!document.querySelector('a[download]')`), 'Reload correctly clears session-only video instead of claiming cloud persistence')
     await evaluate(`(()=>{const s=document.querySelector('#studio-track');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(s,${JSON.stringify(trackId)});s.dispatchEvent(new Event('change',{bubbles:true}))})()`)
@@ -138,10 +148,7 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId }) {
     await wait(`document.body.innerText.includes('tab was hidden')`)
     check(await evaluate(`!document.querySelector('a[download]')`), 'Background interruption fails explicitly without a misleading finished video')
     await evaluate(`delete document.hidden`)
-    await call('Page.addScriptToEvaluateOnNewDocument', { source: 'Object.defineProperty(window,"MediaRecorder",{value:undefined,configurable:true})' })
-    await call('Page.navigate', { url: base + '/music-video' })
-    await wait(`document.body.innerText.includes('This browser can’t create videos locally')`)
-    check(await evaluate(`document.querySelector('button[type=submit]').disabled`), 'Unsupported browsers see honest explanation and cannot start recording')
+    await verifyUnsupported()
     return checks
   } finally {
     ws?.close(); chrome.kill('SIGTERM'); await delay(300)

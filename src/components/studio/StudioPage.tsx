@@ -449,7 +449,7 @@ export default function StudioPage() {
         {access === 'ready' && device && <>
           {!DEVICE_EXPORT_VERIFIED && <div className={styles.alertInfo} role="note"><strong>Export testing is not finished.</strong> Browser recordings currently add a delay before the audio starts. This preview is for testing and is not ready for live use.</div>}
           {support && !support.supported && <div className={styles.alertInfo} role="status"><strong>This browser can’t create videos locally.</strong> {support.reason || 'Try a current version of Chrome, Edge, or Safari on a device with available memory.'}</div>}
-          <div className={styles.alertInfo} role="note">Rendering runs in real time. Keep this tab in the foreground and your device awake; slower phones may struggle. Download your video before leaving. There is no server upload, cloud save, or extra paid rendering service.</div>
+          <div className={styles.alertInfo} role="note">Your device encodes the video. Keep this tab in the foreground and your device awake; slower phones may struggle. Audio must be 15 seconds–5 minutes and up to 30 MiB. Download your video before leaving. There is no server upload, cloud save, or extra paid rendering service.</div>
           {pageError && <div className={styles.alertError} role="alert"><span>{pageError}</span><button type="button" onClick={() => setPageError('')}>Dismiss</button></div>}
           <section className={styles.workspace}>
             <form className={styles.formPanel} onSubmit={createVideo}>
@@ -504,7 +504,7 @@ export default function StudioPage() {
               {busy === 'render' && <div className={styles.renderProgress} role="status" aria-live="polite">
                 <div className={styles.progressHeading}><strong>Creating on this device</strong><span>{Math.round(renderProgress)}%</span></div>
                 <div className={styles.progressTrack} role="progressbar" aria-label="Video render progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(renderProgress)}><span style={{ width: `${Math.max(0, Math.min(100, renderProgress))}%` }} /></div>
-                <p>{renderStage || 'Rendering audio timeline'} · This takes at least as long as the selected segment.</p>
+                <p>{renderStage || 'Encoding audio and video'} · Speed depends on your device.</p>
                 <button className={styles.cancelButton} type="button" onClick={cancelRender}>Cancel render</button>
               </div>}
               <button className={styles.createButton} type="submit" disabled={!canCreate}>{busy === 'render' ? 'Creating video on this device…' : 'Create music video'}<span aria-hidden="true">↗</span></button>
@@ -514,7 +514,7 @@ export default function StudioPage() {
             <aside className={styles.sidePanel}>
               <div className={styles.sideIntro}><p className={styles.eyebrow}>02 / THIS SESSION</p><div className={styles.sideTitle}><h2>Your video</h2><span>{output ? '01' : '—'}</span></div><p>Created in your browser; no saved history or cloud storage.</p></div>
               {!output && busy !== 'render' && <div className={styles.emptyQueue}><div className={styles.emptyGlyph} aria-hidden="true"><span /><span /><span /><span /></div><h3>No video yet.</h3><p>Choose audio, interpret a direction, and create a video to download it straight from this device.</p></div>}
-              {busy === 'render' && <div className={styles.renderAside}><div className={styles.renderPulse} /><h3>Your sound is taking shape.</h3><p>Keep this tab in the foreground. Rendering happens in real time on this device.</p><span>{Math.round(renderProgress)}% · {renderStage || 'Preparing'}</span></div>}
+              {busy === 'render' && <div className={styles.renderAside}><div className={styles.renderPulse} /><h3>Your sound is taking shape.</h3><p>Keep this tab in the foreground. Frames are encoded locally with exact audio timing.</p><span>{Math.round(renderProgress)}% · {renderStage || 'Preparing'}</span></div>}
               {output && outputUrl && <div className={styles.sessionOutput}>
                 <div className={styles.outputLabel}><span>READY · {formatLabel}</span><span>.{extension}</span></div>
                 <video ref={outputVideoRef} className={styles.video} controls playsInline preload="metadata" src={outputUrl} aria-label={`${title || 'Your'} final video`} />
