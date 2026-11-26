@@ -17,7 +17,6 @@ const NAV_LINKS = [
 ]
 
 const MORE_LINKS = [
-  { href: '/music-video',                 label: 'Music Video Studio' },
   { href: '/coming-soon/live-events',      label: 'Live Events' },
   { href: '/coming-soon/ticketing',        label: 'Ticketing' },
   { href: '/coming-soon/merchandise',      label: 'Merchandise' },
@@ -29,6 +28,8 @@ const MORE_LINKS = [
 function MoreDropdown() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const pathname = usePathname()
+  const isActive = (href: string) => pathname === href || (pathname?.startsWith(href + '/') ?? false)
   useEffect(() => {
     if (!open) return
     const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
@@ -37,7 +38,7 @@ function MoreDropdown() {
   }, [open])
   return (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen(o => !o)}
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-haspopup="menu"
         className="flex items-center gap-1 px-3 py-2 rounded-lg text-[0.875rem] font-medium text-[#7e8fad] hover:text-white hover:bg-white/5 transition-all">
         More
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform ${open ? 'rotate-180' : ''}`}>
@@ -45,21 +46,15 @@ function MoreDropdown() {
         </svg>
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-2 w-52 rounded-2xl py-1.5 shadow-2xl z-50"
+        <div role="menu" className="absolute left-0 top-full mt-2 w-52 rounded-2xl py-1.5 shadow-2xl z-50"
           style={{ background: 'rgba(14,18,41,0.98)', border: '1px solid #1e2445', backdropFilter: 'blur(20px)' }}>
           <p className="px-3 pt-1 pb-2 text-xs font-semibold text-mr-muted uppercase tracking-wider">Coming Soon</p>
           {MORE_LINKS.filter(l => l.href.startsWith('/coming-soon')).map(l => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
+              role="menuitem" aria-current={isActive(l.href) ? 'page' : undefined}
               className="flex items-center justify-between px-3 py-2 text-[0.875rem] text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors rounded-lg mx-1">
               {l.label}
               <span className="text-xs text-mr-muted">Soon</span>
-            </Link>
-          ))}
-          <div className="border-t border-mr-border my-1.5" />
-          {MORE_LINKS.filter(l => !l.href.startsWith('/coming-soon')).map(l => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)}
-              className="block px-3 py-2 text-[0.875rem] text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors rounded-lg mx-1">
-              {l.label}
             </Link>
           ))}
         </div>
@@ -114,7 +109,7 @@ export default function Navbar() {
         boxShadow: scrolled ? '0 1px 0 rgba(124,58,237,0.07), 0 4px 24px rgba(0,0,0,0.25)' : 'none',
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-2 h-16">
 
         {/* ── Logo ── */}
         <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
@@ -126,18 +121,19 @@ export default function Navbar() {
             style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover', boxShadow: '0 0 12px rgba(124,58,237,0.35)' }}
             className="transition-transform duration-200 group-hover:scale-105"
           />
-          <span className="font-display font-bold text-[0.9375rem] hidden sm:block text-white tracking-wide">
+          <span className="font-display font-bold text-[0.9375rem] hidden min-[1280px]:block text-white tracking-wide">
             Musica Republica
           </span>
         </Link>
 
         {/* ── Desktop nav links ── */}
-        <div className="hidden min-[1400px]:flex items-center gap-0.5">
+        <div className="hidden min-[1024px]:flex flex-1 min-w-0 items-center justify-center gap-0 whitespace-nowrap">
           {NAV_LINKS.map(l => (
             <Link
               key={l.href}
               href={l.href}
-              className={`relative px-3 py-2 rounded-lg text-[0.875rem] font-medium transition-all duration-200 ${
+              aria-current={isActive(l.href) ? 'page' : undefined}
+              className={`relative px-1.5 min-[1280px]:px-2 py-2 rounded-lg text-[0.7rem] min-[1280px]:text-[0.75rem] min-[1366px]:text-[0.8rem] font-medium transition-all duration-200 ${
                 isActive(l.href)
                   ? 'text-white'
                   : 'text-[#7e8fad] hover:text-white hover:bg-white/5'
@@ -152,18 +148,24 @@ export default function Navbar() {
               )}
             </Link>
           ))}
-          {/* More dropdown */}
+          <Link href="/music-video" aria-current={isActive('/music-video') ? 'page' : undefined}
+            className={`relative whitespace-nowrap px-1.5 min-[1280px]:px-2 py-2 rounded-lg text-[0.7rem] min-[1280px]:text-[0.75rem] min-[1366px]:text-[0.8rem] font-medium transition-all duration-200 ${isActive('/music-video') ? 'text-white' : 'text-[#7e8fad] hover:text-white hover:bg-white/5'}`}>
+            Music Video Studio
+            {isActive('/music-video') && <span className="absolute left-1.5 right-1.5 rounded-full bg-mr-purple" style={{ bottom: '-1px', height: '2px' }} />}
+          </Link>
+          {/* Coming-soon pages remain grouped in More. */}
           <MoreDropdown />
         </div>
 
         {/* ── Right: auth + CTA ── */}
-        <div className="hidden min-[1400px]:flex items-center gap-3">
+        <div className="hidden min-[1024px]:flex flex-shrink-0 items-center gap-2 min-[1280px]:gap-3">
           {session ? (
             <>
               {session.user.role === 'artist' && (
                 <Link
                   href="/artist/dashboard"
-                  className={`text-[0.9375rem] transition-colors ${
+                  aria-current={isActive('/artist/dashboard') ? 'page' : undefined}
+                  className={`text-[0.8rem] min-[1366px]:text-[0.875rem] transition-colors ${
                     isActive('/artist/dashboard') ? 'text-white' : 'text-[#7e8fad] hover:text-white'
                   }`}
                 >
@@ -173,7 +175,8 @@ export default function Navbar() {
               {session.user.role === 'fan' && (
                 <Link
                   href="/fan/library"
-                  className={`text-[0.9375rem] transition-colors inline-flex items-center gap-1.5 ${
+                  aria-current={isActive('/fan/library') ? 'page' : undefined}
+                  className={`text-[0.8rem] min-[1366px]:text-[0.875rem] transition-colors inline-flex items-center gap-1.5 ${
                     isActive('/fan/library') ? 'text-white' : 'text-[#7e8fad] hover:text-white'
                   }`}
                 >
@@ -184,7 +187,7 @@ export default function Navbar() {
                 </Link>
               )}
               {session.user.role === 'admin' && (
-                <Link href="/admin" className="text-[0.9375rem] text-mr-red-lt hover:text-mr-red transition-colors">
+                <Link href="/admin" aria-current={isActive('/admin') ? 'page' : undefined} className="text-[0.8rem] text-mr-red-lt hover:text-mr-red transition-colors">
                   Admin
                 </Link>
               )}
@@ -194,6 +197,8 @@ export default function Navbar() {
                   onClick={() => setProfileOpen(p => !p)}
                   className="focus:outline-none"
                   aria-label="Account menu"
+                  aria-expanded={profileOpen}
+                  aria-haspopup="menu"
                 >
                   <span className="w-8 h-8 rounded-full bg-gradient-to-br from-mr-navy to-mr-purple flex items-center justify-center text-white text-xs font-bold ring-2 ring-transparent hover:ring-mr-purple/40 transition-all">
                     {session.user.name?.[0]?.toUpperCase() ?? '?'}
@@ -201,31 +206,32 @@ export default function Navbar() {
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-56 bg-mr-surface rounded-2xl py-1 shadow-2xl z-50 border border-mr-border">
+                  <div role="menu" className="absolute right-0 top-full mt-2 w-56 bg-mr-surface rounded-2xl py-1 shadow-2xl z-50 border border-mr-border">
                     <p className="px-4 py-2.5 text-sm text-mr-muted truncate border-b border-mr-border">
                       {session.user.email}
                     </p>
                     {session.user.role === 'artist' && (
                       <>
-                        <Link href="/artist/dashboard"          className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Dashboard</Link>
-                        <Link href="/artist/dashboard/upload"   className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Upload Track</Link>
-                        <Link href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Referrals</Link>
+                        <Link role="menuitem" href="/artist/dashboard"          className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Dashboard</Link>
+                        <Link role="menuitem" href="/artist/dashboard/upload"   className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Upload Track</Link>
+                        <Link role="menuitem" href="/artist/dashboard/referrals" className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Referrals</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     {session.user.role === 'fan' && (
                       <>
-                        <Link href="/fan/library" className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>My Library</Link>
+                        <Link role="menuitem" href="/fan/library" className="block px-4 py-2.5 text-[0.9375rem] text-mr-light hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>My Library</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     {session.user.role === 'admin' && (
                       <>
-                        <Link href="/admin" className="block px-4 py-2.5 text-[0.9375rem] text-mr-red-lt hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Admin Panel</Link>
+                        <Link role="menuitem" href="/admin" className="block px-4 py-2.5 text-[0.9375rem] text-mr-red-lt hover:text-white hover:bg-white/5 transition-colors" onClick={() => setProfileOpen(false)}>Admin Panel</Link>
                         <div className="border-t border-mr-border my-1" />
                       </>
                     )}
                     <button
+                      role="menuitem"
                       onClick={() => { signOut({ callbackUrl: window.location.origin + '/' }); setProfileOpen(false) }}
                       className="block w-full text-left px-4 py-2.5 text-[0.9375rem] text-mr-muted hover:text-white hover:bg-white/5 transition-colors"
                     >
@@ -239,13 +245,13 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="text-[0.9375rem] text-[#7e8fad] hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5"
+                  className="text-[0.8rem] min-[1366px]:text-[0.875rem] text-[#7e8fad] hover:text-white transition-colors px-2 py-2 rounded-lg hover:bg-white/5"
               >
                 Login
               </Link>
               <Link
                 href="/founding-artists"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white py-2.5 px-5 rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs min-[1366px]:text-sm font-semibold text-white py-2 px-3 min-[1366px]:py-2.5 min-[1366px]:px-4 rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 active:translate-y-0"
                 style={{
                   background: 'linear-gradient(135deg,#e91e8c,#7c3aed)',
                   boxShadow: '0 4px 18px rgba(233,30,140,0.38)',
@@ -258,7 +264,7 @@ export default function Navbar() {
         </div>
 
         {/* ── Mobile: login + hamburger ── */}
-        <div className="min-[1400px]:hidden flex items-center gap-2">
+        <div className="min-[1024px]:hidden flex items-center gap-2">
           {!session && (
             <Link
               href="/login"
@@ -271,6 +277,8 @@ export default function Navbar() {
           className="p-2 rounded-lg text-[#7e8fad] hover:text-white hover:bg-white/5 transition-colors"
           onClick={() => setMobileOpen(o => !o)}
           aria-label="Toggle navigation"
+          aria-expanded={mobileOpen}
+          aria-controls={mobileOpen ? 'mobile-navigation-drawer' : undefined}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             {mobileOpen ? (
@@ -290,7 +298,8 @@ export default function Navbar() {
       {/* ── Mobile drawer ── */}
       {mobileOpen && (
         <div
-          className="min-[1400px]:hidden border-t px-4 pt-3 pb-5 flex flex-col gap-1"
+          id="mobile-navigation-drawer"
+          className="min-[1024px]:hidden border-t px-4 pt-3 pb-5 flex flex-col gap-1"
           style={{ background: 'rgba(10,13,30,0.98)', borderColor: '#1e2445' }}
         >
           {NAV_LINKS.map(l => (
@@ -298,6 +307,7 @@ export default function Navbar() {
               key={l.href}
               href={l.href}
               onClick={() => setMobileOpen(false)}
+              aria-current={isActive(l.href) ? 'page' : undefined}
               className={`flex items-center justify-between px-4 py-3 rounded-xl text-[0.9375rem] font-medium transition-all ${
                 isActive(l.href)
                   ? 'text-white bg-mr-purple/10 border border-mr-purple/20'
@@ -312,7 +322,8 @@ export default function Navbar() {
           ))}
           <div className="border-t border-mr-border my-1" />
           <Link href="/music-video" onClick={() => setMobileOpen(false)}
-            className="px-4 py-3 rounded-xl text-[0.9375rem] text-[#8896b8] hover:text-white hover:bg-white/5">
+            aria-current={isActive('/music-video') ? 'page' : undefined}
+            className={`px-4 py-3 rounded-xl text-[0.9375rem] ${isActive('/music-video') ? 'text-white bg-mr-purple/10 border border-mr-purple/20' : 'text-[#8896b8] hover:text-white hover:bg-white/5'}`}>
             Music Video Studio
           </Link>
           <p className="px-4 pt-1 pb-0.5 text-xs font-semibold text-mr-muted uppercase tracking-wider">Coming Soon</p>
@@ -323,11 +334,6 @@ export default function Navbar() {
               <span className="text-xs text-mr-muted">Soon</span>
             </Link>
           ))}
-          <Link href="/about" onClick={() => setMobileOpen(false)}
-            className="px-4 py-2.5 rounded-xl text-[0.875rem] text-[#8896b8] hover:text-white hover:bg-white/5 transition-all">
-            About
-          </Link>
-
           <div className="border-t border-mr-border mt-2 pt-3 flex flex-col gap-1">
             {session ? (
               <>
