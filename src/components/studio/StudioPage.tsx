@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { interpretPrompt } from '@/lib/studio/interpret'
-import { interpretCartoonDirection } from '@/lib/studio/cartoon-direction'
+import { CARTOON_CAMERA_LABELS, cartoonShotAtTime, describeCartoonShot, interpretCartoonDirection } from '@/lib/studio/cartoon-direction'
 import { deviceRecordingSupport, inspectDeviceAudio, renderDeviceVideo } from '@/lib/studio/device-render'
 import { DEVICE_EXPORT_VERIFIED } from '@/lib/studio/device-release'
 import { prepareDeviceArtwork } from '@/lib/studio/device-artwork'
@@ -21,8 +21,8 @@ const examples = [
 ]
 const cartoonExamples = [
   'A person wearing a white shirt playing guitar on a stage',
-  'A person wearing a red shirt dancing in a city at night',
-  'Two performers wearing blue shirts waving at sunset',
+  'A person wearing a red shirt walking in a forest, then dancing on a beach, slow zoom in',
+  'Two performers wearing blue shirts jumping in a city at night, then waving at sunset, slow camera pan',
 ]
 const rightsLabels = [
   'I own or have licensed the audio I am using.',
@@ -52,6 +52,10 @@ async function readError(response: Response) {
 function formatTime(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds))
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+function formatShotTime(seconds: number) {
+  const tenths = Math.round(seconds * 10)
+  return `${formatTime(tenths / 10)}${tenths % 10 ? `.${tenths % 10}` : ''}`
 }
 function formatBytes(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
@@ -108,8 +112,9 @@ export default function StudioPage() {
   const promptValueRef = useRef('')
   const cartoonInterpretation = useMemo(() => interpretCartoonDirection(prompt, visuals.cartoonScene), [prompt, visuals.cartoonScene])
   const directedVisuals = useMemo(() => visuals.mode === 'cartoon'
-    ? { ...visuals, cartoonDirection: cartoonInterpretation.direction }
+    ? { ...visuals, cartoonDirection: cartoonInterpretation.direction, cartoonPlan: cartoonInterpretation.plan }
     : visuals, [visuals, cartoonInterpretation])
+  const previewShot = cartoonShotAtTime(cartoonInterpretation.plan, previewTime % duration, duration)
 
   const clearSensitiveData = useCallback(() => {
     sourceGenerationRef.current += 1
@@ -509,9 +514,9 @@ export default function StudioPage() {
             <div className={styles.previewShell}>
               <div className={styles.previewMeta}><span>STYLE PREVIEW</span><span className={styles.previewIndicator}>LIVE DRAW</span></div>
               <div className={`${styles.canvasFrame} ${styles[aspect]}`}><canvas ref={canvasRef} aria-label="Animated style preview; not synchronised to a song" /><span className={styles.canvasLabel}>Style preview · not song-synchronised</span></div>
-              <div className={styles.previewFoot}><span>{visuals.mode === 'cartoon' ? cartoonInterpretation.direction.scene.toUpperCase() : visuals.mode.toUpperCase()} / {aspect.toUpperCase()}</span><span>{visuals.mode === 'cartoon' ? 'SUPPORTED CARTOON DETAILS' : visuals.mode === 'lyrics' ? 'LOCAL ARTWORK + LYRICS' : 'PROCEDURAL MOTION'}</span></div>
+              <div className={styles.previewFoot}><span>{visuals.mode === 'cartoon' ? `${previewShot.direction.scene.toUpperCase()} · SHOT ${previewShot.index + 1}/${cartoonInterpretation.plan.shots.length}` : visuals.mode.toUpperCase()} / {aspect.toUpperCase()}</span><span>{visuals.mode === 'cartoon' ? 'LOCAL ILLUSTRATED VIDEO' : visuals.mode === 'lyrics' ? 'LOCAL ARTWORK + LYRICS' : 'PROCEDURAL MOTION'}</span></div>
             </div>
-            <p className={styles.capability}>{visuals.mode === 'cartoon' ? 'Free, device-based cartoons follow supported shirt colours, settings and actions. Unsupported details block creation. Not unrestricted AI or real-person likenesses.' : visuals.mode === 'lyrics' ? 'Artwork and evenly timed lyric lines are prepared locally. No transcription or word-level singing sync.' : 'Procedural motion graphics. Not realistic AI footage or generated humans.'}</p>
+            <p className={styles.capability}>{visuals.mode === 'cartoon' ? 'Free illustrated videos with supported actions, layered settings, camera moves and up to three shots. Made on your device, not unrestricted AI or real-person likenesses.' : visuals.mode === 'lyrics' ? 'Artwork and evenly timed lyric lines are prepared locally. No transcription or word-level singing sync.' : 'Procedural motion graphics. Not realistic AI footage or generated humans.'}</p>
           </div>
         </header>
 
@@ -568,7 +573,7 @@ export default function StudioPage() {
                 {visuals.mode === 'cartoon' && <div className={styles.field}>
                   <label htmlFor="studio-cartoon-scene">Default cartoon setting</label>
                   <select id="studio-cartoon-scene" className={styles.select} value={visuals.cartoonScene} onChange={event => changeVisuals({ ...visuals, cartoonScene: event.target.value as CartoonScene })} disabled={busy === 'render'}>
-                    <option value="stage">Warm stage</option><option value="city">After-dark city</option><option value="sunset">Copper sunset</option>
+                    <option value="stage">Warm stage</option><option value="city">After-dark city</option><option value="sunset">Copper sunset</option><option value="forest">Forest</option><option value="beach">Beach</option>
                   </select>
                   <p className={styles.fieldHint}>The prompt overrides this default when it names a setting. Use the direction field below to choose a shirt colour, action and time of day.</p>
                   <div className={styles.promptHead}><label htmlFor="studio-lyrics-cartoon">Add lyric lines <span className={styles.optional}>OPTIONAL</span></label><span>{visuals.lyrics.length}/{MAX_LYRIC_CHARACTERS}</span></div>
@@ -600,12 +605,16 @@ export default function StudioPage() {
                 <div className={styles.promptHead}><label htmlFor="studio-prompt">{visuals.mode === 'cartoon' ? 'Describe your cartoon using the supported details.' : 'Describe the feeling, not a film set.'}</label><span>{prompt.length}/500</span></div>
                 <textarea id="studio-prompt" className={`${styles.input} ${styles.textarea}`} value={prompt} onChange={event => changePrompt(event.target.value.slice(0, 500))} placeholder={visuals.mode === 'cartoon' ? cartoonExamples[0] : 'A quiet road at dusk, with distant lights arriving one by one…'} aria-describedby={visuals.mode === 'cartoon' ? 'studio-cartoon-help' : undefined} maxLength={500} disabled={busy === 'render'} />
                 {visuals.mode === 'cartoon' && <>
-                  <p id="studio-cartoon-help" className={styles.fieldHint}>Shirts: white, black, red, blue, green, yellow, pink, purple or orange. Actions: playing guitar, singing, dancing or waving. Settings: stage, city or sunset. Time: day or night (except sunset). One or two performers share the same outfit and action. No named people, other objects, sequential scenes or lip sync. Leave blank for one blue-shirted guitarist in the default setting.</p>
+                  <p id="studio-cartoon-help" className={styles.fieldHint}>Shirts: white, black, red, blue, green, yellow, pink, purple or orange. Actions: playing guitar, singing, dancing, waving, walking or jumping. Settings: stage, city, sunset, forest or beach. Time: day or night (except sunset). One or two performers share the same outfit and action. Add “slow zoom in”, “slow camera pan” or “fixed camera”. Separate up to three shots with “then”; each gets an equal share of the clip. Later shots keep the outfit, action and performer count unless changed; a new setting uses its default lighting. No named people, other props or lip sync. Leave blank for one blue-shirted guitarist in the default setting.</p>
                   <div data-cartoon-direction className={styles.interpretation} aria-live="polite">
                     <strong>{cartoonInterpretation.error ? 'Cannot create this direction' : 'Your cartoon will contain'}</strong>
                     {cartoonInterpretation.error
                       ? <p className={styles.unsupported} role="alert">{cartoonInterpretation.unsupported.join('. ')}. Edit these details; they will not be silently left out.</p>
-                      : <p>{cartoonInterpretation.applied.join(' · ')}. Unspecified details use the defaults shown here.</p>}
+                      : <>
+                        <p>{CARTOON_CAMERA_LABELS[cartoonInterpretation.plan.camera]} · {cartoonInterpretation.plan.shots.length} {cartoonInterpretation.plan.shots.length === 1 ? 'shot' : 'evenly timed shots'} · {duration} seconds</p>
+                        {cartoonInterpretation.plan.shots.map((shot, index) => <p key={index}><b>{formatShotTime(index * duration / cartoonInterpretation.plan.shots.length)}–{formatShotTime((index + 1) * duration / cartoonInterpretation.plan.shots.length)}</b> {describeCartoonShot(shot).join(' · ')}</p>)}
+                        <small>Unspecified details use the defaults shown here. Scene changes and camera movement affect the download too.</small>
+                      </>}
                   </div>
                 </>}
                 <div className={styles.examples}><span>TRY A DIRECTION</span>{(visuals.mode === 'cartoon' ? cartoonExamples : examples).map(example => <button type="button" key={example} onClick={() => changePrompt(example)} disabled={busy === 'render'}>{example}</button>)}</div>

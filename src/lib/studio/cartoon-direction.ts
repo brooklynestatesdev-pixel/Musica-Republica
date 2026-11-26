@@ -7,25 +7,55 @@ export const SHIRT_COLOURS = {
 export type CartoonDirection = {
   scene: CartoonScene
   shirtColor: keyof typeof SHIRT_COLOURS
-  action: 'guitar' | 'sing' | 'dance' | 'wave'
+  action: 'guitar' | 'sing' | 'dance' | 'wave' | 'walk' | 'jump'
   timeOfDay: 'day' | 'night'
   performers: 1 | 2
 }
+export type CartoonCamera = 'static' | 'zoom-in' | 'pan'
+export type CartoonPlan = { shots: CartoonDirection[]; camera: CartoonCamera }
 export type CartoonInterpretation = {
   direction: CartoonDirection
+  plan: CartoonPlan
   applied: string[]
   unsupported: string[]
   error: string
 }
+export const CARTOON_ACTION_LABELS = {
+  guitar: 'playing guitar', sing: 'singing into a microphone', dance: 'dancing',
+  wave: 'waving', walk: 'walking', jump: 'jumping',
+} as const
+export const CARTOON_CAMERA_LABELS = { static: 'Fixed camera', 'zoom-in': 'Slow zoom in', pan: 'Slow camera pan' } as const
+
+export function describeCartoonShot(direction: CartoonDirection): string[] {
+  return [
+    `${direction.performers === 1 ? 'One performer' : 'Two performers'} (same outfit and action)`,
+    `${direction.shirtColor} shirt`, CARTOON_ACTION_LABELS[direction.action],
+    `${direction.scene} setting${direction.scene === 'sunset' ? '' : ` in ${direction.timeOfDay === 'night' ? 'night-time' : 'daylight'}`}`,
+  ]
+}
 
 export function cartoonDirectionError(value: CartoonDirection): string {
-  if (!value || !['stage', 'city', 'sunset'].includes(value.scene) ||
+  if (!value || !['stage', 'city', 'sunset', 'forest', 'beach'].includes(value.scene) ||
       !Object.hasOwn(SHIRT_COLOURS, value.shirtColor) ||
-      !['guitar', 'sing', 'dance', 'wave'].includes(value.action) ||
+      !['guitar', 'sing', 'dance', 'wave', 'walk', 'jump'].includes(value.action) ||
       !['day', 'night'].includes(value.timeOfDay) || ![1, 2].includes(value.performers)) {
     return 'Choose supported cartoon details.'
   }
   return ''
+}
+export function cartoonPlanError(plan: CartoonPlan): string {
+  if (!plan || !Array.isArray(plan.shots) || plan.shots.length < 1 || plan.shots.length > 3 ||
+      !['static', 'zoom-in', 'pan'].includes(plan.camera)) return 'Choose one to three cartoon shots and a supported camera move.'
+  return plan.shots.map(cartoonDirectionError).find(Boolean) || ''
+}
+
+/** Equal-duration shots; clip-relative timestamps, including the last frame. */
+export function cartoonShotAtTime(plan: CartoonPlan, time: number, duration: number) {
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 15
+  const safeTime = Number.isFinite(time) ? Math.max(0, time) : 0
+  const position = Math.min(0.999999, safeTime / safeDuration) * plan.shots.length
+  const index = Math.floor(position), shotDuration = safeDuration / plan.shots.length
+  return { direction: plan.shots[index], index, progress: position - index, localTime: (position - index) * shotDuration, shotDuration }
 }
 
 /**
@@ -33,8 +63,8 @@ export function cartoonDirectionError(value: CartoonDirection): string {
  * keyword extractor. Every non-grammar word must belong to a recognised detail.
  * Negation, conflicting details and unknown words block export.
  */
-export function interpretCartoonDirection(prompt: string, fallbackScene: CartoonScene = 'stage'): CartoonInterpretation {
-  const direction: CartoonDirection = {
+function parseCartoonShot(prompt: string, fallbackScene: CartoonScene, previous?: CartoonDirection) {
+  const direction: CartoonDirection = previous ? { ...previous } : {
     scene: fallbackScene, shirtColor: 'blue', action: 'guitar',
     timeOfDay: fallbackScene === 'city' ? 'night' : 'day', performers: 1,
   }
@@ -67,10 +97,12 @@ export function interpretCartoonDirection(prompt: string, fallbackScene: Cartoon
   consume(/\b(?:sing(?:s|ing)?)\b/g, () => assign('action', 'sing'))
   consume(/\b(?:danc(?:e|es|ing))\b/g, () => assign('action', 'dance'))
   consume(/\b(?:wav(?:e|es|ing))\b/g, () => assign('action', 'wave'))
+  consume(/\bwalk(?:s|ing)?\b/g, () => assign('action', 'walk'))
+  consume(/\bjump(?:s|ing)?\b/g, () => assign('action', 'jump'))
   consume(/\b(?:singer|guitarist|dancer)\b/g, match => {
     if (!picked.has('action')) assign('action', match[0] === 'singer' ? 'sing' : match[0] === 'dancer' ? 'dance' : 'guitar')
   })
-  consume(/\b(?:stage|city|sunset)\b/g, match => assign('scene', match[0] as CartoonScene))
+  consume(/\b(?:stage|city|sunset|forest|beach)\b/g, match => assign('scene', match[0] as CartoonScene))
   consume(/\b(?:at\s+night|night(?:time)?|after[ -]dark)\b/g, () => assign('timeOfDay', 'night'))
   consume(/\b(?:day(?:time)?|daylight)\b/g, () => assign('timeOfDay', 'day'))
   consume(/\b(one|two|1|2)\s+(?:cartoon\s+)?(?:people|persons?|performers?|musicians?|characters?)\b/g, match => assign('performers', ['two', '2'].includes(match[1]) ? 2 : 1))
@@ -82,16 +114,40 @@ export function interpretCartoonDirection(prompt: string, fallbackScene: Cartoon
   if (remaining) unsupported.push(`Not supported: ${remaining.slice(0, 180)}`)
   if (direction.scene === 'sunset' && picked.get('timeOfDay') === 'night') unsupported.push('Choose sunset or night, not both')
   // A prompt-selected city should use the same default as the scene selector.
-  if (!picked.has('timeOfDay')) direction.timeOfDay = direction.scene === 'city' ? 'night' : 'day'
-  const actions = { guitar: 'playing guitar', sing: 'singing into a microphone', dance: 'dancing', wave: 'waving' }
-  const applied = [
-    `${direction.performers === 1 ? 'One performer' : 'Two performers'} (same outfit and action)`,
-    `${direction.shirtColor} shirt`,
-    actions[direction.action],
-    `${direction.scene} setting${direction.scene === 'sunset' ? '' : ` in ${direction.timeOfDay === 'night' ? 'night-time' : 'daylight'}`}`,
-  ]
+  if (!picked.has('timeOfDay') && (!previous || picked.has('scene'))) direction.timeOfDay = direction.scene === 'city' ? 'night' : 'day'
+  // Sunset has its own lighting, not an inherited night setting.
+  if (direction.scene === 'sunset' && !picked.has('timeOfDay')) direction.timeOfDay = 'day'
+  return { direction, unsupported }
+}
+
+export function interpretCartoonDirection(prompt: string, fallbackScene: CartoonScene = 'stage'): CartoonInterpretation {
+  const unsupported: string[] = []
+  let text = typeof prompt === 'string' ? prompt : ''
+  if (text.length > 500) unsupported.push('Use 500 characters or fewer')
+  // A camera move is global across all shots. Conflicting moves are never
+  // silently resolved by whichever phrase happens to be parsed last.
+  const cameras: CartoonCamera[] = []
+  text = text.replace(/\b(?:(?:slow\s+)?zoom\s+in|(?:slow\s+)?(?:camera\s+)?pan|(?:static|fixed)\s+camera)\b/gi, phrase => {
+    cameras.push(/zoom/i.test(phrase) ? 'zoom-in' : /pan/i.test(phrase) ? 'pan' : 'static')
+    return ''
+  })
+  if (new Set(cameras).size > 1) unsupported.push('Choose one camera move for the clip')
+  const clauses = text.split(/\bthen\b/i)
+  if (clauses.length > 3) unsupported.push('Use at most three shots separated by “then”')
+  if (clauses.length > 1 && clauses.some(clause => !clause.replace(/[,.;:\s]/g, '').trim())) {
+    unsupported.push('Write a supported direction for every shot')
+  }
+  const shots: CartoonDirection[] = []
+  for (const [index, clause] of clauses.slice(0, 3).entries()) {
+    const parsed = parseCartoonShot(clause, fallbackScene, shots.at(-1))
+    shots.push(parsed.direction)
+    unsupported.push(...parsed.unsupported.map(value => clauses.length > 1 ? `Shot ${index + 1}: ${value}` : value))
+  }
+  const plan: CartoonPlan = { shots, camera: cameras[0] || 'static' }
+  const direction = shots[0]
+  const applied = [...describeCartoonShot(direction), CARTOON_CAMERA_LABELS[plan.camera], `${shots.length} ${shots.length === 1 ? 'shot' : 'evenly timed shots'}`]
   return {
-    direction, applied, unsupported: [...new Set(unsupported)],
+    direction, plan, applied, unsupported: [...new Set(unsupported)],
     error: unsupported.length ? 'This direction includes unsupported or conflicting details. Edit it before creating a cartoon.' : '',
   }
 }

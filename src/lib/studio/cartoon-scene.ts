@@ -1,6 +1,7 @@
 import type { CartoonScene } from './visual-options'
 import type { StudioSpec } from './types'
 import { SHIRT_COLOURS, type CartoonDirection } from './cartoon-direction'
+import { drawNaturalBackdrop } from './cartoon-backdrops'
 
 type Point = { x: number; y: number }
 
@@ -26,6 +27,7 @@ function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number
 }
 
 function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, scene: CartoonScene, accent: string, timeOfDay?: 'day' | 'night') {
+  if (drawNaturalBackdrop(ctx, w, h, t, scene, accent, timeOfDay)) return
   const gradient = ctx.createLinearGradient(0, 0, w * 0.2, h)
   if (scene === 'sunset') {
     gradient.addColorStop(0, '#f7b58d')
@@ -125,26 +127,33 @@ function drawDirectedMusician(
   direction: CartoonDirection,
 ) {
   const { action } = direction
-  const bob = Math.sin(t * 3.3 + variant * 1.7) * .025 + energy * .018
+  const phase = t * 4.2 + variant * Math.PI
+  const walking = action === 'walk'
+  const jumping = action === 'jump'
+  const gait = Math.sin(phase)
+  const jumpArc = jumping ? Math.max(0, Math.sin(t * 2.6 + variant * .8)) : 0
+  const bob = jumping ? 0 : Math.sin(t * 3.3 + variant * 1.7) * .018 + energy * .012
   const sway = Math.sin(t * 2.2 + variant) * .08
-  const step = Math.sin(t * 4 + variant) * (action === 'dance' ? .27 : .08)
+  const step = walking ? gait * .25 : Math.sin(t * 4 + variant) * (action === 'dance' ? .27 : .08)
   const skin = variant ? '#9b5d4e' : '#f1bd8a'
   const shirt = SHIRT_COLOURS[direction.shirtColor]
   ctx.save()
   ctx.translate(cx, cy)
   ctx.scale(scale, scale)
-  ctx.translate(0, bob * 250)
+  const travel = walking ? Math.sin(t * 1.35 + variant * .65) * 12 : 0
+  ctx.translate(travel, bob * 250 - jumpArc * 46)
 
-  // Dancing gets a wider, visibly shifting stance; other poses stay compact.
-  const leftStep = action === 'dance' ? step : Math.sin(t * 4 + variant) * .07
-  const rightStep = action === 'dance' ? -step : Math.sin(t * 4 + variant) * .07
-  path(ctx, [{ x: -27, y: 91 }, { x: -35 + leftStep * 38, y: 148 }, { x: -48 + leftStep * 60, y: 191 }], '#392e45', 18)
-  path(ctx, [{ x: 27, y: 91 }, { x: 36 + rightStep * 38, y: 148 }, { x: 52 + rightStep * 60, y: 191 }], '#392e45', 18)
-  path(ctx, [{ x: -54 + leftStep * 60, y: 192 }, { x: -25 + leftStep * 60, y: 192 }], '#f2d1a5', 11)
-  path(ctx, [{ x: 45 + rightStep * 60, y: 192 }, { x: 74 + rightStep * 60, y: 192 }], '#f2d1a5', 11)
+  // A walk has a clear opposing stride; jumping tucks the knees on the way up.
+  const leftStep = action === 'dance' ? step : walking ? step : jumping ? jumpArc * .18 : gait * .035
+  const rightStep = action === 'dance' ? -step : walking ? -step : jumping ? jumpArc * .18 : gait * .035
+  const kneeLift = jumping ? jumpArc * 23 : 0
+  path(ctx, [{ x: -27, y: 91 }, { x: -35 + leftStep * 38, y: 148 - kneeLift }, { x: -48 + leftStep * 60, y: 191 - kneeLift * .35 }], '#392e45', 18)
+  path(ctx, [{ x: 27, y: 91 }, { x: 36 + rightStep * 38, y: 148 - kneeLift }, { x: 52 + rightStep * 60, y: 191 - kneeLift * .35 }], '#392e45', 18)
+  path(ctx, [{ x: -54 + leftStep * 60, y: 192 - kneeLift * .35 }, { x: -25 + leftStep * 60, y: 192 - kneeLift * .35 }], '#f2d1a5', 11)
+  path(ctx, [{ x: 45 + rightStep * 60, y: 192 - kneeLift * .35 }, { x: 74 + rightStep * 60, y: 192 - kneeLift * .35 }], '#f2d1a5', 11)
 
   ctx.save()
-  ctx.rotate(sway)
+  ctx.rotate(walking ? gait * .045 : jumping ? -jumpArc * .035 : sway)
   ctx.beginPath()
   ctx.moveTo(-46, -12); ctx.quadraticCurveTo(-61, 2, -53, 91)
   ctx.quadraticCurveTo(0, 113, 53, 91); ctx.quadraticCurveTo(61, 2, 46, -12)
@@ -157,6 +166,8 @@ function drawDirectedMusician(
   ctx.moveTo(43, -7); ctx.lineTo(60, 3); ctx.lineTo(52, 29); ctx.lineTo(34, 22); ctx.closePath()
   ctx.fillStyle = shirt; ctx.fill(); ctx.strokeStyle = '#342a3d'; ctx.lineWidth = 4; ctx.stroke()
   path(ctx, [{ x: 0, y: -3 }, { x: 0, y: 87 }], 'rgba(255,255,255,.5)', 3)
+  path(ctx, [{ x: -36, y: 5 }, { x: -41, y: 41 }, { x: -36, y: 78 }], 'rgba(35,39,55,.19)', 4)
+  path(ctx, [{ x: 36, y: 5 }, { x: 41, y: 41 }, { x: 36, y: 78 }], 'rgba(255,255,255,.18)', 3)
   ellipse(ctx, -14, 27, 3, 3, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.7)', 1)
   ellipse(ctx, 14, 27, 3, 3, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.7)', 1)
 
@@ -165,10 +176,20 @@ function drawDirectedMusician(
   ctx.fillStyle = variant ? '#312a43' : '#493047'
   ctx.beginPath()
   ctx.moveTo(-42, -68); ctx.quadraticCurveTo(-39, -119, 8, -111)
-  ctx.quadraticCurveTo(43, -107, 41, -70); ctx.lineTo(18, -82)
-  ctx.quadraticCurveTo(-5, -61, -42, -68); ctx.fill()
-  ellipse(ctx, -14, -57, 4, 5, '#302941', '#302941', 1)
-  ellipse(ctx, 14, -57, 4, 5, '#302941', '#302941', 1)
+  ctx.quadraticCurveTo(43, -107, 41, -70); ctx.quadraticCurveTo(28, -83, 17, -81)
+  ctx.quadraticCurveTo(6, -68, -3, -76); ctx.quadraticCurveTo(-22, -62, -42, -68)
+  ctx.fill()
+  // A side lock and a small highlight separate the hair silhouette from the face.
+  ctx.beginPath()
+  ctx.moveTo(34, -73); ctx.quadraticCurveTo(43, -50, 33, -35); ctx.quadraticCurveTo(25, -50, 29, -67)
+  ctx.closePath(); ctx.fill()
+  ctx.fillStyle = 'rgba(255,220,177,.3)'
+  ctx.beginPath(); ctx.moveTo(-31, -77); ctx.quadraticCurveTo(-15, -105, 12, -101); ctx.quadraticCurveTo(-5, -98, -24, -82); ctx.fill()
+  // Eyebrows and cheek marks bring expression forward at small output sizes.
+  path(ctx, [{ x: -22, y: -66 }, { x: -13, y: -69 }], '#493047', 2)
+  path(ctx, [{ x: 13, y: -69 }, { x: 22, y: -66 }], '#493047', 2)
+  ellipse(ctx, -14, -56, 4, 5, '#302941', '#302941', 1)
+  ellipse(ctx, 14, -56, 4, 5, '#302941', '#302941', 1)
   if (action === 'sing') {
     ellipse(ctx, 0, -40, 6, 9, '#6f303d', '#552c3c', 2)
     ellipse(ctx, 0, -37, 3.5, 3, '#dc8c88', '#dc8c88', 1)
@@ -215,6 +236,19 @@ function drawDirectedMusician(
     path(ctx, [{ x: 73, y: -73 + wave }, { x: 79, y: -90 + wave }], skin, 5)
     path(ctx, [{ x: -43, y: 8 }, { x: -62, y: 32 }, { x: -48, y: 52 }], skin, 13)
     ellipse(ctx, -48, 52, 8, 8, skin)
+  } else if (action === 'walk') {
+    // Arms counter-swing against the legs, keeping hands clear of the shirt.
+    const armSwing = gait * 24
+    path(ctx, [{ x: 43, y: 5 }, { x: 58, y: 25 + armSwing * .42 }, { x: 43 - armSwing * .38, y: 54 + armSwing * .38 }], skin, 13)
+    ellipse(ctx, 43 - armSwing * .38, 54 + armSwing * .38, 8, 8, skin)
+    path(ctx, [{ x: -43, y: 5 }, { x: -58, y: 25 - armSwing * .42 }, { x: -43 + armSwing * .38, y: 54 - armSwing * .38 }], skin, 13)
+    ellipse(ctx, -43 + armSwing * .38, 54 - armSwing * .38, 8, 8, skin)
+  } else if (action === 'jump') {
+    const lift = jumpArc * 15
+    path(ctx, [{ x: 43, y: 5 }, { x: 62, y: -18 - lift * .35 }, { x: 71, y: -43 - lift }], skin, 13)
+    ellipse(ctx, 71, -43 - lift, 8, 8, skin)
+    path(ctx, [{ x: -43, y: 5 }, { x: -62, y: -18 - lift * .35 }, { x: -71, y: -43 - lift }], skin, 13)
+    ellipse(ctx, -71, -43 - lift, 8, 8, skin)
   } else {
     // Dance pose: both arms swing freely, with no instrument or microphone.
     const arm = Math.sin(t * 5 + variant) * 18
@@ -299,6 +333,13 @@ export function drawCartoonScene(ctx: CanvasRenderingContext2D, width: number, h
       const variant = index % 2
       const x = count === 1 ? cx : cx + (index === 0 ? -spread : spread)
       const y = h * (landscape && count === 2 && index === 1 ? .655 : .65)
+      if (direction.action === 'jump') {
+        const shadowPhase = Math.max(0, Math.sin(t * 2.6 + variant * .8))
+        ctx.save()
+        ctx.globalAlpha = .3 - shadowPhase * .13
+        ellipse(ctx, x, h * .938, performerScale * (47 - shadowPhase * 13), Math.max(3, h * (.017 - shadowPhase * .004)), '#282c46', '#282c46', 1)
+        ctx.restore()
+      }
       drawDirectedMusician(ctx, x, y, performerScale, t, pulse, variant, direction)
     }
   } else if (w / h > 1.3) {

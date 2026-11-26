@@ -1,11 +1,12 @@
-import { cartoonDirectionError, type CartoonDirection } from './cartoon-direction'
+import { cartoonDirectionError, cartoonPlanError, type CartoonDirection, type CartoonPlan } from './cartoon-direction'
 
 export type StudioVisualMode = 'motion' | 'cartoon' | 'lyrics'
-export type CartoonScene = 'stage' | 'city' | 'sunset'
+export type CartoonScene = 'stage' | 'city' | 'sunset' | 'forest' | 'beach'
 export type StudioVisualOptions = {
   mode: StudioVisualMode
   cartoonScene: CartoonScene
   cartoonDirection?: CartoonDirection
+  cartoonPlan?: CartoonPlan
   lyrics: string
 }
 export type StudioArtwork = {
@@ -24,9 +25,10 @@ export function lyricLines(text: string): string[] {
 
 export function visualOptionsError(options: StudioVisualOptions): string {
   if (!options || !['motion', 'cartoon', 'lyrics'].includes(options.mode)) return 'Choose a supported video style.'
-  if (!['stage', 'city', 'sunset'].includes(options.cartoonScene)) return 'Choose a supported cartoon scene.'
+  if (!['stage', 'city', 'sunset', 'forest', 'beach'].includes(options.cartoonScene)) return 'Choose a supported cartoon scene.'
   if (options.mode === 'motion') return ''
   if (options.mode === 'cartoon' && options.cartoonDirection && cartoonDirectionError(options.cartoonDirection)) return cartoonDirectionError(options.cartoonDirection)
+  if (options.mode === 'cartoon' && options.cartoonPlan && cartoonPlanError(options.cartoonPlan)) return cartoonPlanError(options.cartoonPlan)
   if (typeof options.lyrics !== 'string' || options.lyrics.length > MAX_LYRIC_CHARACTERS) return 'Lyrics must be 2,000 characters or fewer.'
   const lines = lyricLines(options.lyrics)
   if (options.mode === 'lyrics' && !lines.length) return 'Add your lyrics, with one line per screen, before creating a lyric video.'

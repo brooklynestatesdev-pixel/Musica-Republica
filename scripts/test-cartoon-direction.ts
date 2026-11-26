@@ -25,7 +25,7 @@ for (const prompt of [
   'a white shirt and a red shirt', 'singing and dancing', 'city stage',
   'night and day', 'sunset at night', 'wear a white shirt and fly over Paris',
   'a white shirt with black trousers', 'a green shirt with blue eyes',
-  'a red guitar', 'a singer wearing a long white shirt', 'a white shirt then dancing',
+  'a red guitar', 'a singer wearing a long white shirt', 'a white shirt then flying',
   'three people wearing a white shirt', 'a person wearing a white shirt running',
   'a white shirt with stripes', 'a white shirt with a logo', 'Taylor Swift wearing a white shirt',
   '👕 white shirt', '白色衬衫', 'x'.repeat(501),

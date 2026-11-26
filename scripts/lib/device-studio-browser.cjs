@@ -71,7 +71,16 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsu
       const out = path.join(directory, filename)
       fs.rmSync(out, { force: true })
       await evaluate(`document.querySelector('a[download]').click()`)
-      for (let i = 0; i < 60 && !fs.existsSync(out); i++) await delay(100)
+      // Chrome may create the final path before it finishes copying a larger
+      // local Blob. Existence alone is not download completion.
+      let lastSize = 0, stable = 0
+      for (let i = 0; i < 60; i++) {
+        const size = fs.existsSync(out) ? fs.statSync(out).size : 0
+        stable = size > 10000 && size === lastSize && !fs.existsSync(`${out}.crdownload`) ? stable + 1 : 0
+        if (stable >= 3) break
+        lastSize = size
+        await delay(250)
+      }
       check(fs.existsSync(out) && fs.statSync(out).size > 10000, 'Download link saves a genuine locally generated video')
       const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', out], { encoding: 'utf8' }))
       const video = probe.streams.find(s => s.codec_type === 'video'), audio = probe.streams.find(s => s.codec_type === 'audio')
@@ -113,20 +122,25 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsu
     await file()
     if (onlyCartoon) {
       await evaluate(`document.querySelector('[data-visual-mode="cartoon"]').click();for(const c of document.querySelectorAll('form input[type=checkbox]'))if(!c.checked)c.click()`)
-      await fill('#studio-prompt', 'A person wearing a white shirt dancing on a stage')
+      await fill('#studio-prompt', 'A person wearing a white shirt walking in a forest, then jumping on a beach, then waving in a city at night, slow zoom in')
       await wait(`document.querySelector('[data-cartoon-direction]').innerText.includes('white shirt')`)
       check(await evaluate(`document.querySelector('button[type=submit]').disabled`), 'Edited cartoon must be checked before export')
       await clickButton('Check cartoon direction')
       await wait(`!document.querySelector('button[type=submit]').disabled`)
-      check(await evaluate(`document.querySelector('[data-cartoon-direction]').innerText.includes('dancing')`), 'Supported shirt colour and action are listed before creation')
+      check(await evaluate(`(()=>{const t=document.querySelector('[data-cartoon-direction]').innerText;return t.includes('walking')&&t.includes('jumping')&&t.includes('waving')&&t.includes('Slow zoom in')&&t.includes('0:05')&&t.includes('0:10')})()`), 'All three shots, camera and clip timings are listed before creation')
       await evaluate(`document.querySelector('#studio-prompt').scrollIntoView({block:'center',behavior:'instant'})`)
       fs.writeFileSync(path.join(directory, 'prompt-controls-desktop.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
-      const output = await recordAndCheck('White shirt dancing', 15, 'landscape')
+      const output = await recordAndCheck('Free cartoon story', 15, 'landscape')
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', '2', '-i', path.join(directory, output), '-frames:v', '1', path.join(directory, 'prompt-white-shirt-export.png')])
+      for (const [index, seconds] of [2, 7, 12].entries()) {
+        execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(seconds), '-i', path.join(directory, output), '-frames:v', '1', path.join(directory, `story-export-shot-${index + 1}.png`)])
+      }
       const torso = execFileSync('ffmpeg', ['-v', 'error', '-ss', '2', '-i', path.join(directory, output), '-frames:v', '1', '-vf', 'crop=100:65:590:495', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1'])
       let whitePixels = 0
       for (let i = 0; i < torso.length; i += 3) if (torso[i] > 235 && torso[i + 1] > 235 && torso[i + 2] > 235) whitePixels++
       check(whitePixels > 300, 'Downloaded video—not just preview—contains the requested white shirt')
+      check(!fs.readFileSync(path.join(directory, 'story-export-shot-1.png')).equals(fs.readFileSync(path.join(directory, 'story-export-shot-2.png'))) &&
+        !fs.readFileSync(path.join(directory, 'story-export-shot-2.png')).equals(fs.readFileSync(path.join(directory, 'story-export-shot-3.png'))), 'Downloaded story contains changing frames across all three timed shots')
       await fill('#studio-prompt', 'A person wearing a white shirt flying over Paris')
       await wait(`document.querySelector('[data-cartoon-direction]').innerText.includes('Not supported')`)
       check(await evaluate(`document.querySelector('button[type=submit]').disabled && !document.querySelector('a[download]')`), 'Unsupported edit blocks creation and clears stale output')
@@ -134,10 +148,10 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsu
       await wait(`[...document.querySelectorAll('[role=alert]')].some(x=>x.innerText.includes('unsupported or conflicting'))`)
       check(await evaluate(`!document.querySelector('[role=progressbar]')`), 'Submit handler also refuses unsupported instructions')
       await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
-      await fill('#studio-prompt', 'Two performers wearing red shirts waving in a city at night')
+      await fill('#studio-prompt', 'Two performers wearing red shirts walking in a forest, then jumping on a beach at night, slow camera pan')
       await clickButton('Check cartoon direction')
       await wait(`!document.querySelector('button[type=submit]').disabled`)
-      check(await evaluate(`document.querySelector('[data-cartoon-direction]').innerText.includes('Two performers') && document.querySelector('[data-cartoon-direction]').innerText.includes('night-time')`), 'Corrected mobile prompt applies count, clothing, action and night setting')
+      check(await evaluate(`document.querySelector('[data-cartoon-direction]').innerText.includes('Two performers') && document.querySelector('[data-cartoon-direction]').innerText.includes('night-time') && document.querySelector('[data-cartoon-direction]').innerText.includes('Slow camera pan')`), 'Mobile storyboard applies count, clothing, actions, night setting and camera pan')
       check(await evaluate(`document.documentElement.scrollWidth <= innerWidth+1`), 'Prompt controls fit a phone without horizontal overflow')
       await evaluate(`document.querySelector('#studio-prompt').scrollIntoView({block:'start',behavior:'instant'});window.scrollBy(0,-100)`)
       fs.writeFileSync(path.join(directory, 'prompt-controls-mobile.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))

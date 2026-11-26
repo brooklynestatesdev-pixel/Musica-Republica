@@ -112,3 +112,17 @@ mtime_ms = 1795674873840
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/9164af1b-a4ec-4247-b6c7-214c5b6a1929/b2f16f3e-fd44-4446-8929-97d8713703ce"
 storage_version_token = "1795674948432624"
 content_type = "video/mp4"
+
+[[outputs]]
+id = "JCombLhqTjHIm0V-1Z0db"
+uri = "file://generated-artifacts/device-studio/Free-cartoon-story.webm"
+type = "video"
+title = "Free cartoon Studio example"
+description = "Actual 15-second local export: walking in a forest, jumping on a beach, then waving in a city at night. Uses synthetic test audio, not an artist recording."
+logical_id = "f9fd87bc-747a-4b09-a852-6bc62bd048d6"
+content_hash = "sha256:43f5a5758133ebe39276d58a722e362d89810a20ecc590a1241aeb40f313dcdb"
+size = 4997821
+mtime_ms = 1795732623439
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/f9fd87bc-747a-4b09-a852-6bc62bd048d6/386e1ca9-2f1e-41f4-81c2-bcca91251430"
+storage_version_token = "1795732729617651"
+content_type = "video/webm"

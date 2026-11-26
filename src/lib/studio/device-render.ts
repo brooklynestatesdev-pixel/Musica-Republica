@@ -75,7 +75,7 @@ export async function renderDeviceVideo(input: RenderInput): Promise<{ blob: Blo
   if (visuals.mode === 'cartoon') {
     const interpreted = interpretCartoonDirection(input.prompt, visuals.cartoonScene)
     if (interpreted.error) throw new Error(`${interpreted.error} ${interpreted.unsupported.join('. ')}`)
-    visuals = { ...visuals, cartoonDirection: interpreted.direction }
+    visuals = { ...visuals, cartoonDirection: interpreted.direction, cartoonPlan: interpreted.plan }
   }
   if (visuals.mode === 'lyrics' && input.artwork && (!input.artwork.image.width || !input.artwork.image.height)) {
     throw new Error('The selected artwork is no longer available. Choose it again.')

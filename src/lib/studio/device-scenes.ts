@@ -1,5 +1,6 @@
 import { drawStudioFrame } from './scenes'
 import { drawCartoonScene } from './cartoon-scene'
+import { drawCartoonSequence } from './cartoon-sequence'
 import { DEFAULT_VISUAL_OPTIONS, lyricAtTime, type StudioArtwork, type StudioVisualOptions } from './visual-options'
 import type { StudioSpec } from './types'
 
@@ -66,7 +67,8 @@ export function drawDeviceFrame(
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'
     ctx.textBaseline = 'alphabetic'
     if (visuals.mode === 'cartoon') {
-      drawCartoonScene(ctx, w, h, time, pulse, spec, visuals.cartoonScene, visuals.cartoonDirection)
+      if (visuals.cartoonPlan) drawCartoonSequence(ctx, w, h, time, pulse, spec, visuals.cartoonPlan, duration)
+      else drawCartoonScene(ctx, w, h, time, pulse, spec, visuals.cartoonScene, visuals.cartoonDirection)
     } else {
       const bg = ctx.createLinearGradient(0, 0, w, h)
       bg.addColorStop(0, '#161126'); bg.addColorStop(1, spec.color)

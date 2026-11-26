@@ -29,7 +29,7 @@ The owner approved both prepared 2D cartoon scenes and animated lyrics/artwork w
 
 The owner asked for prompt-controlled scene details such as a person wearing a white shirt, initially selecting AI generation, then declined the paid approach and approved improving the **free local cartoon generator** instead.
 
-**Why:** They want prompts to control subjects, clothing and actions, not merely colours or mood.
+**Why:** They want prompts to control subjects, clothing and actions, not merely colours or mood. They reaffirmed improving website cartoons rather than self-hosted AI after hardware requirements and possible costs were explained.
 
 **How to apply:** Keep supported prompt details tied to actual rendered output. Unsupported instructions must be identified rather than silently ignored or approximated; clearly show defaults for unspecified details. Do not connect paid AI services or promise unrestricted text-to-video. The owner approved a limited free system after the limitations were explained.
 

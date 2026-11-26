@@ -6,7 +6,7 @@
     "dev": "next dev -p 5000",
     "studio:worker": "node -r esbuild-register scripts/studio-worker.ts",
     "test:studio": "npm run test:studio:visuals && node -r esbuild-register scripts/test-studio-device.ts",
-    "test:studio:visuals": "node -r esbuild-register scripts/test-studio-visuals.ts && node -r esbuild-register scripts/test-cartoon-direction.ts",
+    "test:studio:visuals": "node -r esbuild-register scripts/test-studio-visuals.ts && node -r esbuild-register scripts/test-cartoon-direction.ts && node -r esbuild-register scripts/test-cartoon-sequence.ts",
     "test:studio:worker": "node -r esbuild-register scripts/test-studio-dev.ts",
     "build": "NODE_ENV=production next build",
     "start": "NODE_ENV=production next start -p 5000",
