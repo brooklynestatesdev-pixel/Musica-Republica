@@ -27,6 +27,12 @@ The owner approved both prepared 2D cartoon scenes and animated lyrics/artwork w
 
 **How to apply:** Keep the two styles available without adding paid generation services. Do not turn this approval into permission for arbitrary prompt-to-video, voice transcription, real-person likeness generation or new hosting costs.
 
+The owner subsequently chose **AI video generation** because prepared cartoons did not follow scene details such as a person wearing a white shirt.
+
+**Why:** They want prompts to control subjects, clothing and actions, not merely colours or mood.
+
+**How to apply:** Treat genuine prompt-to-video as the requested next direction, while retaining the existing local modes. This choice does not authorize charges, paid production activation or a specific provider/model. Agree on costs and limits first, and never promise perfect adherence to every instruction.
+
 Browser-export acceptance must inspect the first audio timestamp and audible source, not just file existence, track presence or aligned stream end times.
 
 **Why:** MediaRecorder capture clocks produced valid files with a silent lead-in despite aligned stream ends. Explicit-timestamp encoding removed that error; capture-start scheduling changes did not.
