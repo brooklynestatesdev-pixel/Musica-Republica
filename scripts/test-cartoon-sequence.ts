@@ -3,11 +3,24 @@ import fs from 'node:fs'
 import { createCanvas } from '@napi-rs/canvas'
 import { cartoonPlanError, cartoonShotAtTime, interpretCartoonDirection, type CartoonPlan } from '../src/lib/studio/cartoon-direction'
 import { cartoonCameraAtTime } from '../src/lib/studio/cartoon-sequence'
+import { cartoonExpression } from '../src/lib/studio/cartoon-polish'
 import { drawDeviceFrame } from '../src/lib/studio/device-scenes'
 import type { StudioSpec } from '../src/lib/studio/types'
 
 let checks = 0
 function check(value: unknown, message: string) { assert(value, message); checks++; console.log(`PASS ${message}`) }
+check(cartoonExpression(0).eyeOpen === 1, 'Eyes start open')
+check(cartoonExpression(3.99).eyeOpen < .1, 'A short natural blink closes the eyes')
+check(cartoonExpression(4.2).eyeOpen === 1, 'Eyes reopen after the blink')
+check(cartoonExpression(3.99, 1).eyeOpen > .9, 'Two performers do not blink in lockstep')
+check(JSON.stringify(cartoonExpression(3.99)) === JSON.stringify(cartoonExpression(3.99)), 'Expression is deterministic for preview and export')
+check(Number.isFinite(cartoonExpression(NaN).headTilt), 'Nonfinite expression timestamps are safe')
+for (let i = 0; i < 500; i++) {
+  const expression = cartoonExpression(i * .07)
+  assert(expression.eyeOpen >= .059 && expression.eyeOpen <= 1)
+  assert(Math.abs(expression.breath) <= .0081 && Math.abs(expression.headTilt) <= .0251)
+}
+check(true, 'Secondary motion stays bounded throughout a 35-second clip')
 const story = interpretCartoonDirection('A person wearing a white shirt walking in a forest, then jumping on a beach, then waving in a city at night, slow zoom in')
 check(!story.error && story.plan.shots.length === 3 && story.plan.camera === 'zoom-in', 'Three-shot prompt and camera are understood')
 check(story.plan.shots.map(s => s.scene).join() === 'forest,beach,city', 'Prompt preserves requested shot order')

@@ -2,6 +2,7 @@ import type { CartoonScene } from './visual-options'
 import type { StudioSpec } from './types'
 import { SHIRT_COLOURS, type CartoonDirection } from './cartoon-direction'
 import { drawNaturalBackdrop } from './cartoon-backdrops'
+import { cartoonExpression, drawCartoonAtmosphere } from './cartoon-polish'
 
 type Point = { x: number; y: number }
 
@@ -16,7 +17,7 @@ function path(ctx: CanvasRenderingContext2D, points: Point[], color: string, wid
   ctx.stroke()
 }
 
-function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string, stroke = '#342a3d', lineWidth = 2) {
+function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string | CanvasGradient, stroke = '#342a3d', lineWidth = 2) {
   ctx.beginPath()
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
   ctx.fillStyle = fill
@@ -137,6 +138,7 @@ function drawDirectedMusician(
   const step = walking ? gait * .25 : Math.sin(t * 4 + variant) * (action === 'dance' ? .27 : .08)
   const skin = variant ? '#9b5d4e' : '#f1bd8a'
   const shirt = SHIRT_COLOURS[direction.shirtColor]
+  const expression = cartoonExpression(t, variant)
   ctx.save()
   ctx.translate(cx, cy)
   ctx.scale(scale, scale)
@@ -154,6 +156,7 @@ function drawDirectedMusician(
 
   ctx.save()
   ctx.rotate(walking ? gait * .045 : jumping ? -jumpArc * .035 : sway)
+  ctx.scale(1 + expression.breath * .3, 1 + expression.breath)
   ctx.beginPath()
   ctx.moveTo(-46, -12); ctx.quadraticCurveTo(-61, 2, -53, 91)
   ctx.quadraticCurveTo(0, 113, 53, 91); ctx.quadraticCurveTo(61, 2, 46, -12)
@@ -172,7 +175,19 @@ function drawDirectedMusician(
   ellipse(ctx, 14, 27, 3, 3, 'rgba(255,255,255,.7)', 'rgba(255,255,255,.7)', 1)
 
   // Head and expression. Singing uses a clearly open, animated mouth.
-  ellipse(ctx, 0, -57, 42, 46, skin)
+  // Neck, ears, face shading and a separate head pivot give the figure depth.
+  ellipse(ctx, 0, -9, 13, 12, skin, '#342a3d', 2)
+  ctx.save()
+  ctx.translate(0, -17)
+  ctx.rotate(expression.headTilt)
+  ctx.translate(0, 17)
+  ellipse(ctx, -41, -53, 7, 12, skin)
+  ellipse(ctx, 41, -53, 7, 12, skin)
+  const face = ctx.createLinearGradient(-35, -80, 40, -25)
+  face.addColorStop(0, variant ? '#bc8067' : '#ffdab0')
+  face.addColorStop(.55, skin)
+  face.addColorStop(1, variant ? '#78463f' : '#d79870')
+  ellipse(ctx, 0, -57, 42, 46, face)
   ctx.fillStyle = variant ? '#312a43' : '#493047'
   ctx.beginPath()
   ctx.moveTo(-42, -68); ctx.quadraticCurveTo(-39, -119, 8, -111)
@@ -188,8 +203,12 @@ function drawDirectedMusician(
   // Eyebrows and cheek marks bring expression forward at small output sizes.
   path(ctx, [{ x: -22, y: -66 }, { x: -13, y: -69 }], '#493047', 2)
   path(ctx, [{ x: 13, y: -69 }, { x: 22, y: -66 }], '#493047', 2)
-  ellipse(ctx, -14, -56, 4, 5, '#302941', '#302941', 1)
-  ellipse(ctx, 14, -56, 4, 5, '#302941', '#302941', 1)
+  for (const x of [-14, 14]) {
+    ellipse(ctx, x, -56, 5.5, 6 * expression.eyeOpen, '#fff4e4', '#493047', 1)
+    ellipse(ctx, x + .7, -56, 2.8, 4.5 * expression.eyeOpen, '#302941', '#302941', .5)
+    if (expression.eyeOpen > .5) ellipse(ctx, x + 1.5, -58, 1, 1.3, '#ffffff', '#ffffff', .3)
+  }
+  path(ctx, [{ x: 1, y: -53 }, { x: -2, y: -45 }, { x: 3, y: -44 }], variant ? '#80483d' : '#bd8160', 1.8)
   if (action === 'sing') {
     ellipse(ctx, 0, -40, 6, 9, '#6f303d', '#552c3c', 2)
     ellipse(ctx, 0, -37, 3.5, 3, '#dc8c88', '#dc8c88', 1)
@@ -198,6 +217,7 @@ function drawDirectedMusician(
   }
   ellipse(ctx, -25, -42, 6, 3, '#e9937b', '#e9937b', 1)
   ellipse(ctx, 25, -42, 6, 3, '#e9937b', '#e9937b', 1)
+  ctx.restore()
   ctx.restore()
 
   if (action === 'guitar') {
@@ -322,8 +342,13 @@ export function drawCartoonScene(ctx: CanvasRenderingContext2D, width: number, h
   ctx.globalCompositeOperation = 'source-over'
   const selectedScene = direction?.scene ?? scene
   drawBackdrop(ctx, w, h, t, selectedScene, spec.color, direction?.timeOfDay)
+  drawCartoonAtmosphere(ctx, w, h, t, direction?.timeOfDay === 'night')
   const unit = Math.min(w / 460, h / 500)
   const cx = w * .5
+  // Grounding belongs behind the feet, never across the performer's legs.
+  ctx.globalAlpha = .22
+  ellipse(ctx, cx, h * .94, Math.min(w * .22, h * .22), h * .025, '#282c46', '#282c46', 1)
+  ctx.globalAlpha = 1
   if (direction) {
     const count = direction.performers
     const landscape = w / h > 1.3
@@ -349,8 +374,5 @@ export function drawCartoonScene(ctx: CanvasRenderingContext2D, width: number, h
   } else {
     drawMusician(ctx, cx, h * .66 + h * .015, unit * .84, t, pulse, 0)
   }
-  ctx.globalAlpha = .27
-  ellipse(ctx, cx, h * .92, Math.min(w * .22, h * .22), h * .035, '#282c46', '#282c46', 1)
-  ctx.globalAlpha = 1
   ctx.restore()
 }

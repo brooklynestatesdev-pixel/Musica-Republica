@@ -601,7 +601,7 @@ export default function StudioPage() {
               </div>
               {sourceSelected && <p className={styles.segmentReadout}>Selected window: {formatTime(start)}–{formatTime(segmentEnd)} of {formatTime(sourceDuration)}</p>}
               <div className={styles.fieldset}><span className={styles.legend}>Frame shape</span><div className={styles.aspectChoices}>{(['landscape', 'portrait', 'square'] as StudioAspect[]).map(value => <button key={value} type="button" aria-pressed={aspect === value} className={`${styles.aspectChoice} ${aspect === value ? styles.aspectActive : ''}`} onClick={() => setAspect(value)} disabled={busy === 'render'}><span className={`${styles.aspectGlyph} ${styles[`glyph-${value}`]}`} />{value}</button>)}</div></div>
-              <div className={styles.field}>
+              <div className={`${styles.field} ${styles.promptField}`}>
                 <div className={styles.promptHead}><label htmlFor="studio-prompt">{visuals.mode === 'cartoon' ? 'Describe your cartoon using the supported details.' : 'Describe the feeling, not a film set.'}</label><span>{prompt.length}/500</span></div>
                 <textarea id="studio-prompt" className={`${styles.input} ${styles.textarea}`} value={prompt} onChange={event => changePrompt(event.target.value.slice(0, 500))} placeholder={visuals.mode === 'cartoon' ? cartoonExamples[0] : 'A quiet road at dusk, with distant lights arriving one by one…'} aria-describedby={visuals.mode === 'cartoon' ? 'studio-cartoon-help' : undefined} maxLength={500} disabled={busy === 'render'} />
                 {visuals.mode === 'cartoon' && <>
@@ -612,7 +612,16 @@ export default function StudioPage() {
                       ? <p className={styles.unsupported} role="alert">{cartoonInterpretation.unsupported.join('. ')}. Edit these details; they will not be silently left out.</p>
                       : <>
                         <p>{CARTOON_CAMERA_LABELS[cartoonInterpretation.plan.camera]} · {cartoonInterpretation.plan.shots.length} {cartoonInterpretation.plan.shots.length === 1 ? 'shot' : 'evenly timed shots'} · {duration} seconds</p>
-                        {cartoonInterpretation.plan.shots.map((shot, index) => <p key={index}><b>{formatShotTime(index * duration / cartoonInterpretation.plan.shots.length)}–{formatShotTime((index + 1) * duration / cartoonInterpretation.plan.shots.length)}</b> {describeCartoonShot(shot).join(' · ')}</p>)}
+                        <div className={styles.storyboard} aria-label="Cartoon storyboard" role="list">
+                          {cartoonInterpretation.plan.shots.map((shot, index) => <div className={styles.storyboardShot} key={index} role="listitem">
+                            <span className={styles.storyboardIndex}>0{index + 1}</span>
+                            <div className={styles.storyboardCopy}>
+                              <span className={styles.storyboardTime}>{formatShotTime(index * duration / cartoonInterpretation.plan.shots.length)}–{formatShotTime((index + 1) * duration / cartoonInterpretation.plan.shots.length)}</span>
+                              <p>{describeCartoonShot(shot).join(' · ')}</p>
+                            </div>
+                            <span className={styles.storyboardSetting}>{shot.scene}</span>
+                          </div>)}
+                        </div>
                         <small>Unspecified details use the defaults shown here. Scene changes and camera movement affect the download too.</small>
                       </>}
                   </div>
