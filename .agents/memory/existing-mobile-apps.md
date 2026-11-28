@@ -1,10 +1,10 @@
 ---
-name: Existing published mobile apps
-description: Owner-confirmed mobile delivery context and the scope of the requested iOS update.
+name: First mobile store release
+description: Latest owner correction: neither mobile app has been published; prepare the first iOS release.
 ---
 
-The user confirms that both Android and iOS applications were previously developed and published. The Google Play application reflects website changes automatically. The existing Apple App Store application needs an updated deployment following payment, subscription and infrastructure changes.
+The owner's latest first-release brief explicitly corrects the earlier mobile context: Musica Republica has **never been published on the Apple App Store or Google Play Store**. Prepare the first iOS release, not an update to a published app.
 
-**Why:** The user explicitly corrected the mobile scope in the subscription brief on 2026-11-23 and instructed not to investigate whether the apps were published or report that they were never developed.
+**Why:** The user supplied a newer, explicit first-time App Store publication brief on 2026-11-28; it supersedes the prior published-app statement.
 
-**How to apply:** Treat iOS work as updating/redeploying the existing app, not commissioning a new app. Obtain its existing source/build pipeline and approved distribution access when needed. In reports, distinguish the owner's confirmed published-app status from the files available in this workspace; absent local iOS files do not negate the owner's statement.
+**How to apply:** Preserve the existing website and secure backend. Do not describe native source as a published app or claim signed builds, TestFlight uploads or submissions without actual evidence. Do not purchase services or publish without approval.

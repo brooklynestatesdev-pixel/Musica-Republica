@@ -126,3 +126,17 @@ mtime_ms = 1795766700786
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/f9fd87bc-747a-4b09-a852-6bc62bd048d6/fadabd5c-ce21-45d0-8e32-968749fc495d"
 storage_version_token = "1795766761288920"
 content_type = "video/webm"
+
+[[outputs]]
+id = "JkY01YKOFrG5SsioqZETj"
+uri = "file://docs/IOS_INITIAL_AUDIT.md"
+type = "text"
+title = "First iOS release: initial audit"
+description = "Observed architecture, bundled-client recommendation, Apple policy priorities, toolchain sources and explicit release blockers. No native build or submission is claimed."
+logical_id = "187e8d85-837a-4b36-bf00-1f88f90148a6"
+content_hash = "sha256:f3dddc2e655bd7fbe65c2cdcb773770182a9c4ecf357b6c201df1e86b2191375"
+size = 7296
+mtime_ms = 1795875940619
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/187e8d85-837a-4b36-bf00-1f88f90148a6/45746a9a-cb24-4c28-9316-b6d5de6fb205"
+storage_version_token = "1795875954848209"
+content_type = "text/markdown"
