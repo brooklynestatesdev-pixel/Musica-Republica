@@ -6,3 +6,4 @@
 - [First mobile store release](existing-mobile-apps.md) — latest owner brief corrects earlier status: neither app is published; prepare the first iOS release.
 - [Founding Artist messaging](founder-messaging.md) — owner confirmed 150 paid founders; report separately from account verification and remove “optional” from founder membership copy.
 - [Video Studio constraints](studio-scope.md) — owner chose device-based creation without new paid services; WebM/no cloud history accepted; preserve billing and require verified exports before release.
+- [Checkpoint recovery](checkpoint-recovery.md) — a clean checkout after recovery does not prove earlier task changes survived; verify files and rerun checks.
