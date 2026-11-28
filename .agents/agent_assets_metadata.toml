@@ -140,3 +140,17 @@ mtime_ms = 1795875940619
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/187e8d85-837a-4b36-bf00-1f88f90148a6/45746a9a-cb24-4c28-9316-b6d5de6fb205"
 storage_version_token = "1795875954848209"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "Et-AUYKcD7h1113dYMems"
+uri = "file://docs/IOS_SECURITY_AND_RELEASE_GAPS.md"
+type = "text"
+title = "iOS login, payments and account-safety review"
+description = "Source findings, six development HTTP checks, release gaps and concrete acceptance requirements. No iOS build, migration or submission is claimed."
+logical_id = "1614618c-e640-49e5-bf78-4a22f7c09cfb"
+content_hash = "sha256:4345d08b97d5bb92b434531342e45416f3ae4c9705755ab79c941904f642e151"
+size = 9425
+mtime_ms = 1795876661437
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/1614618c-e640-49e5-bf78-4a22f7c09cfb/5e3b7633-47cc-410f-9dc0-d7c4c07701e7"
+storage_version_token = "1795876691322976"
+content_type = "text/markdown"
