@@ -1,0 +1,6 @@
+/generated-artifacts/
+/.local/studio-dev/
+/.next/
+/node_modules/
+/tsconfig.tsbuildinfo
+/.env*
