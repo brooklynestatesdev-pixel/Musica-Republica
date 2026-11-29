@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 5000",
+    "test:auth": "node --test scripts/test-auth.cjs",
     "test:rendering": "node scripts/test-curated-catalog.cjs && node scripts/test-rendering-http.cjs",
     "test:structured-data": "node -r esbuild-register scripts/test-structured-data.ts && node scripts/test-structured-data-http.cjs",
     "studio:worker": "node -r esbuild-register scripts/studio-worker.ts",

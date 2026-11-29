@@ -167,12 +167,23 @@ export const authOptions: NextAuthOptions = {
       }
     },
 
-    async jwt({ token, user, account, trigger, session }) {
-      if (trigger === 'update' && session) {
-        if (session.role)                 token.role = session.role
-        if (session.artistId)             token.artistId = session.artistId
-        if (session.artistSlug)           token.artistSlug = session.artistSlug
-        if ('needsProfileComplete' in session) token.needsProfileComplete = session.needsProfileComplete
+    async jwt({ token, user, account, trigger }) {
+      if (trigger === 'update') {
+        // update() payloads are client-controlled. Only the signed token's
+        // user ID may select the account whose current claims we reload.
+        if (!token.id) throw new Error('Cannot refresh session without an account')
+        const [dbUser] = await db.select().from(users)
+          .where(eq(users.id, token.id)).limit(1)
+        if (!dbUser) throw new Error('Cannot refresh session for a missing account')
+
+        const { artistId, artistSlug } = dbUser.role === 'artist'
+          ? await getArtistInfo(dbUser.id)
+          : { artistId: undefined, artistSlug: undefined }
+
+        token.role = dbUser.role
+        token.artistId = artistId
+        token.artistSlug = artistSlug
+        token.needsProfileComplete = dbUser.needsProfileComplete
         return token
       }
 
