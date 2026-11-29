@@ -38,7 +38,9 @@ async function main() {
     }
     await fs.mkdir('generated-artifacts/device-studio', { recursive: true })
     const audioPath = path.resolve('generated-artifacts/device-studio/authorized-source.wav')
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=523.25:sample_rate=44100:duration=36', audioPath])
+    // Distinct intro makes a wrong segment start detectable in the actual file.
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i',
+      'aevalsrc=0.125*sin(2*PI*if(lt(t\\,2)\\,220\\,523.25)*t):s=44100:d=36', audioPath])
     const wav = await fs.readFile(audioPath)
     await pool.query("INSERT INTO file_blobs(id,data,mime_type,original_name,size_bytes,owner_user_id,purpose) VALUES($1,$2,'audio/wav','device-source.wav',$3,$4,'audio')", [blobId, wav, wav.length, ids[0]])
     const artistId = (await pool.query('SELECT id FROM artists WHERE user_id=$1', [ids[0]])).rows[0].id
@@ -61,6 +63,9 @@ async function main() {
   } finally {
     await pool.query('DELETE FROM tracks WHERE id=$1', [trackId])
     await pool.query('DELETE FROM file_blobs WHERE id=$1', [blobId])
+    // The existing dashboard initializes a fixture membership; remove only
+    // fixture events before the artist row cascades its membership record.
+    await pool.query('DELETE FROM membership_events WHERE artist_id IN (SELECT id FROM artists WHERE user_id=ANY($1::uuid[]))', [ids])
     await pool.query('DELETE FROM artists WHERE user_id=ANY($1::uuid[])', [ids])
     await pool.query('DELETE FROM users WHERE id=ANY($1::uuid[])', [ids])
     await pool.end()

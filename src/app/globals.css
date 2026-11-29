@@ -310,3 +310,10 @@ audio {
   border-radius: 8px;
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* Keep the artist's mobile navigation reachable beneath global launchers. */
+@media (max-width: 767px) {
+  body:has([data-artist-dashboard]) [data-floating-launcher] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}

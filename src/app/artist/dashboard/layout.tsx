@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!artist) redirect('/auth/complete-profile')
 
   return (
-    <div className="min-h-screen bg-mr-bg">
+    <div data-artist-dashboard className="min-h-screen bg-mr-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex gap-8">
         {/* Sidebar */}
         <aside className="hidden md:block w-56 flex-shrink-0">
@@ -42,13 +42,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </aside>
 
         {/* Mobile tab bar */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex" style={{ background: 'rgba(14,18,41,0.97)', borderTop: '1px solid #1e2445', backdropFilter: 'blur(12px)' }}>
+        <nav aria-label="Mobile artist dashboard" className="md:hidden fixed bottom-0 left-0 right-0 z-40 flex" style={{ background: 'rgba(14,18,41,0.97)', borderTop: '1px solid #1e2445', backdropFilter: 'blur(12px)' }}>
           <MobileNav href="/artist/dashboard" label="Overview" icon={<GridIcon />} />
           <MobileNav href="/artist/dashboard/upload" label="Upload" icon={<UploadIcon />} />
+          <MobileNav href="/artist/dashboard/studio" label="Studio" icon={<GridIcon />} />
           <MobileNav href="/artist/dashboard/followers" label="Followers" icon={<FollowersIcon />} />
           <MobileNav href="/artist/dashboard/announcements" label="Announce" icon={<AnnouncementIcon />} />
           <MobileNav href="/artist/dashboard/referrals" label="Referrals" icon={<ReferralIcon />} />
-        </div>
+        </nav>
 
         <main className="flex-1 min-w-0 pb-20 md:pb-0">
           {artist.foundingArtist && !artist.verifiedFoundingNumber && <section className="card p-4 mb-5 text-sm">

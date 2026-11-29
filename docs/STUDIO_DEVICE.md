@@ -38,9 +38,11 @@ The earlier MediaRecorder approach produced a valid file with a 0.85–1.55-seco
 
 The timestamped encoder produced 15/20/30-second WebM files with approximately 20 ms of normal audio-container padding. The first encoded audio packet was −7 ms (Opus priming), not a one-second delay. Checks require the first audio packet within 150 ms, video duration within 100 ms, and audio/video ends within 100 ms. Full decoding and audible PCM are checked separately.
 
-`DEVICE_EXPORT_VERIFIED` enables the device API in production. It does not publish the project; the owner must publish the verified changes through Replit.
+`DEVICE_EXPORT_VERIFIED` records tested encoder readiness; it does not by itself enable production. Production or deployment-marked instances additionally require exact `STUDIO_ENABLED=true` after explicit owner approval. The default is off. `STUDIO_ENABLED=false` also disables development. No production activation or publishing was performed in the completion pass. See `STUDIO_OPERATIONS.md`.
 
 ## Verification
+
+The final completion pass added the missing mobile dashboard tab, prevented floating launchers covering it, and passed **84 authenticated/device checks**, **169 visual/parser checks**, and **8 release/interpreter checks**. Login, account/media, Tide, founder-copy, membership/trial/referral and credit suites passed, as did TypeScript and a production build. The compiled production-mode endpoint returned 503 with the default-off gate. Current measured WebM A/V end deltas were 13ms. See `STUDIO_IMPLEMENTATION_REPORT.md` for exact files, results and the explicit differences from the original cloud-project contract.
 
 The earlier 2D release passed its production build, 28 visual/validation checks and 77 authenticated device checks against that compiled server. The prompt-controlled cartoon update additionally passed **72 parser/actual-frame checks**, the original 28 visual checks, TypeScript, a production build, and **31 targeted authenticated device checks** in development. The targeted flow downloaded a genuine 15-second white-shirt/dancing video, verified the shirt pixels in the encoded file, checked audible audio, timestamps and full media decoding, and checked unsupported instructions and mobile layout. These results do not mean the owner has published the changes.
 

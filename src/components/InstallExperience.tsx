@@ -99,6 +99,7 @@ export default function InstallExperience() {
         type="button"
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
+        data-floating-launcher
         className="fixed bottom-4 left-4 z-[60] inline-flex items-center gap-1.5 rounded-full border px-3 py-2.5 text-[11px] font-semibold text-white shadow-xl transition hover:-translate-y-0.5 hover:border-purple-400/60"
         style={{
           background: 'rgba(14,18,41,0.94)',

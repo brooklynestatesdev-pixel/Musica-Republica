@@ -138,6 +138,7 @@ export default function AssistantWidget() {
           type="button"
           onClick={openAssistant}
           aria-label="Ask Musica AI"
+          data-floating-launcher
           className="fixed bottom-4 right-4 z-[65] inline-flex items-center gap-2 rounded-full border px-3 py-2.5 text-xs font-semibold text-white shadow-2xl transition hover:-translate-y-0.5"
           style={{
             background: 'linear-gradient(135deg, #1a2a6c 0%, #7c3aed 56%, #e91e8c 100%)',

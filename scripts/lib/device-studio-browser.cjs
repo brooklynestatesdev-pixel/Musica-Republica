@@ -98,6 +98,14 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsu
       const pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', out, '-vn', '-t', '1', '-ac', '1', '-f', 'f32le', 'pipe:1'])
       let energy = 0; for (let i = 0; i < pcm.length; i += 4) energy += Math.abs(pcm.readFloatLE(i))
       check(energy > 10, 'Export contains the actual audible source, not a silent audio track')
+      if (name === 'Device landscape') {
+        // This export selects t=2, where the fixture changes 220 -> 523.25 Hz.
+        const sampleRate = Number(audio.sample_rate)
+        let crossings = 0
+        for (let i = 4; i < pcm.length; i += 4) if (pcm.readFloatLE(i - 4) <= 0 && pcm.readFloatLE(i) > 0) crossings++
+        const frequency = crossings / (pcm.length / 4 / sampleRate)
+        check(Math.abs(frequency - 523.25) < 10, 'Decoded export starts with the selected segment, not the 220 Hz song intro')
+      }
       const playback = await evaluate(`new Promise(resolve=>{const v=document.querySelector('video');let done=false;const finish=ok=>{if(done)return;done=true;v.pause();resolve(ok)};v.onerror=()=>finish(false);v.ontimeupdate=()=>{if(v.currentTime>0.2)finish(true)};v.play().catch(()=>finish(false));setTimeout(()=>finish(false),15000)})`)
       check(playback, 'Browser plays and advances the downloaded output')
       return filename
@@ -116,6 +124,17 @@ async function deviceStudioBrowser({ base, cookies, audioPath, trackId, onlyUnsu
       check(await evaluate(`document.querySelector('button[type=submit]').disabled`), 'Unsupported browsers see honest explanation and cannot start encoding')
     }
     if (onlyUnsupported) { await verifyUnsupported(); return checks }
+    await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
+    await call('Page.navigate', { url: base + '/artist/dashboard/studio' }); await ready()
+    check(await evaluate(`!!document.querySelector('aside a[href="/artist/dashboard/studio"]')`), 'Desktop dashboard includes Music Video Studio navigation')
+    await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+    check(await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Mobile artist dashboard"]');const link=nav?.querySelector('a[href="/artist/dashboard/studio"]');if(!link)return false;link.focus();const r=link.getBoundingClientRect();return document.activeElement===link&&r.width>=44&&r.height>=44&&document.documentElement.scrollWidth<=innerWidth+1})()`), 'Studio mobile dashboard link fits 390px and supports keyboard focus with a touch-sized target')
+    check(await evaluate(`(()=>{const link=document.querySelector('nav[aria-label="Mobile artist dashboard"] a[href="/artist/dashboard/studio"]');const r=link.getBoundingClientRect();return link.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`), 'Floating install and assistant buttons do not cover the mobile Studio link')
+    await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    await ready()
+    check(await evaluate(`location.pathname==='/artist/dashboard/studio'`), 'Keyboard activation opens the real dashboard Studio')
+    fs.writeFileSync(path.join(directory, 'dashboard-mobile.png'), Buffer.from((await call('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
     await call('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false })
     await call('Page.navigate', { url: base + '/music-video' }); await ready()
     check(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`), 'Desktop Studio has no horizontal overflow')

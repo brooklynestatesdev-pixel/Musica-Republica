@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPaymentUser } from '@/lib/payment-user'
 import { pool } from '@/lib/db'
 import { requestLimit } from '@/lib/request-limits'
-import { DEVICE_EXPORT_VERIFIED } from '@/lib/studio/device-release'
+import { deviceStudioEnabled } from '@/lib/studio/device-release'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,8 +13,11 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // worker, workspace files or enable marker. Encoding happens in the browser.
 export async function GET(req: NextRequest) {
   try {
-    if (!DEVICE_EXPORT_VERIFIED && (process.env.NODE_ENV === 'production' || process.env.REPLIT_DEPLOYMENT)) {
-      return NextResponse.json({ error: 'Device-based video creation is still undergoing audio-timing checks and is not available on the live website yet.' }, { status: 503, headers })
+    if (!deviceStudioEnabled({
+      nodeEnv: process.env.NODE_ENV, deployment: process.env.REPLIT_DEPLOYMENT,
+      enabled: process.env.STUDIO_ENABLED,
+    })) {
+      return NextResponse.json({ error: 'Music Video Studio is not enabled here yet. It requires owner approval before live activation.' }, { status: 503, headers })
     }
     const user = await getPaymentUser()
     if (!user) return NextResponse.json({ error: 'Sign in as an artist to create a video.' }, { status: 401, headers })

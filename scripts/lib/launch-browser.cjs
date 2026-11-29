@@ -34,7 +34,7 @@ async function runLaunchBrowser({ base, cookies, trackId, buyerCookies, orderId,
       return result.result?.value
     }
     async function waitFor(expression) {
-      for (let i = 0; i < 120; i++) { if (await evaluate(expression)) return; await delay(250) }
+      for (let i = 0; i < 120; i++) { if (await evaluate(`!!document.body && (${expression})`)) return; await delay(250) }
       throw Error(`Expected browser state did not appear: ${expression}; page: ${await evaluate('JSON.stringify({path:location.pathname,title:document.title,message:document.body.innerText.slice(0,600)})')}`)
     }
     let checks = 0
@@ -64,8 +64,10 @@ async function runLaunchBrowser({ base, cookies, trackId, buyerCookies, orderId,
     check(playback?.ok && playback.duration > 29 && playback.duration < 32, 'Browser could not decode and advance the bounded preview.')
     await call('Page.navigate', { url: `${base}/browse` })
     await waitFor(`document.body.innerText.includes('Synthetic launch QA recording') && Array.from(document.querySelectorAll('button')).some(b => b.textContent.includes('Browse All'))`)
-    await evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Browse All')).click()`)
-    await waitFor(`!!document.querySelector('input[placeholder="Any country"]')`)
+    // Server-rendered catalogue markup may arrive before hydration attaches
+    // handlers. Retry this idempotent tab selection until filters really open;
+    // a missing/broken handler still fails the same bounded wait.
+    await waitFor(`(()=>{if(document.querySelector('input[placeholder="Any country"]'))return true;Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Browse All'))?.click();return false})()`)
     check(await evaluate(`!!document.querySelector('input[placeholder="Any city or region"]') && document.body.innerText.includes('Artist type')`), 'Discovery filters did not render.')
     await call('Page.navigate', { url: 'about:blank' })
     await waitFor(`location.href === 'about:blank'`)
