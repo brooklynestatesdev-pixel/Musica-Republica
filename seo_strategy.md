@@ -1,14 +1,15 @@
 # SEO Strategy
 
 ## In scope
-- Public marketing pages (`/`, `/about`, `/founding-artists`, `/promoters`, `/roadmap`, `/legal`, `/artist-apply`, `/ai-music`, `/discover`)
+- Public marketing pages (`/`, `/about`, `/founding-artists`, `/promoters`, `/roadmap`, `/legal`, `/artist-apply`, `/ai-music`, `/discover`, `/promoters-and-investors`, `/music-video`)
 - Public discovery pages (`/browse`, `/charts`)
 - Public content/entity pages (`/artist/[slug]`, `/track/[id]`, `/ref/[code]`, `/coming-soon/[feature]`)
 
 ## Out of scope
 - Authenticated artist dashboard routes (`/artist/dashboard/**`)
 - Fan library (`/fan/library`)
-- Admin routes (`/admin`)
+- Admin routes (`/admin/**`)
+- Private payment, membership, and unsubscribe/verification flows (`/payments/**`, `/artist/payment`, `/founding-artists/success`, `/unsubscribe/**`, `/verify-email`)
 - Authentication and account recovery flows as ranking targets (`/login`, `/signup/**`, `/forgot-password`, `/reset-password`, `/auth/**`, `/order/confirm`)
 
 ## Target audience
@@ -25,3 +26,8 @@
 
 ## Dismissed categories
 - (None yet)
+
+## Rendering and crawler assumptions
+- Public routes use Next.js App Router dynamic SSR; client components can receive server-fetched catalog data and render primary text in the initial response.
+- Canonical public origin in source is `https://musicarepublica.com`.
+- Search, social preview, and AI retrieval visibility are in scope; crawler access must not weaken paid-media authorization.
