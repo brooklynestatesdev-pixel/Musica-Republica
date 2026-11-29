@@ -46,6 +46,7 @@ export default function Footer() {
             <p className="text-sm font-semibold text-mr-white uppercase tracking-widest mb-5">Product</p>
             <ul className="flex flex-col gap-4">
               <li><Link href="/browse"    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Browse Music</Link></li>
+              <li><Link href="/discover"  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Discover Artists</Link></li>
               <li><Link href="/charts"    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Charts</Link></li>
               <li><Link href="/promoters" className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">For Promoters</Link></li>
               <li><Link href="/signup/fan" className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Fan Signup</Link></li>
@@ -58,9 +59,8 @@ export default function Footer() {
             <ul className="flex flex-col gap-4">
               <li><Link href="/artist-apply"               className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Apply as Artist</Link></li>
               <li><Link href="/founding-artists"           className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Founding Artists</Link></li>
-              <li><Link href="/artist/dashboard/upload"    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Upload Track</Link></li>
-              <li><Link href="/artist/dashboard/referrals" className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Referral Program</Link></li>
-              <li><Link href="/artist/dashboard/earnings"  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Earnings</Link></li>
+              <li><Link href="/ai-music"                  className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">AI Music</Link></li>
+              <li><Link href="/music-video"               className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Music Video Studio</Link></li>
             </ul>
           </div>
 
@@ -68,6 +68,7 @@ export default function Footer() {
           <div>
             <p className="text-sm font-semibold text-mr-white uppercase tracking-widest mb-5">Company</p>
             <ul className="flex flex-col gap-4">
+              <li><Link href="/about"                      className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">About Us</Link></li>
               <li><Link href="/roadmap"                    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Roadmap</Link></li>
               <li><Link href="/promoters-and-investors"    className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Promoters &amp; Investors</Link></li>
               <li><Link href="/legal"                      className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">Terms of Service</Link></li>
@@ -77,6 +78,28 @@ export default function Footer() {
             </ul>
           </div>
         </div>
+
+        <nav aria-label="Coming soon features" className="border-t border-mr-border pt-6 pb-8">
+          <p className="text-sm font-semibold text-mr-white uppercase tracking-widest mb-5">Coming Soon</p>
+          <ul className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-4">
+            {[
+              ['live-events', 'Live Events'],
+              ['ticketing', 'Ticketing'],
+              ['merchandise', 'Merchandise'],
+              ['artist-marketplace', 'Artist Marketplace'],
+              ['promoter-dashboard', 'Promoter Dashboard'],
+              ['distribution', 'Distribution'],
+              ['ai-tools', 'AI Collaboration Tools'],
+              ['analytics', 'Analytics'],
+            ].map(([feature, label]) => (
+              <li key={feature}>
+                <Link href={`/coming-soon/${feature}`} className="text-[0.9375rem] text-mr-muted hover:text-mr-white transition-colors">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* Platform tagline row */}
         <div className="border-t border-mr-border pt-6 pb-4 text-center">

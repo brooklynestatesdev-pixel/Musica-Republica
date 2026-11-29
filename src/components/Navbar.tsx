@@ -45,8 +45,7 @@ function MoreDropdown() {
           <polyline points="6 9 12 15 18 9" />
         </svg>
       </button>
-      {open && (
-        <div role="menu" className="absolute left-0 top-full mt-2 w-52 rounded-2xl py-1.5 shadow-2xl z-50"
+        <div role="menu" hidden={!open} className="absolute left-0 top-full mt-2 w-52 rounded-2xl py-1.5 shadow-2xl z-50"
           style={{ background: 'rgba(14,18,41,0.98)', border: '1px solid #1e2445', backdropFilter: 'blur(20px)' }}>
           <p className="px-3 pt-1 pb-2 text-xs font-semibold text-mr-muted uppercase tracking-wider">Coming Soon</p>
           {MORE_LINKS.filter(l => l.href.startsWith('/coming-soon')).map(l => (
@@ -58,7 +57,6 @@ function MoreDropdown() {
             </Link>
           ))}
         </div>
-      )}
     </div>
   )
 }
