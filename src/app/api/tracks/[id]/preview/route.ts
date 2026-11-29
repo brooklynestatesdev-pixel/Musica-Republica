@@ -8,7 +8,7 @@ import { isUuid } from '@/lib/payments'
 export const dynamic = 'force-dynamic'
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track.' }, { status: 400 })
+  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
   const [row] = await db.select({ track: tracks, artistName: artists.artistName, artistSlug: artists.slug })
     .from(tracks).innerJoin(artists, eq(tracks.artistId, artists.id)).where(eq(tracks.id, id))
   if (!row?.track.isPublished) return NextResponse.json({ error: 'Track not found.' }, { status: 404 })

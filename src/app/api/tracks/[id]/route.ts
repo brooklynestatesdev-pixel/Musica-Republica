@@ -19,12 +19,12 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
   const access = await getArtistAccess()
   const denied = artistAccessError(access)
   if (denied) return denied
   const user = access.user!
-  const { id } = await params
-  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
   let body
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) }
   if (body.currency !== 'GBP' || !isEligibleTidePrice(body.priceCents)) {
@@ -46,10 +46,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
   const access = await getArtistAccess()
   const denied = artistAccessError(access)
   if (denied) return denied
-  if (!isUuid(id)) return NextResponse.json({ error: 'Invalid track ID.' }, { status: 400 })
 
   const [track] = await db.select().from(tracks).where(eq(tracks.id, id)).limit(1)
   if (!track || track.artistId !== access.artist!.id) {
