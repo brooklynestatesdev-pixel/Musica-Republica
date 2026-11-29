@@ -1,0 +1,9 @@
+- [Follow & Share system](follow-share.md) — follows table (fan_user_id+artist_id UNIQUE) already in schema/migrate; notifyFollowers() helper in src/lib/notifyFollowers.ts used by track upload, profile PATCH, and announcements POST.
+- [Mail peer compatibility](mail-peer-compatibility.md) — preserve the scoped NextAuth mail peer override; avoid global force/legacy-peer-deps settings.
+- [Payment provider direction](payment-provider.md) — normal artists: seven-day trial then €10/month; founders: £25 once. Tide is GBP-only; never silently convert.
+- [Browser identity switching](browser-identity-switching.md) — isolate sessions when changing test accounts; in-flight auth responses can restore the previous cookie.
+- [Controlled browser inputs](browser-test-interactions.md) — verify actual input values and native validity; headless insertion may append despite select-all shortcuts.
+- [First mobile store release](existing-mobile-apps.md) — latest owner brief corrects earlier status: neither app is published; prepare the first iOS release.
+- [Founding Artist messaging](founder-messaging.md) — owner confirmed 150 paid founders; report separately from account verification and remove “optional” from founder membership copy.
+- [Video Studio constraints](studio-scope.md) — owner chose device-based creation without new paid services; WebM/no cloud history accepted; preserve billing and require verified exports before release.
+- [Checkpoint recovery](checkpoint-recovery.md) — a clean checkout after recovery does not prove earlier task changes survived; verify files and rerun checks.

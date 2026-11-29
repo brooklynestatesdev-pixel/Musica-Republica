@@ -1,105 +1,53 @@
 # Musica Republica
 
-Independent artist music platform. Artists can sign up, upload tracks, and set GBP prices. Tide checkout is available for tracks with an admin-configured, price-matched reusable payment link. Built with Next.js 15, PostgreSQL, and NextAuth.
+Musica Republica is the existing independent-artist music platform, now housed in a pnpm workspace. This is a port, not a website redesign or a new mobile implementation.
 
-## Architecture
+## Run and operate
 
-- **Framework**: Next.js 15 App Router (TypeScript)
-- **Styling**: Tailwind CSS with custom design tokens (`mr-bg`, `mr-surface`, `mr-border`, `mr-purple`, etc.)
-- **Database**: PostgreSQL (Replit built-in via `DATABASE_URL`)
-- **ORM**: Drizzle ORM (`src/lib/db/`)
-- **Auth**: NextAuth.js v4 with credentials provider
-- **Payments**: Tide only. New/explicitly repriced tracks use GBP (£5–£3,000). Admins configure separate reusable Tide links and verify payment before music unlocks. Founding Artist fees use the owner's separate link. Existing USD prices, orders and earnings are preserved without conversion; GBP income is reported separately. No automatic payouts or refunds.
-- **File Uploads**: Local filesystem under `public/uploads/`
+- Website workflow: `artifacts/musica-republica: web`. Next.js binds to the workflow's `PORT` at `/`.
+- Workspace health service: `artifacts/api-server: API Server`, restricted to `/api/healthz`.
+- Existing canvas: `artifacts/mockup-sandbox: Component Preview Server`, at `/__mockup`.
+- Use the managed workflows, not `pnpm dev` at the workspace root.
+- Run legacy tests from `artifacts/musica-republica` using its package scripts.
+- `scripts/post-merge.sh` installs the frozen workspace dependencies only. It deliberately does not push a schema, run legacy migrations, or build the website.
 
-## Key Pages
+## Preserve the existing server
 
-| Route | Description |
-|-------|-------------|
-| `/` | Public landing page |
-| `/browse` | Browse/search all tracks and artists |
-| `/signup/artist` | Artist registration (supports `?ref=CODE` for referrals) |
-| `/signup/fan` | Fan registration |
-| `/login` | Login (both roles) |
-| `/artist/[slug]` | Public artist profile + track list |
-| `/track/[id]` | Track detail page with audio preview + purchase |
-| `/artist/dashboard` | Artist overview (stats, track list, referral link) |
-| `/artist/dashboard/upload` | Upload a new track |
-| `/artist/dashboard/earnings` | Earnings breakdown |
-| `/artist/dashboard/referrals` | Referral program + invited artists |
-| `/charts` | Top tracks leaderboard |
-| `/promoters` | Promoter info page |
-| `/fan/library` | Fan's purchased tracks |
-| `/admin` | Admin dashboard |
-| `/legal` | Terms / legal page |
-| `/founding-artists` | Founding Artists programme page |
-| `/roadmap` | Development roadmap with status badges |
-| `/artist-apply` | Artist application form (name + email + bio → /api/contact) |
-| `/discover` | Curated discovery page with tabbed YouTube embeds |
+The website remains Next.js 15 App Router with React 18, Tailwind 3, NextAuth v4 and its original PostgreSQL access layer. Its pages, API handlers, metadata, cookies, protected media and public URLs belong together in the website artifact. Do not replace it with a client-only Vite shell or move NextAuth handlers into Express.
 
-## API Routes
+The `react-vite` artifact template was used only to register the required **web** artifact. Its service was adapted to run Next.js dynamically, including in production. There is no static SPA rewrite.
 
-| Route | Method | Description |
-|-------|--------|-------------|
-| `/api/signup` | POST | Create artist or fan account |
-| `/api/tracks` | GET/POST | List all tracks / create track |
-| `/api/tracks/[id]` | GET/DELETE | Get/delete a specific track |
-| `/api/upload` | POST | Upload audio or cover image |
-| `/api/purchase` | POST | Create/reuse a pending Tide music order; authenticated buyer only |
-| `/api/webhooks/stripe` | POST | Retired webhook endpoint; returns 410 without processing events |
-| `/api/artist/me` | GET/PATCH | Current artist profile + stats |
-| `/api/artist/[slug]` | GET | Public artist profile |
-| `/api/fan/library` | GET | Fan's purchased tracks |
-| `/api/admin` | GET/POST | Admin operations |
-| `/api/leaderboard` | GET | Top tracks by plays |
-| `/api/contact` | POST | Contact form submission |
+The shared `lib/db`, API-spec/client packages and API-server are pre-existing scaffold packages, not replacement implementations of the product. In particular, the empty shared schema is **not** the product database schema and must not be pushed over it.
 
-## Database Schema
+## Product locations
 
-- `users` — Auth accounts (artist or fan role)
-- `artists` — Artist profiles with slug, referral code, earnings
-- `tracks` — Music tracks with pricing and file URLs
-- `purchases` — Completed and pending purchases
-- `referrals` — Referral tracking between artists
+- `artifacts/musica-republica/src/`: unchanged original pages, components, APIs and server libraries.
+- `artifacts/musica-republica/public/`: original branding, PWA files, knowledge base and promotional media.
+- `artifacts/musica-republica/src/lib/db/`: original Drizzle schema, connection and retained legacy migration source.
+- `artifacts/musica-republica/scripts/`: existing regression tests and operational scripts.
+- `artifacts/musica-republica/docs/`: existing product/release documentation.
+- `.migration-backup/`: retained pre-port source; not a database backup. Excluded from deployment.
+- `generated-artifacts/`: ignored local parity reports, browser captures and generated tests.
+- `.migration-backup/replit.md` and `.agents/memory/`: retained original product context and detailed approval history; use the workspace run paths above.
 
-## Environment Variables
+## Safety and business constraints
 
-- `DATABASE_URL` — PostgreSQL connection (auto-provided by Replit)
-- `NEXTAUTH_SECRET` — JWT signing secret (auto-generated)
-- `NEXTAUTH_URL` — App base URL
+- Preserve all existing IDs, accounts, artist/fan roles, recordings, payment evidence, membership entitlements and referral balances. No replacement database, destructive schema push, automatic legacy migration, new hosting, purchases or publishing.
+- The owner confirmed a recoverable platform checkpoint before the port. A code reference or copied source does not back up PostgreSQL rows or uploaded media.
+- Artists retain 90% of music sales. Tide music checkout uses admin-verified, price-matched GBP links (£5–£3,000). Legacy USD prices, payments and earnings are preserved separately, never converted by relabeling.
+- Normal artists receive one durable seven-day trial, then €10 EUR monthly membership. Founders pay £25 GBP once, without founder renewal fees. Never use the GBP founder link for EUR monthly payments.
+- Paid access requires verified payment evidence, not redirects, button clicks or submitted references alone. Preserve the original receipt-reuse protections and transaction-safe verification.
+- Historical founder recognition/numbers are not payment proof. Preserve them without asking already-paid artists to pay again.
+- Referral rules, credit conversions, reservations, refunds and recovery remain currency-aware and evidence-based. Registration alone and historical pending proposals are not spendable credit. No cash withdrawal or automatic payouts are approved.
+- The owner's approved one-time founder referral rewards are £15/£5/£2 GBP on genuinely verified £25 founder payments, not registrations or monthly renewals. Verified founder numbering remains separately capped at 1,000.
+- GBP-to-EUR internal-credit conversions require artist-confirmed ten-minute quotes disclosing the Frankfurter/ECB reference date/rate, exact debit/credit, zero added fee and downward-cent rounding. They are not executable bank FX. Preserve original-GBP recovery when reversed funding has already been spent.
+- Public audio previews must remain physically separate 30-second recordings, never full-original fallbacks. Original uploads require owner/purchase authorization.
+- Device Studio must retain explicit-timestamp local exports, audible-source/selected-segment checks and honest WebM/browser limitations. Do not add paid rendering services, cloud history or a new worker. Preserve its existing production activation gate.
+- Keep account, billing and referral views accessible according to the original gates. Do not activate new checkout providers, reminders, enforcement or paid features as part of this port.
+- Reminder/outbox scripts are retained, not an installed production schedule. An approved scheduler and delivery checks are required before promising automatic reminders.
+- Merchandise and expanded promoter tools retain their existing planned/informational status; do not represent them as launched.
+- The owner must review website parity before the separate first-iOS-release work starts. Do not implement mobile work here.
 
-## Business Logic
+## Verification
 
-- Artists keep **90%** of each sale; platform takes 10%
-- Each artist gets a unique **referral code** — shareable as `?ref=CODE` on signup
-- Referrals are tracked in the `referrals` table with `completed` status
-- Track metadata reads do not increment plays. Historical playback/page-request counts are retained and must not be presented as verified listener statistics.
-- `/artist/dashboard/pricing` lets artists explicitly reprice their tracks in GBP. Price changes invalidate prior checkout configuration.
-- `/admin/payments` configures price-matched links and verifies receipt references against Tide. `/payments` lists a buyer's own orders. Payment admin authority is checked against the database, not client-updatable token roles.
-- Never grant paid founder or song entitlements on a redirect, button click, or receipt submission alone. Confirmation is a transaction-safe admin action after checking Tide. A single receipt cannot be reused.
-- New normal artists receive one durable seven-day trial, then normal membership is €10 EUR monthly. Founding Artist membership is £25 GBP once with no founder renewal fee. Existing artists retain access until migration and feature restrictions are explicitly approved; account, billing and referral views are never behind a universal payment gate.
-- `/artist/payment` accepts optional upgrade references; database-backed admins verify them in `/admin/payments`. Status polling reflects manual verification, not an automatic Tide confirmation. There is no payment webhook or recurring billing configured. Do not assume a payment frequency or guaranteed benefits without founder approval.
-- Verified founder memberships receive separate unique numbers capped at 1,000. Preserve historical registration recognition/numbers, but never count them as payment proof; reconcile ambiguous claims without asking already-paying artists to pay again.
-- Paid originals use server-authorised media gateways; public previews are physically separate 30-second MP3 files. Never restore a full-audio preview fallback. Legacy external originals require protected re-upload before a new music checkout.
-- The owner approved one-time £15/£5/£2 GBP referral rewards on genuinely verified £25 paid-founder memberships, and explicitly confirmed quoted GBP-to-EUR internal-credit conversion. Registration alone, historical pending rows and monthly €10 renewals do not qualify. No cash withdrawals are approved; historical claims require individual evidence review.
-- Monthly EUR invoices, approved referral rewards, reservations, conversions and recovery use separate currency-aware records. Never relabel legacy GBP/USD amounts or use the GBP founder Tide link for EUR monthly billing. New installations default off; authorised workspace activation is audited separately from production publishing. External EUR cash checkout and access enforcement remain disabled.
-- Artist-confirmed ten-minute quotes disclose the Frankfurter/ECB daily reference date/rate, exact GBP debit/EUR credit, zero added fee and downward-cent rounding. Conversion is internal-credit valuation, not executable bank FX. Reversed funding unwinds wholly unspent conversions or holds all spending pending original-GBP recovery. Preserve historical evidence and founder recognition; recording a refund does not execute a bank transfer.
-- `/admin/memberships` records versioned approvals, exact-amount manual reviews and verified reversal evidence. `membership:reminders` is a durable, deduplicated reminder/outbox job, not an installed production schedule. Configure an approved hourly scheduler before promising automatic reminders; SMTP retries are at-least-once and inbox delivery is not guaranteed.
-- Membership payment references are private and cannot be reused for another membership or a music purchase. Public artist profiles exclude membership verification data.
-- Legacy payment fields are retained for historical records only. Database migrations run before production startup and in the post-merge script.
-
-## Build Notes (Next.js 15)
-
-All App Router pages use `export const dynamic = 'force-dynamic'` to prevent static generation at build time.
-
-`src/components/Providers.tsx` wraps `MiniPlayer` and `PlayerSpacer` with `dynamic({ ssr: false })` to avoid React context errors during SSR.
-
-`src/pages/_document.tsx` is a minimal stub (plain `<html>/<body>`) to satisfy the Pages Router's `_error` page generation without importing Next.js document components (`Html`, `Head`, `Main`, `NextScript`). Those components require `HtmlContext`/`StylesContext` that are only provided by the Pages Router renderer, which isn't set up during App Router hybrid builds — using plain HTML elements avoids this Next.js 14 limitation. Warning about missing subcomponents is non-fatal.
-
-## Running Locally
-
-```bash
-npm run dev       # Start dev server on port 5000
-npm run build     # Production build (exits 0)
-npm run db:migrate  # Re-run schema migration (idempotent)
-```
+See `docs/migration-parity.md` for baseline, route-by-route results, test commands and explicit limitations. No production data or production hosting was changed.

@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Musica Republica",
+  "short_name": "Musica Republica",
+  "description": "Discover independent music, support artists, and manage your Musica Republica account.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07091a",
+  "theme_color": "#07091a",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {
+      "src": "/icons/mr-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/mr-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/mr-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

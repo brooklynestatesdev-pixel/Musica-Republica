@@ -1,0 +1,379 @@
+# MUSICA REPUBLICA — UPDATE THE COMPLETE ARTIST SUBSCRIPTION, FOUNDING ARTIST PAYMENT AND REFERRAL EARNINGS SYSTEM
+
+I want you to update the existing Musica Republica website and artist dashboard to implement our new artist subscription and referral payment model.
+
+Website: https://www.musicarepublica.com
+
+**IMPORTANT: Do not rebuild the website. Preserve all existing artists, fans, accounts, uploaded songs, dashboards, referral records and functioning features.**
+
+These changes are part of the ongoing platform improvements requested by our founder, Padraig Hughes.
+
+Our artist payment system must clearly distinguish between **Normal Artists** and **Founding Artists**.
+
+## 1. NORMAL ARTISTS — 7-DAY FREE TRIAL
+
+When a new normal artist signs up for Musica Republica, they should be able to begin a **7-day free trial**.
+
+The purpose is to allow artists to experience the platform before paying for their membership.
+
+The system must:
+
+- Allow artists to create an account without immediate payment.
+- Activate their 7-day free trial.
+- Record the trial start and expiry dates.
+- Display the number of days remaining.
+- Allow access to the approved normal artist features during the trial.
+- Send a welcome and trial confirmation email.
+- Send reminders before trial expiry.
+- Notify the artist when their trial expires.
+- Prevent the same account from repeatedly restarting its trial.
+
+The dashboard should show:
+
+**Your 7-Day Free Trial Is Active**
+
+**Your Trial Ends On: [Actual Date]**
+
+**Days Remaining: [Actual Number]**
+
+**Subscribe to Continue Enjoying Musica Republica**
+
+All dates must be based on real records, not hardcoded information.
+
+## 2. NORMAL ARTISTS — MONTHLY SUBSCRIPTION AFTER THE TRIAL
+
+Once the 7-day free trial ends, a normal artist must subscribe to continue accessing the normal artist membership features.
+
+**Normal artist membership is subscription-based.**
+
+The latest requirement is for normal artists to pay **monthly** after their free trial.
+
+The system must:
+
+1. Display the approved monthly subscription price.
+2. Allow the artist to choose and pay for their subscription.
+3. Verify the successful payment.
+4. Activate the normal artist membership.
+5. Record the subscription start date.
+6. Calculate the next monthly billing date.
+7. Display the active subscription status.
+8. Maintain a complete billing history.
+9. Send payment confirmation emails.
+10. Send reminders when the next payment is due.
+
+For example, if an artist successfully pays on December 1, their next monthly payment should be due on January 1.
+
+Handle shorter months and different billing dates correctly.
+
+Do not automatically charge anyone without appropriate consent and an approved recurring-payment mechanism.
+
+If Tide does not provide the recurring payment functionality required for automatic monthly billing, implement a secure manual monthly renewal process using supported payment methods.
+
+**Important clarification:** An earlier instruction mentioned annual artist payments, but the latest specific instruction is monthly billing for normal artists. Do not introduce yearly charges or a second annual plan until this is explicitly confirmed.
+
+Do not invent a monthly subscription amount. Use the approved price stored in the existing project, or flag the missing price for confirmation before enabling live billing.
+
+## 3. FOUNDING ARTISTS — ONE-TIME £25 PAYMENT
+
+Founding Artist membership works differently.
+
+The Founding Artist membership fee is **£25, paid only once**.
+
+This means:
+
+- A Founding Artist pays £25 to obtain the approved Founding Artist membership and benefits.
+- Their Founding Artist fee is a one-time payment.
+- They must not be charged that membership fee again the next month or the following year.
+- They receive their approved Founding Artist status after successful payment verification.
+- Their Founding Artist benefits remain attached to their account according to the approved membership terms.
+
+The dashboard should display:
+
+**Founding Artist Membership — Active**
+
+**Membership Fee: £25**
+
+**Payment Type: One-Time**
+
+**Founding Artist Renewal Fee: None**
+
+Maintain the Founding 1,000 Artist programme.
+
+The Founding Artist registration counter must use genuine qualifying registrations.
+
+Ensure the system prevents duplicate memberships and duplicate charges.
+
+Do not confuse Founding Artist membership with normal artist monthly subscriptions.
+
+If the current code treats Featured Artist and Founding Artist as separate membership categories, preserve the existing distinction and report any overlapping pricing or benefits before changing them.
+
+## 4. ARTIST REFERRAL EARNINGS — VERY IMPORTANT
+
+The platform must also allow normal artists to benefit financially from referring other artists.
+
+This is an important part of the Musica Republica subscription model.
+
+We want artists to be able to refer new artists, earn approved referral commissions, and use their referral earnings to pay for their own monthly subscriptions.
+
+For example:
+
+An artist joins Musica Republica, completes their free trial and starts paying the monthly subscription.
+
+They share their referral link with other artists.
+
+When qualifying referrals register and complete the required paid membership action, the referring artist earns the applicable referral commission.
+
+The artist can then apply their available referral earnings toward future monthly subscription payments.
+
+**This system must be based on real referrals, verified qualifying payments and approved commission rules.**
+
+## 5. COMPLETE REFERRAL DASHBOARD
+
+Review and improve the existing referral dashboard.
+
+It should show:
+
+- Personal referral link.
+- Copy referral link button.
+- Total referred artists.
+- Pending referrals.
+- Qualified paid referrals.
+- Pending referral earnings.
+- Available referral earnings.
+- Referral earnings already used.
+- Referral earnings withdrawn, if withdrawals are approved and supported.
+- Referral history.
+- Referral payment status.
+- Subscription credits available.
+
+The dashboard must make it easy for artists to see how much they have earned and how much they can use toward their subscription.
+
+Do not display imaginary referrals or earnings.
+
+## 6. USING REFERRAL EARNINGS TO PAY MONTHLY SUBSCRIPTIONS
+
+This is one of the most important new features.
+
+Artists should be able to use approved, available referral earnings to reduce or cover their monthly subscription payment.
+
+Create a secure internal subscription-credit system.
+
+For example:
+
+If the monthly subscription fee is £10 and an artist has £15 in available, approved referral credits:
+
+- £10 can be used to cover that month's subscription.
+- The artist's subscription is extended for the next billing period.
+- The remaining £5 stays available in their account.
+
+If the artist only has £6 in approved referral credits:
+
+- The system can apply £6 toward the £10 subscription.
+- The artist pays the remaining £4 through the supported payment method.
+- Their subscription activates or renews only after the required payment is verified.
+
+**These figures are illustrations only. Do not set the actual monthly fee to £10 unless that price is approved.**
+
+Important requirements:
+
+- Only confirmed, eligible referral earnings can be used.
+- Pending commissions cannot be spent.
+- Prevent the same credit being used twice.
+- Maintain a complete transaction ledger.
+- Record every credit allocation and subscription payment.
+- Prevent negative balances.
+- Handle reversed payments and referral refunds correctly.
+- Do not fabricate Tide transactions when an artist's subscription is covered by internal credits.
+- Obtain approval for the accounting treatment of referral earnings and subscription credits.
+
+Where the business intends to pay real cash commissions to artists, keep that separate from internal subscription credits and implement payouts only through an approved, compliant payment mechanism.
+
+## 7. REFERRAL COMMISSION STRUCTURE
+
+We previously discussed referral commissions involving:
+
+- Level 1: £15
+- Level 2: £5
+- Level 3: £2
+
+Inspect whether this structure already exists in the current project.
+
+Do not invent a new referral commission system or automatically activate these amounts without confirming the approved programme rules.
+
+The commission system must define:
+
+- Which referred purchases qualify.
+- Whether a referral reward is earned once or on recurring subscription payments.
+- Whether free-trial registrations qualify for any reward.
+- When commissions become available.
+- How refunds affect commissions.
+- How fraud and self-referrals are prevented.
+- Whether artists may withdraw earnings or only apply them to subscriptions.
+
+Build the necessary database and dashboard support without promising or paying unapproved commissions.
+
+## 8. UPDATE ALL ARTIST DASHBOARDS
+
+The artist dashboard must clearly show the correct membership information.
+
+For normal artists:
+
+**Membership: Normal Artist**
+
+**Trial Status: Active / Expired**
+
+**Subscription: Monthly**
+
+**Next Payment Date: [Actual Date]**
+
+**Referral Earnings: £[Verified Amount]**
+
+**Available Subscription Credits: £[Verified Amount]**
+
+**Manage Subscription**
+
+For Founding Artists:
+
+**Membership: Founding Artist**
+
+**Membership Payment: One-Time £25**
+
+**Membership Status: Active**
+
+**Approved Founding Artist Benefits**
+
+**No Founding Artist Renewal Fee**
+
+Do not show misleading monthly or annual Founding Artist renewal charges.
+
+Preserve existing account information and uploaded music when a payment is missed. Restrict access only according to the approved subscription terms.
+
+## 9. TIDE PAYMENT INTEGRATION
+
+We intend to use Tide for our payment system.
+
+Update the payment architecture to support the following distinct payment journeys:
+
+**Normal Artist**
+
+7-day free trial → Monthly subscription payment → Active membership → Monthly renewal.
+
+**Founding Artist**
+
+Registration → One-time £25 payment → Verified payment → Founding Artist membership activated.
+
+**Referral Earnings**
+
+Qualifying referral → Commission recorded → Commission approved → Available subscription credit → Credit applied to monthly membership.
+
+Review Tide's actual supported integration methods.
+
+Implement secure verification of payments, refunds, failed payments, receipts and transaction history.
+
+Do not assume Tide provides automated subscriptions, webhooks, marketplace settlement or artist payouts without confirming the relevant capabilities.
+
+Before enabling payment options inside the existing mobile applications, ensure the implementation meets the applicable Apple App Store and Google Play requirements for digital memberships.
+
+## 10. AUTOMATIC NOTIFICATIONS
+
+Implement appropriate email and dashboard notifications for:
+
+- Artist account creation.
+- Free-trial activation.
+- Free trial ending soon.
+- Free-trial expiry.
+- Monthly subscription activation.
+- Monthly renewal reminders.
+- Successful subscription renewals.
+- Failed subscription payments.
+- Founding Artist membership activation.
+- New qualifying referrals.
+- Referral commissions becoming available.
+- Referral credits being applied to subscriptions.
+- Subscription payments covered by referral credits.
+
+Use actual account details and transaction records.
+
+## 11. EXISTING USERS AND DATABASE SAFETY
+
+We already have artists on Musica Republica.
+
+Do not reset existing accounts.
+
+Do not delete artist profiles, songs, referrals or earnings records.
+
+Do not automatically charge existing artists.
+
+Audit the current database and prepare a safe membership migration.
+
+Protect existing Founding Artist memberships from accidental new charges.
+
+Any change to how existing subscribers are billed must be approved before activation.
+
+## 12. APP STORE DEVELOPMENT STATUS FOR PADRAIG
+
+Both the Android and iOS apps have previously been developed and published.
+
+Do not investigate whether they were published or report that they were never developed.
+
+The Google Play Store application has reflected the website changes automatically.
+
+The Apple App Store application requires an updated deployment because of the recent payment integration changes, artist subscription changes and changes to the website infrastructure.
+
+We need to prepare and redeploy the existing iOS application.
+
+This is an update to an existing published app, not the development of a new app.
+
+Include this explanation in the founder's development report.
+
+## 13. TEST EVERYTHING
+
+After implementation, test:
+
+1. New normal artist registration.
+2. Activation of the 7-day free trial.
+3. Trial countdown and expiry.
+4. Monthly subscription payment.
+5. Monthly renewal.
+6. Failed payments.
+7. Founding Artist one-time payment.
+8. Prevention of repeat Founding Artist charges.
+9. Referral link generation.
+10. Referral attribution.
+11. Qualifying paid referrals.
+12. Commission calculations.
+13. Subscription-credit balances.
+14. Applying referral credits to monthly payments.
+15. Partial payments using credits.
+16. Prevention of duplicate credit usage.
+17. Email notifications.
+18. Existing account preservation.
+19. Artist dashboards.
+20. Mobile responsiveness.
+
+Use safe test accounts and supported non-production payment testing.
+
+Do not claim a payment flow works unless it has been successfully verified.
+
+## 14. PREPARE THE FINAL REPORT FOR PADRAIG HUGHES
+
+After the approved changes are implemented, prepare a professional development report.
+
+Explain:
+
+- The new normal artist 7-day free trial.
+- How normal artist monthly subscriptions work.
+- How Founding Artist one-time payments work.
+- How artists earn referral commissions.
+- How artists can apply referral earnings to subscription payments.
+- What Tide payment functionality is complete.
+- What Tide functionality still requires approval or integration.
+- What was actually implemented and tested.
+- What remains outstanding.
+- The existing Google Play Store update.
+- Why the Apple App Store needs redeployment.
+- Any missing prices, commercial decisions or legal approvals.
+
+Provide a list of changes made, tests passed, tests failed and remaining tasks.
+
+**Final instruction: Implement the approved features carefully, preserve the existing website, and give me a factual completion report that I can present to Padraig during our meeting.**

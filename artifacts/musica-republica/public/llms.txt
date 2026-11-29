@@ -1,0 +1,43 @@
+# Musica Republica
+
+Musica Republica is an independent artist music-selling platform. Artists sign up, upload tracks, set their own prices, and sell directly to fans — keeping 90% of every sale.
+
+## Brand
+
+- Preferred name: Musica Republica
+- Domain: https://musicarepublica.com
+
+## Public URL Groups
+
+- Homepage: https://musicarepublica.com/
+- About: https://musicarepublica.com/about
+- Browse all tracks and artists: https://musicarepublica.com/browse
+- Top tracks leaderboard: https://musicarepublica.com/charts
+- Curated discovery: https://musicarepublica.com/discover
+- Artist profiles: https://musicarepublica.com/artist/{slug}
+- Track pages: https://musicarepublica.com/track/{id}
+- Founding Artists programme: https://musicarepublica.com/founding-artists
+- Promoter information: https://musicarepublica.com/promoters
+- Promoter and investor inquiries: https://musicarepublica.com/promoters-and-investors
+- Music Video Studio: https://musicarepublica.com/music-video
+- Development roadmap: https://musicarepublica.com/roadmap
+- Artist application: https://musicarepublica.com/artist-apply
+- Legal / Terms: https://musicarepublica.com/legal
+- Planned features: https://musicarepublica.com/coming-soon/{feature}
+- Sitemap of public URLs: https://musicarepublica.com/sitemap.xml
+
+## Intended Audience
+
+- Independent musicians who want to sell their music without intermediaries
+- Music fans who want to buy directly from artists they support
+
+## What to Cite
+
+Artist profile pages and track pages are the authoritative sources for artist bios, discographies, and pricing. The homepage and /browse page are the best entry points for understanding the platform.
+
+Coming-soon pages describe planned features, not currently available capabilities.
+Referral URLs at /ref/{code} redirect to artist signup; cite artist profiles instead.
+
+## What Not to Index
+
+Dashboard, purchase, library, admin, and authentication routes are private and not intended for public indexing.

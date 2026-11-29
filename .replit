@@ -1,6 +1,23 @@
-modules = ["nodejs-20", "python-3.11", "postgresql-16"]
+modules = ["nodejs-24", "postgresql-16"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
 [agent]
+stack = "PNPM_WORKSPACE"
 expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 120000
 
 [userenv]
 
@@ -8,53 +25,12 @@ expertMode = true
 NEXTAUTH_SECRET = "93c0226bf57a38492d7bf9f89955add14e435b32a5e137ab1c0eb630ff506663"
 NODE_ENV = "development"
 
-[userenv.development]
-NEXTAUTH_URL = "https://c01b8466-dbb6-4a42-b1fa-150d462a6ea4-00-2m9gbsp4tfwud.riker.replit.dev"
-
 [userenv.production]
 NEXTAUTH_URL = "https://musica-republica.replit.app"
 
-[workflows]
-runButton = "Project"
-
-[[workflows.workflow]]
-name = "Project"
-mode = "parallel"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Start application"
-
-[[workflows.workflow]]
-name = "Start application"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "npm run dev"
-waitForPort = 5000
-
-[workflows.workflow.metadata]
-outputType = "webview"
-
-[[ports]]
-localPort = 5000
-externalPort = 80
-
-[[ports]]
-localPort = 5001
-externalPort = 3001
-
-[deployment]
-deploymentTarget = "autoscale"
-run = ["npm", "run", "start"]
-build = ["npm", "run", "build"]
+[userenv.development]
+NEXTAUTH_URL = "https://c01b8466-dbb6-4a42-b1fa-150d462a6ea4-00-2m9gbsp4tfwud.riker.replit.dev"
 
 [nix]
 channel = "stable-25_05"
 packages = ["ffmpeg"]
-
-[postMerge]
-path = "scripts/post-merge.sh"
-timeoutMs = 300000

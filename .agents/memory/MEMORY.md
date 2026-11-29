@@ -7,3 +7,4 @@
 - [Founding Artist messaging](founder-messaging.md) — owner confirmed 150 paid founders; report separately from account verification and remove “optional” from founder membership copy.
 - [Video Studio constraints](studio-scope.md) — owner chose device-based creation without new paid services; WebM/no cloud history accepted; preserve billing and require verified exports before release.
 - [Checkpoint recovery](checkpoint-recovery.md) — a clean checkout after recovery does not prove earlier task changes survived; verify files and rerun checks.
+- [Next.js migration verification](next-baseline-cwd.md) — use the correct working directory; isolate export acceptance from dev-server restarts after broad route sweeps.

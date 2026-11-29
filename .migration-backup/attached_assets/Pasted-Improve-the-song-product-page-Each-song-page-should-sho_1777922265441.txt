@@ -1,0 +1,47 @@
+Improve the song/product page.
+Each song page should show:
+cover art
+song title
+artist name
+genre
+description
+audio preview
+price
+buy button
+artist profile link
+Fix the purchase flow.
+Logged-in fans should be able to buy music smoothly. Add cart and checkout flow, and prepare Stripe integration properly. After purchase, the song should be added to the fan’s library/download area.
+
+Add fan dashboard/library.
+Fans should be able to see purchased music, stream/access purchased tracks, and download if downloads are enabled.
+
+Improve referral system.
+Each artist should have a unique referral link. The system should track referred artists, signups, uploads, and future sales activity.
+
+Improve admin dashboard.
+Admin should be able to view:
+
+artists
+fans
+uploaded songs/products
+sales/orders
+referrals
+featured artists/tracks
+reported or pending content
+Add Promoters/Partners page.
+Create a page for promoters, brands, and partners to discover top artists and contact the platform. Include featured artists, top tracks, and a contact form.
+
+Add Leaderboard/Charts page.
+Show top-selling artists, latest trending songs, and featured artists. Keep it simple for MVP.
+
+Improve legal pages.
+Update the Artist Agreement to 80/20. Keep the statement that artists retain ownership of their music and the platform only takes commission from sales. Remove or soften anything that may sound like final legal advice.
+
+Do not add crypto/token features now.
+Only mention future ownership or participation as a long-term idea, subject to legal structure and compliance.
+
+Make the design more premium.
+Keep the dark modern music style, but improve spacing, CTA buttons, cards, mobile responsiveness, and trust elements.
+
+The goal is to make the MVP feel like a real working platform: artists upload, fans buy, artists earn, platform takes commission, referrals help growth, and promoters can discover talent. After making these changes, test the full user journey:
+artist signs up → uploads music → music appears in browse page → fan signs up → fan buys music → music appears in fan library → admin can see the sale.

@@ -1,0 +1,1068 @@
+# MUSICA REPUBLICA — COMPLETE WEBSITE AUDIT, DEVELOPMENT FIXES AND LAUNCH READINESS
+
+I want you to act as a highly experienced senior full-stack developer, software architect, UI/UX designer, database engineer, payment integration specialist, cybersecurity engineer and quality assurance tester.
+
+We have received a new set of development instructions from the founder of Musica Republica, Padraig Hughes, dated 22 November 2026.
+
+I want you to carefully inspect the existing Musica Republica project and IMPLEMENT the corrections and improvements that can safely be completed now.
+
+**This is not a request to rebuild the website from scratch.**
+
+The website is already live, and we have artists and fans using it.
+
+Our website is:
+
+**https://www.musicarepublica.com**
+
+The existing Replit deployment may also be accessible through:
+
+https://musica-republica.replit.app
+
+Your objective is to make Musica Republica more professional, trustworthy, functional, secure and ready for increased artist and fan registrations.
+
+Do not remove working features, delete existing user information, damage the current design or interfere with functioning integrations.
+
+Most importantly, after completing the work, prepare a detailed but easy-to-understand report showing everything that has been fixed, improved, tested and anything still requiring approval.
+
+The founder and I will be having a meeting to review the progress.
+
+I need to demonstrate actual development work, not just plans or promises.
+
+---
+
+# PHASE 1 — FIRST AUDIT THE EXISTING WEBSITE
+
+Before making any significant changes, inspect the entire project.
+
+Review:
+
+- Frontend code
+- Backend code
+- Database connections
+- Supabase integration
+- Cloudflare R2 integration
+- Cloudinary integration
+- Email and notification services
+- Tide payment integration
+- Artist registration
+- Fan registration
+- Founding Artist registration
+- Authentication
+- Artist dashboard
+- Fan dashboard
+- Music uploads
+- Music playback
+- Referral functionality
+- Website navigation
+- Mobile responsiveness
+- Existing AI assistant
+- Progressive Web App functionality
+- Existing Android and iOS development files, if any
+
+First determine what is already implemented, what genuinely works, what is incomplete and what is broken.
+
+Create a development checkpoint or backup before making changes.
+
+Do not replace functioning code unnecessarily.
+
+When the audit is complete, proceed with safe repairs and improvements.
+
+Do not make changes to production payment rules, account ownership, confidential data or legally sensitive functionality without the necessary approval.
+
+---
+
+# PRIORITY 1 — WEBSITE ERRORS AND IMMEDIATE CORRECTIONS
+
+Perform a complete page-by-page review of Musica Republica.
+
+Inspect:
+
+1. Homepage
+2. About Us
+3. Artist Registration
+4. Fan Registration
+5. Founding Artists
+6. Artist Dashboard
+7. Fan Dashboard
+8. Browse Music
+9. Discover Music
+10. Artist Profiles
+11. Featured Artists
+12. AI Music
+13. AI Song Contest
+14. Referral Dashboard
+15. Promoters & Investors
+16. Payments
+17. Contact and Support
+18. Roadmap
+19. Privacy Policy
+20. Terms and Conditions
+21. Every other page currently available
+
+Check for:
+
+- Broken buttons
+- Broken links
+- Empty sections
+- Incorrect page redirects
+- Missing information
+- Incomplete features
+- Broken navigation
+- Layout problems
+- Cropped content
+- Mobile responsiveness
+- Console errors
+- Backend errors
+- Forms that do not submit
+- Forms that do not save information
+- Database errors
+- Invalid payment links
+- Incorrect messages
+
+Fix confirmed technical and visual problems without unnecessarily changing the existing design.
+
+Make the website equally professional on desktop, tablet and mobile.
+
+## Founder Name Correction
+
+The public founder name should be checked for consistency.
+
+Use:
+
+**Padraig Hughes**
+
+where confirmed as the approved public name.
+
+The document also uses Patrick Hughes as the sender's name, so flag this naming difference for confirmation rather than guessing or changing legal account information.
+
+---
+
+# PRIORITY 2 — REMOVE FALSE STATISTICS AND DEMO ACTIVITY
+
+This is extremely important for public trust.
+
+Audit all displayed:
+
+- Artist registration numbers
+- Fan registration numbers
+- Founding Artist counters
+- Music plays
+- Downloads
+- Music purchases
+- Testimonials
+- Reviews
+- Recent activity
+- Referral earnings
+- Platform milestones
+- Revenue statistics
+
+Every statistic displayed as real must come from actual records.
+
+Do not generate imaginary artists, fans, purchases, testimonials or registration numbers.
+
+If any data is only for demonstration:
+
+- Clearly label it as Demo, or
+- Remove it from public pages.
+
+Use genuine database information for counters.
+
+Make sure the Founding Artist counter accurately reflects verified qualifying registrations.
+
+Do not create artificial scarcity or claim that places are almost filled unless the actual records support that claim.
+
+---
+
+# PRIORITY 3 — FOUNDING 1,000 ARTIST CAMPAIGN
+
+We want to make the Founding Artist Programme one of the strongest opportunities on the platform.
+
+Use the campaign headline:
+
+**"The First 1,000 Will Help Shape the Future of Independent Music."**
+
+## Founding Artist Membership
+
+The agreed membership price is:
+
+**£25**
+
+This covers Founding Artist membership and the benefits associated with it.
+
+Regular artist registration must remain free.
+
+The platform should clearly explain the difference between:
+
+**Regular Artist — Free**
+
+And:
+
+**Founding Artist Membership — £25**
+
+Do not change the membership pricing without authorisation.
+
+Verify whether the £25 is a one-time or recurring fee before configuring any recurring billing.
+
+## Proposed Founding Artist Benefits
+
+Create a professional section explaining the proposed benefits:
+
+1. Permanent Founding Artist recognition.
+2. Special Founding Artist designation or badge.
+3. Early access to selected platform tools.
+4. Preferential promotional opportunities.
+5. Opportunities to participate in launch showcases.
+6. Opportunities to provide feedback and help shape future features.
+7. Greater visibility within the Founding Artist community, subject to agreed terms.
+
+These benefits must be presented accurately.
+
+Do not guarantee exposure, income, equity, tokens, ownership or future financial returns.
+
+Benefits that have not been approved should remain drafts or be clearly marked as proposed.
+
+## Founding Artist Registration
+
+Audit and improve the existing application process.
+
+A regular artist should be able to register for free and access their artist dashboard.
+
+The dashboard should clearly present an option such as:
+
+**Become a Founding Artist**
+
+When selected:
+
+- Display Founding Artist benefits.
+- Display the £25 membership price.
+- Show the approved membership terms.
+- Allow an eligible artist to proceed to payment.
+- Verify successful payment.
+- Activate membership only after confirmation.
+- Display the Founding Artist status.
+- Update the genuine membership counter.
+- Send confirmation emails.
+
+Do not create duplicate artist accounts when an existing artist upgrades.
+
+Preserve the first 1,000 qualifying artist concept.
+
+Add appropriate protection against duplicate or fraudulent registrations.
+
+---
+
+# PRIORITY 4 — TIDE PAYMENT INTEGRATION
+
+We are now working with Tide for payments.
+
+The founder has indicated that the Tide payment facility is working from his side.
+
+However, I need you to verify exactly what is connected to Musica Republica.
+
+Do not assume that a Tide checkout link means the entire payment system is integrated.
+
+## Requirements
+
+Investigate:
+
+1. Tide checkout functionality.
+2. Payment links.
+3. Payment initiation.
+4. Successful payment confirmation.
+5. Failed payments.
+6. Payment cancellation.
+7. Payment receipts.
+8. Membership activation after payment.
+9. Transaction records.
+10. Payment reconciliation.
+11. Refund processes.
+12. Chargeback handling.
+13. Administrative payment reporting.
+
+For the £25 Founding Artist membership, implement the supported payment flow only after confirming that Tide permits our business model and provides the integration capabilities required.
+
+If a verified automated confirmation mechanism is available, use it securely.
+
+If payment confirmation must be handled manually, clearly identify that limitation and create an appropriate administrative verification process.
+
+Never activate paid membership simply because a user visits a success page.
+
+Never mark a transaction as paid without reliable payment confirmation.
+
+## Artist Music Payments
+
+Musica Republica also allows artists to offer music to fans.
+
+We need to determine whether Tide can support this marketplace model.
+
+Review the requirements for:
+
+- Fans purchasing music
+- Recording purchases
+- Confirming successful payments
+- Unlocking purchased music
+- Calculating artist earnings
+- Maintaining transaction history
+- Artist withdrawals and payouts
+
+Do not advertise automated artist payouts unless a compliant and functional payout system is actually available.
+
+Produce a payment flow diagram showing what is automated and what requires manual administration.
+
+Do not remove the existing payment integration until the replacement has been verified.
+
+---
+
+# PRIORITY 5 — ARTIST REGISTRATION AND AUTHENTICATION
+
+Test the complete artist registration process.
+
+Artists must be able to:
+
+- Create accounts.
+- Verify their email addresses.
+- Log in securely.
+- Log out.
+- Reset forgotten passwords.
+- Edit their profiles.
+- Upload profile images.
+- Upload banner images.
+- Save their biography.
+- Select genres.
+- Add their location.
+- Manage social links.
+- Manage music uploads.
+- Access the artist dashboard.
+
+Review the existing social sign-in functionality.
+
+Investigate:
+
+- Google sign-in
+- Apple sign-in
+- Facebook sign-in
+
+If any integration requires external account configuration, provider approval or additional setup, report the requirement clearly.
+
+Do not claim social login is working unless it has been tested.
+
+## Onboarding Improvements
+
+Create a simple and professional onboarding experience.
+
+After registration:
+
+- Direct the artist to their dashboard.
+- Encourage profile completion.
+- Explain available features.
+- Explain how to upload music.
+- Explain how to add social links.
+- Explain how Founding Artist membership works.
+- Show important notifications.
+
+Ensure the process works on mobile devices.
+
+---
+
+# PRIORITY 6 — ARTIST PROFILE AND SOCIAL MEDIA CONNECTIONS
+
+Musica Republica should become the artist's digital headquarters.
+
+Our main slogan is:
+
+**"Connect Your Entire Music World In One Place."**
+
+Artist profiles must allow artists to add and manage:
+
+- Artist name
+- Biography
+- Genre
+- Location
+- Profile photograph
+- Banner photograph
+- Website
+- YouTube
+- Facebook
+- Instagram
+- TikTok
+- Spotify
+- Apple Music
+- SoundCloud
+- Bandcamp
+- X / Twitter
+- Patreon
+- Discord
+
+Additional supported links can include:
+
+- Twitch
+- Mixcloud
+- Beatport
+- ReverbNation
+
+Artists should be able to edit or remove links easily.
+
+Display appropriate clickable icons on public profiles.
+
+Validate URLs and prevent unsafe or malicious links.
+
+Every artist should have a professional public profile that can be shared.
+
+---
+
+# PRIORITY 7 — MUSIC UPLOAD AND PLAYBACK
+
+This is one of our most important core features.
+
+Audit the complete music-upload process.
+
+Verify that:
+
+- Artists can upload MP3 files.
+- Audio files are stored correctly.
+- Cloudflare R2 serves the audio correctly.
+- Music metadata is saved properly.
+- Track ownership is linked to the correct artist.
+- Album artwork displays.
+- Uploaded tracks appear on the artist's profile.
+- Uploaded tracks appear in Browse Music.
+- Uploaded tracks appear in Discover Music.
+- Audio plays correctly on supported devices.
+
+## Fix the Audio Preview Problem
+
+We have previously experienced an issue where the music preview player displays 0:00 without playing sound.
+
+Investigate whether this issue still exists.
+
+If confirmed, fix it.
+
+Check:
+
+- Audio upload paths
+- Stored file paths
+- Audio URLs
+- Player requests
+- Browser compatibility
+- Storage permissions
+- Audio encoding
+- Preview generation
+- Loading errors
+
+The expected experience for real artist music is:
+
+- Fans can listen to an authorised 30–45-second preview before purchasing.
+- The preview timer works.
+- The playback progress bar moves correctly.
+- Preview playback stops at its allowed limit.
+- Full paid tracks remain protected until payment is verified.
+
+After a successful purchase, the buyer should receive access to the purchased track according to the platform's approved licensing and access rules.
+
+Do not use simple frontend timers as the only protection for paid music.
+
+---
+
+# PRIORITY 8 — MUSIC DISCOVERY AND REAL ARTIST CONTENT
+
+Review Browse Music and Discover Music.
+
+The platform should prioritise real artists who have uploaded music.
+
+Real artist music must appear prominently before demonstration content.
+
+We previously requested limiting demo tracks to five.
+
+Verify the existing demo catalogue.
+
+If it contains excessive placeholder songs, remove or hide the unnecessary demo content.
+
+Keep no more than five approved demo tracks where they are still useful.
+
+Every remaining demo track must be clearly labelled:
+
+**DEMO MUSIC**
+
+Demo music may play for free where the platform has the necessary rights.
+
+Real artist music should follow the approved preview and purchase model.
+
+## Discovery Filters
+
+Implement or improve music discovery by:
+
+- Genre
+- Country
+- Location
+- Artist type
+- Independent artist
+- AI-assisted artist
+- New releases
+
+Investigate approved music embeds from:
+
+- YouTube
+- SoundCloud
+- Bandcamp
+- Spotify
+- Audius
+
+Use official embedding methods and respect the terms and music rights of each provider.
+
+Never download, copy or rehost another artist's recording without authorisation.
+
+## Featured Artists
+
+Create or improve transparent criteria for selecting featured artists.
+
+Do not imply that artists are guaranteed promotional placement unless that benefit has actually been approved.
+
+---
+
+# PRIORITY 9 — FAN FOLLOW AND ARTIST SHARING
+
+Review the existing fan-follow system.
+
+Fans should be able to:
+
+- Follow an artist.
+- Unfollow an artist.
+- Save favourite artists.
+- View artists they follow.
+- Receive relevant notifications.
+
+Artist dashboards should show actual follower counts.
+
+All follower relationships must be stored correctly in the database.
+
+Fans should also be able to share artist profiles through supported options such as:
+
+- WhatsApp
+- Facebook
+- Instagram
+- X
+- TikTok
+- Telegram
+- Email
+- Native device sharing
+
+Use actual supported sharing mechanisms rather than claiming direct integrations that do not exist.
+
+Artist profile links must work when shared externally.
+
+---
+
+# PRIORITY 10 — REFERRAL SYSTEM AUDIT
+
+The artist referral system has been an important part of our platform development.
+
+Review the existing referral functionality.
+
+We previously discussed:
+
+- Level 1: £15
+- Level 2: £5
+- Level 3: £2
+
+However, these values must be treated as existing project requirements requiring confirmation, not automatically activated financial obligations.
+
+The founder's latest instructions place artist referrals among features that may require phased development.
+
+Therefore:
+
+1. Inspect what has already been built.
+2. Determine whether referral links work.
+3. Determine whether referred registrations are stored.
+4. Verify direct referral counts.
+5. Verify total referral counts.
+6. Check the existing referral dashboard.
+7. Review referral notifications.
+8. Review commission records.
+9. Check the relationship with paid Founding Artist memberships.
+10. Identify the commercial approval required before enabling monetary rewards.
+
+Previously, an artist could share a referral link, another artist could register, but the referring artist's dashboard failed to record the registration.
+
+Determine whether this problem still exists.
+
+Fix confirmed attribution and reporting bugs.
+
+Do not automatically issue commission payments until eligibility, payment triggers, funding and payout compliance have been approved.
+
+---
+
+# PRIORITY 11 — PROMOTERS, VENUES AND GLOBAL ARTIST CONNECTIONS
+
+One of Musica Republica's biggest strengths should be helping local artists find opportunities beyond their existing social media audiences.
+
+The platform should help musicians connect with:
+
+- Fans
+- Other artists
+- Promoters
+- Venues
+- Event organisers
+- Music industry professionals
+
+Review the existing Promoters & Investors page.
+
+Do not rebuild it unnecessarily.
+
+Explore a simple functional first version of:
+
+- Searchable artist profiles
+- Country search
+- City and location filters
+- Genre filters
+- Artist-to-promoter enquiries
+- Venue discovery
+- Artist social sharing
+- Event information
+
+Build only features that can be supported reliably.
+
+Provide appropriate contact permissions and privacy protections.
+
+Do not expose private artist contact details without permission.
+
+Avoid developing a huge empty directory with non-functioning features.
+
+---
+
+# PRIORITY 12 — GDPR, PRIVACY AND MUSIC RIGHTS
+
+This is essential.
+
+Review the entire platform for privacy, security and music-rights requirements.
+
+Check:
+
+1. Privacy Policy.
+2. Terms of Use.
+3. Cookie consent where required.
+4. Marketing email consent.
+5. Unsubscribe functionality.
+6. Artist upload agreements.
+7. Music licensing permissions.
+8. Copyright infringement reporting.
+9. Copyright takedown procedure.
+10. User-data retention controls.
+11. Account deletion.
+12. User-data deletion.
+13. Minimum age and eligibility rules.
+14. Third-party service disclosures.
+15. User authentication security.
+16. Database permissions.
+17. Upload permissions.
+18. API security.
+19. Hosting and storage locations.
+20. Third-party processor information.
+
+Review the existing integrations and identify what personal data they handle.
+
+Do not create misleading legal documents that claim the platform is compliant without verification.
+
+Implement safe technical controls and draft missing policy information for founder and specialist legal review.
+
+Clearly identify every outstanding legal approval.
+
+---
+
+# PRIORITY 13 — PUBLIC DEVELOPMENT ROADMAP
+
+Create or update the existing Roadmap page.
+
+Every important platform feature should have one of these statuses:
+
+1. Live and Tested
+2. Beta / Limited Availability
+3. In Development
+4. Planned / Coming Soon
+
+Include:
+
+- Artist profiles
+- Artist registration
+- Music uploads
+- Music previews
+- Music purchases
+- Streaming embeds
+- Fan subscriptions
+- Artist referral programme
+- Merchandise
+- Promoter tools
+- Payments
+- Artist withdrawals
+- Google login
+- Apple login
+- Facebook login
+- Android application
+- iOS application
+- AI collaboration tools
+- Music Video Studio
+
+Use only verified development statuses.
+
+Do not describe any feature as live unless it actually works.
+
+Use the approved project slogan:
+
+**"Not Just a Platform — A Music Republic."**
+
+Also maintain our existing primary message:
+
+**"Connect Your Entire Music World In One Place."**
+
+---
+
+# PRIORITY 14 — FAN MEMBERSHIPS AND MERCHANDISE
+
+Prepare a phased development plan for:
+
+- Fan memberships
+- Voluntary fan contributions
+- Artist updates
+- VIP fan benefits
+- Merchandise sales
+- Artist showcases
+- Music competitions
+
+For merchandise, investigate WooCommerce or a comparable print-on-demand solution.
+
+Clarify:
+
+- Merchant of record
+- Payment processing
+- Product fulfilment
+- Shipping
+- Transaction fees
+- Returns
+- Refunds
+- Customer support
+
+Do not activate paid merchandise or fan memberships before commercial approval.
+
+For now, focus on preparing the technical plan and appropriate Coming Soon information.
+
+---
+
+# PRIORITY 15 — MUSIC VIDEO STUDIO
+
+The founder is exploring a possible future partnership with an external music-video production company.
+
+This may eventually include AI-assisted music-video creation.
+
+For now, create or reserve a professional section titled:
+
+**Music Video Studio — Partnership in Development**
+
+Explain that this is a future platform opportunity.
+
+Do not name any company as an official partner.
+
+Do not claim that partnerships, discounts or production services have already been agreed.
+
+Prepare the structure so that a future integration could support:
+
+- Approved production partner links
+- Referral processes
+- External production services
+- Embedded video workflows
+
+The section should remain clearly marked as in development.
+
+---
+
+# PRIORITY 16 — ANDROID AND iOS APP DEVELOPMENT AUDIT
+
+This is a major concern raised by the founder.
+
+He wants a clear explanation of what was originally agreed and paid for regarding Android and iOS mobile applications.
+
+Inspect the current Replit project and determine:
+
+1. Does a genuine Android application project exist?
+2. Does a genuine iOS application project exist?
+3. Is the current system only a responsive website?
+4. Is it currently an installable Progressive Web App?
+5. Are there Android build files?
+6. Are there iOS build files?
+7. Have release builds been generated?
+8. Has TestFlight testing been configured?
+9. Has Google Play internal testing been configured?
+10. Have the applications been submitted to either store?
+11. What is needed to complete each application?
+
+Do not treat a PWA or a home-screen shortcut as proof that a native application has been developed or published.
+
+Inspect existing source files and project records.
+
+If the original quotation, payment invoices or agreements are not stored in the project, state that they must be supplied separately.
+
+Do not invent the original agreement or claim that payment covered something without documentary evidence.
+
+Prepare a report outlining:
+
+- Completed mobile work
+- Outstanding mobile work
+- Developer-account requirements
+- Technical requirements
+- App testing requirements
+- Publication requirements
+- Realistic development estimates
+
+Any additional work outside the original scope must be identified for approval.
+
+---
+
+# PRIORITY 17 — WEBSITE PROFESSIONALISM AND TRUST
+
+Musica Republica should feel like a genuine international music platform.
+
+Keep the professional brand positioning:
+
+**The Artist's Digital Headquarters**
+
+**One Profile. One Login. One Public Page. Everything Connected.**
+
+**Connect Your Entire Music World In One Place.**
+
+**Not Just a Platform — A Music Republic.**
+
+Ensure these messages appear naturally where relevant without overwhelming the design.
+
+Improve the credibility and usability of:
+
+- Homepage
+- About Us
+- Artist profiles
+- Founding Artist landing page
+- Promoters & Investors page
+- Artist onboarding
+- Support information
+
+Do not use fake testimonials.
+
+Do not display invented awards, endorsements, user counts or success stories.
+
+Do not make unapproved claims about artist ownership or guaranteed earnings.
+
+Make the platform look professional through genuine content and working features.
+
+---
+
+# PRIORITY 18 — TESTING AND QUALITY ASSURANCE
+
+After implementing the approved fixes, test the complete website.
+
+Create a structured testing checklist.
+
+Use safe test accounts rather than real customer accounts.
+
+Test:
+
+- Artist registration
+- Fan registration
+- Email verification
+- Login
+- Password reset
+- Profile editing
+- Image upload
+- Music upload
+- Music preview
+- Music playback
+- Music purchase flow
+- Founding Artist upgrade
+- Payment verification
+- Email confirmation
+- Fan follow
+- Fan unfollow
+- Artist sharing
+- Referral attribution
+- Mobile responsiveness
+- Desktop responsiveness
+- Navigation
+- AI assistant
+- PWA installation
+- Account deletion
+- Privacy and consent controls
+
+Never use real customer payment methods for testing without authorisation.
+
+Do not perform uncontrolled live payment transactions.
+
+Ensure existing artist accounts, songs, registrations and stored information remain intact.
+
+Retest important existing functionality after changes.
+
+Only publish changes when they have passed appropriate testing.
+
+---
+
+# PRIORITY 19 — CREATE A COMPLETE DEVELOPMENT STATUS REPORT
+
+This is extremely important because I will be reviewing the platform with Padraig Hughes.
+
+After completing the work, prepare a detailed report titled:
+
+**MUSICA REPUBLICA — DEVELOPMENT PROGRESS & LAUNCH READINESS REPORT**
+
+Include the following sections.
+
+## A. Completed Improvements
+
+List everything that has actually been implemented.
+
+For each item provide:
+
+- Feature name
+- Problem discovered
+- Fix implemented
+- Files or components changed
+- Testing performed
+- Current status
+
+Do not list attempted or unfinished work as completed.
+
+## B. Existing Features That Were Already Working
+
+Identify features that did not require changes.
+
+Explain how their functionality was verified.
+
+## C. Outstanding Work
+
+List everything still incomplete.
+
+Explain:
+
+- What remains
+- Why it remains
+- Dependencies
+- Technical limitations
+- Required external approvals
+
+## D. Mobile App Status
+
+Explain what genuinely exists for Android and iOS.
+
+Clearly distinguish:
+
+- Responsive website
+- Progressive Web App
+- Android application
+- iOS application
+- App-store submissions
+- Published applications
+
+## E. Payment Status
+
+Explain:
+
+- What Tide functions are connected
+- What payment tests were completed
+- Whether Founding Artist payments can activate membership
+- Whether receipts are available
+- What remains manual
+- Whether artist payouts are available
+- Any unsupported payment features
+
+## F. Founder Decisions Required
+
+Identify everything Padraig must confirm.
+
+Include, where applicable:
+
+- Membership payment frequency
+- Final Founding Artist benefits
+- Referral commission rules
+- Revenue-sharing arrangements
+- Tide merchant approval
+- Legal and commercial policies
+- Developer-account requirements
+- Promotional claims
+- Additional development scope
+
+## G. Costs and Target Dates
+
+Prepare realistic development estimates for outstanding tasks.
+
+Separate:
+
+- Work covered by the existing project
+- Additional work requiring approval
+- Third-party service charges
+- Developer-account charges
+
+Do not invent supplier prices or claim new fees are official without verification.
+
+## H. Priority Checklist
+
+Organise outstanding work into:
+
+**Immediate Corrections**
+
+**Launch Essentials**
+
+**Future Development**
+
+## I. Meeting Preparation
+
+Create a short summary I can explain to Padraig during our review call.
+
+Use simple language.
+
+Explain:
+
+1. What we have completed.
+2. What was broken and has now been fixed.
+3. Which systems are working.
+4. What is still outstanding.
+5. What we need from him.
+6. What we recommend doing next.
+7. What additional costs, if any, require approval.
+
+The report must accurately reflect the actual code and test results.
+
+---
+
+# FINAL INSTRUCTIONS
+
+Please take this project seriously.
+
+Musica Republica already has a live website, existing artists, fans, music uploads and connected software services.
+
+I do not want unnecessary rebuilding.
+
+I want real improvements.
+
+Your development approach must be:
+
+**Inspect → Identify Problems → Fix → Test → Verify → Report**
+
+Start with the most important repairs.
+
+Implement safe corrections and existing agreed functionality first.
+
+For new paid features, legal terms, irreversible changes, financial obligations or substantial new development, identify the required approval before proceeding.
+
+Use the existing design system wherever possible.
+
+Do not introduce unnecessary complexity.
+
+Do not remove existing artist profiles, uploads, user accounts or database records.
+
+Do not invent statistics, successful payment records, app-store publications or completed functionality.
+
+When you finish, provide:
+
+1. A complete list of changes made.
+2. Evidence of the functionality tested.
+3. Screenshots or demonstrations where useful.
+4. A list of remaining tasks.
+5. A practical action plan for the next development phase.
+6. A concise meeting report for Padraig Hughes.
+
+The goal is that when Padraig and I have our meeting, I can confidently demonstrate the real progress made on Musica Republica and explain exactly how we are moving the platform forward.
+
+**Make Musica Republica professional, functional, secure, trustworthy and ready for sustainable growth.**

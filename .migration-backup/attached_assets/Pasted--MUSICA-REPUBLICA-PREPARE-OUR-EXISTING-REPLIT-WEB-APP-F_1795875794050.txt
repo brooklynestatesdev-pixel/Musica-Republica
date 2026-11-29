@@ -1,0 +1,76 @@
+# MUSICA REPUBLICA — PREPARE OUR EXISTING REPLIT WEB APP FOR FIRST-TIME APPLE APP STORE PUBLICATION
+
+Act as a senior iOS software engineer, Capacitor specialist, full-stack developer and Apple App Store compliance specialist.
+
+Our existing website is https://www.musicarepublica.com.
+
+IMPORTANT PROJECT FACTS:
+- Musica Republica is currently a web application developed on Replit.
+- It has NEVER been published on the Apple App Store.
+- It has NEVER been published on Google Play Store.
+- We are preparing the first iOS application release.
+- I am working on a Windows computer and do not own a Mac.
+- I have not yet purchased an Apple Developer membership.
+- I want to publish on the Apple App Store first.
+
+Do not rebuild Musica Republica from scratch.
+
+FIRST: Audit the actual project structure, frontend framework, backend architecture, database, hosting setup and deployment process. Create a checkpoint.
+
+SECOND: Determine whether Capacitor is the appropriate solution. If the project uses SSR or another architecture that requires special treatment, design a proper bundled iOS client connected to the existing secure backend. Avoid creating a basic remote website wrapper.
+
+THIRD: Build the iOS project using a supported version of Capacitor and compatible dependencies.
+
+FOURTH: Create a professional iOS experience with proper mobile navigation, splash screen, loading indicators, app icon, safe-area handling, keyboard behaviour, error states, offline handling and native integration where useful.
+
+FIFTH: Preserve and test all applicable existing features:
+- Artist and fan registration
+- Seven-day normal artist trial
+- Normal artist subscriptions
+- Founding Artist one-time membership
+- Artist and fan dashboards
+- Artist profiles
+- Music discovery
+- Music playback
+- Music uploads
+- Referral records
+- AI assistant
+- Privacy and account settings
+- Merchandise and promoter features that currently work
+
+SIXTH: Review Apple App Store policies before exposing Tide checkout or digital membership purchases inside iOS. Prepare a compliant payment architecture. Do not bypass Apple's In-App Purchase requirements or disrupt our existing web payment system.
+
+SEVENTH: Review authentication. Support secure in-app login and any configured social sign-in methods. Check Apple's requirements if Google or Facebook sign-in is offered.
+
+EIGHTH: Review the requirements for user-generated music content, copyright reporting, blocking, moderation, privacy disclosures and account deletion.
+
+NINTH: Ensure the application builds with the current Apple-required Xcode and iOS SDK versions. Prepare a cloud macOS build solution suitable for a developer using Windows.
+
+TENTH: Prepare:
+- iOS source project
+- Build scripts
+- Cloud build configuration
+- App icon and launch assets
+- App permissions
+- Bundle identifier proposal
+- Version and build number
+- Code-signing setup instructions
+- Required App Store metadata
+- TestFlight testing checklist
+- App Store submission checklist
+
+ELEVENTH: Test the code and produce a report identifying what works, what is incomplete, what requires my Apple Developer account and what may require paid infrastructure.
+
+DO NOT:
+- Delete or replace live user data.
+- Break the production website.
+- Invent successful iOS build results.
+- Pretend Replit itself has signed or submitted an app.
+- Hardcode fake functionality.
+- Publish or purchase services without my approval.
+- Introduce noncompliant digital payment redirects.
+
+FINAL DELIVERABLE:
+Provide a genuine iOS-ready project and a clear step-by-step explanation for building it in a cloud Mac environment, uploading it to App Store Connect, testing with TestFlight and submitting it to Apple for approval.
+
+Begin with the project audit, then implement the highest-priority requirements safely.

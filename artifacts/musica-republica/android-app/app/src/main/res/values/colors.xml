@@ -1,0 +1,10 @@
+<resources>
+    <color name="mr_background">#07091A</color>
+    <color name="mr_surface">#0E1229</color>
+    <color name="mr_pink">#E91E8C</color>
+    <color name="mr_purple">#7C3AED</color>
+    <color name="mr_gold">#F59E0B</color>
+    <color name="mr_muted">#9AA4BD</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

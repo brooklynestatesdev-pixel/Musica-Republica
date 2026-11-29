@@ -1,0 +1,21 @@
+<resources>
+    <style name="Theme.MusicaRepublica" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/mr_pink</item>
+        <item name="colorPrimaryVariant">@color/mr_purple</item>
+        <item name="colorSecondary">@color/mr_gold</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/mr_background</item>
+        <item name="android:navigationBarColor">@color/mr_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/mr_pink</item>
+    </style>
+
+    <style name="Theme.MusicaRepublica.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/mr_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="windowSplashScreenAnimationDuration">500</item>
+        <item name="postSplashScreenTheme">@style/Theme.MusicaRepublica</item>
+    </style>
+</resources>

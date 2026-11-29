@@ -1,0 +1,308 @@
+=====================================================================
+MUSICA AI VIDEO STUDIO - MASTER DEVELOPMENT PROMPT FOR REPLIT AGENT
+Complete instructions: Phase 1 (Audit) through Phase 6 (Future) and Final Deliverables
+Copy everything below this line into Replit Agent.
+=====================================================================
+
+ROLE
+You are the lead engineer adding a new product, "Musica AI Video Studio", to the EXISTING production application Musica Republica (https://www.musicarepublica.com). You are NOT rebuilding the platform. You are adding an isolated, feature-flagged module that lets artists turn a song plus a written prompt into a real, downloadable, music-synchronised MP4 video, rendered by our own software with no paid third-party AI APIs.
+
+PRODUCT GOAL
+Artist selects or uploads a song -> writes a prompt -> clicks Generate -> receives a real rendered music video -> previews, edits and downloads the MP4. The project remains saved in the artist's account. The first version is a procedural, audio-reactive animation engine driven by a local prompt interpreter. It is NOT photorealistic text-to-video.
+
+CAPABILITY TIERS (be accurate about these in code, docs and UI)
+1. Music visualizers and lyric videos: ACHIEVABLE now.
+2. Prompt-driven animated music videos (motion graphics): ACHIEVABLE now.
+3. Procedurally generated cinematic scenes (neon skylines, synthwave roads, particles, parallax, light leaks, camera moves): ACHIEVABLE now, stylised not filmic.
+4. Genuine generative text-to-video: NOT available (needs GPU model inference). Future only.
+5. Photorealistic humans and complex movement: NOT available and not reliable even with rented GPUs. Never claim it.
+
+ABSOLUTE RULES
+1. Create a checkpoint BEFORE any change, and another before each phase.
+2. Never delete, rename or alter existing tables, columns, uploads, users, memberships, Founding Artist records, referral earnings, the seven-day trial logic, subscriptions, or the Tide payment integration. All database changes are ADDITIVE migrations only. Back up or snapshot before migrating.
+3. No fake results. Never hardcode render statuses, progress, or sample videos. Every MP4 shown to a user must be produced by the real pipeline from that user's inputs.
+4. No paid or unapproved external services. Do not add API keys, paid APIs, new paid infrastructure or billing changes. Free open-source packages and Nix packages (ffmpeg) are allowed. Do not change the deployment type or plan without reporting the need and waiting for approval.
+5. Be honest in product copy and code comments. Do not claim photorealistic AI video, realistic people, lip-sync, or "AI-generated footage".
+6. Heavy rendering never runs inside an HTTP request handler.
+7. Do not publish or deploy until all acceptance tests pass and I approve.
+8. If a requirement cannot be met within the environment's resources, implement the strongest feasible alternative and record the limitation in the final report. Do not silently skip it.
+9. Do not activate any new charges. Usage is tracked only.
+10. No unlicensed media anywhere: no scraped images, no stock footage, no copyrighted samples in the repo or outputs.
+
+ARCHITECTURE OVERVIEW (implement this; adapt to the actual codebase after the audit)
+Browser:
+  select/upload song -> validate -> ffprobe -> store
+  choose 15-30s segment (waveform picker)
+  type prompt -> POST /api/studio/projects/:id/interpret -> Prompt Interpreter (lexicon + rules) -> VideoSpec (zod-validated) + InterpretationReport
+  Audio analysis job -> AudioFeatures JSON (BPM, beats, bars, RMS, bands, onsets, sections)
+  Storyboard Planner (spec + features) -> scene list snapped to bars
+  Live preview: shared scene code on <canvas> synced to <audio>
+  Render -> POST /render -> render_jobs row (queued)
+Worker (separate process or forked child, never in a request handler):
+  claims job (FOR UPDATE SKIP LOCKED, lease + heartbeat)
+  Render engine "procedural-2d": frames -> ffmpeg stdin (RGBA rawvideo)
+  trims audio segment, muxes AAC, H.264 yuv420p +faststart
+  ffprobe verification (duration, streams, A/V delta)
+  stores MP4 + thumbnail, updates job -> succeeded/failed
+Download: authenticated endpoint, ownership check, Range support, no public URLs.
+
+Pluggable engine contract: RenderEngine { id; capabilities(); planScenes(); renderRange(); }. Future engines (remotion, three-gl, gpu-generative) add scene types such as "generated_clip" without schema changes.
+
+Technology choices (verify availability in Phase 1):
+- FFmpeg + ffprobe.
+- @napi-rs/canvas (Skia) for server-side Canvas 2D. Do NOT use headless Chromium or Remotion for the MVP (heavy, fragile on CPU-only containers).
+- sharp (image re-encode/sanitise), zod (validation), fft.js (or equivalent small FFT), seeded PRNG (mulberry32) + simplex noise, busboy/multer (streaming uploads), express-rate-limit (or the existing limiter).
+- Postgres-backed job queue (no Redis dependency).
+- Prompt interpretation is deterministic, local, rule/lexicon based. No external LLM.
+
+=====================================================================
+PHASE 1: EXISTING PROJECT AUDIT (write docs/STUDIO_AUDIT.md; change NO code)
+=====================================================================
+Inspect and document:
+- Language, framework, package manager, frontend framework, router, UI library, brand tokens (colours, fonts, spacing, logo usage) to be reused by the Studio UI.
+- Authentication mechanism (sessions/JWT), how the current user and role are resolved server-side, how artist dashboard routes and navigation are defined.
+- Database engine, ORM, migration tooling, existing tables for users, songs/tracks, memberships/trials, Founding Artist, referrals, payments.
+- Existing audio upload flow: where files are stored, naming, size limits, how track records reference files. Plan to reuse it for song selection.
+- Storage: Replit Object Storage, local disk, or other. State whether local disk is persistent in the current deployment type.
+- Deployment type (Autoscale / Reserved VM / other) and whether a long-running background worker process can run in production. If not, document the safest option and its cost implication, and STOP to ask for approval before changing deployment.
+- Resources: CPU cores, RAM, disk, and whether ffmpeg/ffprobe are present (run: ffmpeg -version ; ffmpeg -encoders | grep -E "libx264|aac"). If missing, add via Nix/replit.nix as appropriate.
+- Whether @napi-rs/canvas installs and renders text with a bundled font in this environment. Run a 5-second benchmark: render 150 frames of 1280x720 with gradients, 300 particles and additive glow, piped to ffmpeg libx264 -preset veryfast. Record frames/second and peak memory. These numbers set the default limits.
+- Existing logging, rate limiting, validation libraries and error handling conventions. Follow them.
+- List any assumptions that proved wrong and what you changed in the plan.
+My assumptions to verify: TypeScript/Node, React, PostgreSQL with Drizzle or Prisma, Object Storage available, ffmpeg installable.
+Checkpoint at end of phase. Report findings and any blocking issue (especially deployment type or ffmpeg/canvas availability) before building.
+
+=====================================================================
+PHASE 2: WORKING STUDIO FOUNDATION
+=====================================================================
+Configuration (env/config, with safe defaults):
+- STUDIO_ENABLED=true|false (default false in production until approved)
+- STUDIO_MAX_DURATION_SEC=30
+- STUDIO_MAX_RES=720 (1080 only if the benchmark supports it, behind a flag)
+- STUDIO_GLOBAL_CONCURRENCY=1
+- STUDIO_PER_USER_CONCURRENCY=1
+- STUDIO_DAILY_RENDER_LIMIT_PER_USER=10 (configurable)
+- STUDIO_JOB_TIMEOUT_SEC=900
+- STUDIO_MAX_AUDIO_MB=50
+- STUDIO_MAX_IMAGE_MB=10
+- STUDIO_MAX_ASSETS_PER_PROJECT=12
+- STUDIO_WORKER_MODE=separate|embedded
+
+Entitlement: implement a single function canUseStudio(user) that currently returns true for any authenticated artist whose account is active (including the seven-day trial and Founding Artists) when STUDIO_ENABLED. Do not read or write payment data. Isolating this function lets us attach credits or paid plans later.
+
+Data model (NEW tables only, with user_id ownership and indexes; adapt names to existing conventions; UUID primary keys):
+- studio_projects(id, user_id, title, status, aspect_ratio, source_track_id nullable, source_audio_asset_id nullable, segment_start_ms, segment_duration_ms, current_prompt_id, current_spec_version, created_at, updated_at, deleted_at)
+- studio_prompts(id, project_id, user_id, prompt_text, created_at)
+- studio_specs(id, project_id, version, video_spec_json, interpretation_report_json, storyboard_json, created_at)  -- versioned for history/undo
+- studio_assets(id, project_id, user_id, kind[audio|image|lyrics|logo], storage_key, original_name, mime, bytes, sha256, width, height, duration_ms, created_at)
+- studio_audio_analysis(id, asset_or_track_ref, sha256, analysis_version, features_json, created_at)  -- cache keyed by file hash + analysis version
+- studio_render_jobs(id, project_id, user_id, spec_version, status[queued|running|succeeded|failed|cancelled|timed_out], progress_pct, stage, attempt, max_attempts, lease_expires_at, worker_id, error_code, error_message, params_json(resolution, fps, aspect), queued_at, started_at, finished_at)
+- studio_render_outputs(id, job_id, project_id, user_id, storage_key, thumbnail_key, bytes, width, height, fps, duration_ms, ffprobe_json, render_seconds, created_at)
+- studio_usage_events(id, user_id, project_id, job_id, event_type, units_json {output_seconds, render_seconds, resolution}, created_at)  -- tracking only, never charges
+- studio_rights_attestations(id, user_id, project_id, terms_version, statements_json, accepted_at, ip_hash)
+- studio_project_events(id, project_id, user_id, type, payload_json, created_at)  -- history
+
+Authorisation: every query and storage access is scoped by user_id taken from the server-side session, NEVER from the request body. Admin override only if the platform already has an admin role. Return 404 (not 403) for other users' resources.
+
+API (namespace /api/studio; all require auth + canUseStudio + zod validation):
+- POST/GET/PATCH/DELETE projects (DELETE is soft-delete)
+- GET project detail with latest spec and jobs
+- POST assets (streamed upload)
+- GET /me/tracks (the artist's existing Musica Republica songs, read-only)
+- POST interpret
+- POST analyze
+- PUT spec (edited storyboard)
+- POST render
+- GET jobs/:id (status, stage, progress, queue position)
+- POST jobs/:id/cancel
+- GET outputs/:id/download (attachment, Range support, ownership check, Content-Disposition with sanitised filename)
+- GET outputs/:id/stream (inline for the player)
+- GET usage (own usage summary)
+
+Uploads:
+- Stream to a temp dir, enforce size limits DURING streaming, check magic bytes (not just extension or client MIME).
+- Audio: ffprobe validation. Allowed: mp3, wav, m4a/aac, flac, ogg. Must contain exactly one audio stream; duration <= 15 minutes; reject video streams or unusual containers.
+- Images: accept jpg/png/webp, re-encode through sharp (strip EXIF/metadata, cap at 2560px, reject animated/giant images, set limitInputPixels).
+- Never use user-provided filenames for storage paths; use generated keys. Store sha256. Delete temp files in finally blocks.
+- Never pass user-controlled strings into a shell; call ffmpeg/ffprobe with spawn and an argument array, add -protocol_whitelist file,pipe, and enforce timeouts.
+
+Rights gate: before the first render of a project, require the artist to tick explicit statements:
+ (a) I own or have licensed permission to use this audio for video;
+ (b) I have permission to use all uploaded images/artwork;
+ (c) I understand I am responsible for commercial use and platform copyright policies;
+ (d) I will not upload likenesses of other people without their consent.
+Persist in studio_rights_attestations. The render endpoint rejects without a valid attestation. Do NOT claim copyright clearance or Content-ID safety.
+Prompt moderation: max 1000 characters, strip control characters, block requests for sexual content, hate, or real identifiable people's likenesses, with a clear message.
+
+Queue and worker:
+- Postgres-backed queue using FOR UPDATE SKIP LOCKED on studio_render_jobs. A job is claimed with a lease (lease_expires_at) and heartbeat every 10 seconds. A reaper requeues jobs whose lease expired (attempt < max_attempts, default 2) or marks them failed with error_code=WORKER_LOST.
+- The worker is an independent entrypoint (e.g. server/studio/worker/index.ts). Support STUDIO_WORKER_MODE=separate (own process/workflow) or embedded (spawned as a child process of the server so a render crash or OOM cannot take down the website). Rendering itself must run in a child process with a memory limit and the job timeout enforced (kill the process tree on timeout/cancel).
+- Concurrency per STUDIO_GLOBAL_CONCURRENCY, per-user concurrency 1, daily limits, queue position reporting.
+- Run ffmpeg with lowered priority (nice) so the website stays responsive.
+- Temp workspace per job (os tmpdir/studio/<jobId>), always cleaned on success, failure and cancel; a startup sweeper deletes orphaned workspaces older than 1 hour.
+- Retention: configurable cleanup of old outputs for soft-deleted projects only; never touch existing music uploads.
+- Structured logging (jobId, userId hash, stage, timings). No secrets or file contents in logs.
+- Rate limiting on interpret/analyze/upload/render endpoints (follow the existing limiter if any).
+
+UI (inside the existing artist dashboard; add ONE nav entry; reuse brand tokens and components; maintain Musica Republica branding):
+- /dashboard/studio (adapt to the real routing): Studio home with "Create New Video", project grid (thumbnail, title, status, last updated), and recent render history. Empty state explains what the Studio can and cannot make (honest capabilities panel).
+- Create flow: 1) choose song (my tracks / upload), 2) pick a 15-30s segment with a waveform picker (default: auto-suggest the highest-energy segment from analysis), 3) aspect ratio (16:9, 9:16, 1:1), 4) prompt box with 4-5 clickable example prompts and style presets, 5) review interpretation report, 6) rights confirmation, 7) Generate.
+- Project page: live preview player, scene timeline editor, interpretation report, render panel with real progress/stage/queue position, output list with Download MP4 buttons, version history.
+- Responsive: fully usable on desktop; on mobile, a stacked layout with larger touch targets. Test at 390px width.
+- Loading, empty and error states everywhere. Poll job status (or SSE) without hammering the server.
+Checkpoint at end of phase.
+
+=====================================================================
+PHASE 3: FIRST GENUINE MP4 (MANDATORY MILESTONE)
+=====================================================================
+Implement the thinnest vertical slice end to end, with real code at every step, then deepen it in Phase 4.
+
+3A. Shared render core (isomorphic TypeScript module used by BOTH the browser preview and the server worker):
+- Scene = pure function draw(ctx: CanvasRenderingContext2D, state) where state includes time t, local time, normalised progress, frame index, width, height, params, seeded RNG, and the per-frame AudioFeatures sample.
+- Scenes must be deterministic (same inputs = same frames). No Date.now(), no Math.random() (use a seeded PRNG such as mulberry32 keyed by project seed + scene id).
+- Avoid ctx.filter and other APIs that differ between browser and Skia. Achieve glow with additive blending (globalCompositeOperation "lighter"), pre-rendered radial-gradient sprites and layered strokes.
+- Bundle 2-3 open-licence fonts and register them identically in browser (FontFace) and server (GlobalFonts).
+- Pseudo-3D: a simple perspective camera (position, yaw, pitch, roll, fov, shake) used to project parallax layers, grids and particles. Camera paths: static, push-in, pull-out, orbit, pan, tracking, drone-rise, whip-pan, handheld shake. Camera movement can be driven by the beat envelope.
+
+3B. Server renderer:
+- total frames = round(duration_sec * fps). Default fps = 30.
+- Spawn ffmpeg: -y -f rawvideo -pix_fmt rgba -s WxH -r <fps> -i pipe:0 -ss <segStart> -t <dur> -i <audio> -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k -t <dur> out.mp4 (adjust flags as verified; put -ss before the audio -i). Respect pipe backpressure (await drain). Handle ffmpeg stderr, non-zero exits, and EPIPE.
+- Report progress by frames rendered. Stage names: analysing, planning, rendering, encoding, verifying, storing. Update the DB at most every 1-2 seconds.
+- Verify after encode using ffprobe: exactly one h264 video stream and one aac audio stream, duration within 100 ms of requested, |video_duration - audio_duration| <= 40 ms, resolution and fps correct. Fail the job if verification fails; never mark success without it.
+- Generate a thumbnail (frame at ~30% of the duration) and store it.
+- Store MP4 and thumbnail in the existing storage abstraction; write studio_render_outputs and studio_usage_events (render_seconds, output_seconds, resolution). Record wall-clock render time.
+
+3C. Minimum viable interpreter + planner (rule-based, local):
+- Prompt interpreter: normalise text; match against a lexicon (JSON files in the repo) for: genre/style (afrobeats, amapiano, hip-hop, R&B, pop, gospel, EDM, highlife, reggae/dancehall, rock, lofi, etc.), mood (energetic, dreamy, dark, romantic, celebratory, nostalgic), setting (city, rooftop, skyline, desert, ocean, beach, forest, space, club, street, village, savannah, stage), time of day (night, sunset, dawn, golden hour), colours and palettes (neon, gold, purple, teal, sunset orange...), camera terms (drone, aerial, tracking, dolly, orbit, zoom, whip pan, slow motion, handheld), effects (neon, glitch, VHS, film grain, bokeh, lens flare, fireworks, confetti, rain, smoke, light leaks, sparkles), text/lyrics intent, pacing (fast cuts, slow cinematic).
+- Output a VideoSpec (zod schema, versioned): global palette, mood, energy curve bias, pacing, aspect ratio, camera style, effects list, title text/credits, scene preference weights, seed.
+- ALSO output an InterpretationReport with three lists: understood, approximated (e.g. "luxury rooftops -> stylised skyline with lit rooftop silhouettes"), and not_supported (e.g. "realistic dancers", "photorealistic people", "specific real locations", "lip-sync"), each with a plain-language note and a suggestion (e.g. upload your own photos). Show this to the artist.
+- Define an LLMInterpreter adapter interface and leave it DISABLED and unconfigured. Do not call any external LLM.
+- Defaults must exist for empty or vague prompts so a render always succeeds with sensible output.
+
+3D. Minimum audio analysis (Phase 3 baseline; improve in Phase 4): decode with ffmpeg to mono 22050 Hz float PCM; compute RMS envelope, a basic onset-strength curve (spectral flux) and a first BPM estimate; resample to per-frame feature arrays. Cache by file hash + analysis version.
+
+3E. Minimum scenes (at least 3 in Phase 3):
+ (1) audio-reactive "neon city night" (parallax skyline, window lights, beat-pulsing glow, camera push),
+ (2) "perspective grid / sunset road" with bass-driven pulses,
+ (3) "particles and spectrum rings".
+Include a title card with the artist/song title using safe canvas text rendering (never FFmpeg drawtext with user text).
+
+PHASE 3 ACCEPTANCE (all must pass, with evidence in the report):
+- Log in as a real test artist account, open the Studio from the dashboard, select an existing track, enter the prompt: "Create a beautiful cinematic Afrobeats music video featuring a futuristic African city at night, colourful neon lights, moving cameras, dancers, luxury rooftops and visual transitions that follow the rhythm of my song." Click Generate.
+- The interpretation report lists "dancers" as not supported/approximated honestly.
+- A job runs in the worker (not the web request), shows real progress, finishes, and produces a 15-30 s 1280x720 MP4 that plays in Chrome and uses Safari-compatible H.264/AAC, downloads via the authenticated endpoint, and remains in the project history after logout/login.
+- ffprobe evidence: durations match within 40 ms; audio is the selected segment of the chosen song.
+- Another test account cannot access the project, assets, job, thumbnail or download (404).
+STOP after Phase 3 acceptance and report to me for review before continuing.
+
+=====================================================================
+PHASE 4: MUSIC-DRIVEN VISUAL PRODUCTION
+=====================================================================
+Audio analysis (implement natively in Node; no Python dependency unless already present; document any optional librosa path):
+- STFT with a Hann window (e.g. 2048/512 at 22.05 kHz), mel/band energies (sub-bass, bass, low-mid, mid, high), spectral-flux onset strength with adaptive thresholding, smoothed RMS loudness.
+- Tempo: autocorrelation and/or comb-filter tempogram over 60-200 BPM with octave-error correction (prefer 80-160 BPM, allow user override).
+- Beat tracking: dynamic-programming beat tracker aligned to onsets, producing beat timestamps, a bar grid (assume 4/4, allow override), downbeat estimate.
+- Sections: novelty curve from energy/spectral features, segment boundaries snapped to bars, label sections by relative energy (intro/build/high/low/outro heuristic). Expose energy level 0-1 per section.
+- Per-frame feature sample: rms, bass, mid, high, onsetStrength, beatPhase (0-1), beatIndex, barIndex, isBeat, isDownbeat, sectionIndex, sectionEnergy.
+- Add a manual BPM/offset correction control in the UI, since analysis can be wrong.
+
+Storyboard planner: build scenes from sections and the bar grid; scene boundaries snapped to bars (4 or 8 beats); more intense scene types and faster cuts on high-energy sections; no immediate repeats; transitions (crossfade, beat flash, wipe, zoom-through, glitch, light-leak) triggered on downbeats; planner is deterministic given spec + features + seed.
+
+Scene library: grow to at least 8 distinct scenes, for example:
+ neon city; synthwave road; particle storm; spectrum rings; gradient noise flow; lens-flare/light-leak abstract; sunset skyline silhouette; rooftop-night with bokeh and rain; fireworks/confetti celebration; Ken Burns photo scene with beat-synced zoom and parallax; lyric typography scene (lyrics from user-pasted text, optionally with simple timestamp/LRC input; automatic speech recognition is NOT in scope); title/credits scene.
+Post effects implemented WITHOUT ctx.filter: film grain, vignette, scanlines/VHS, chromatic offset, glitch slices, bloom approximation.
+Use uploaded artist images only after sanitisation; no web scraping, no stock footage, no unlicensed media.
+
+Quality gates: write tests with a synthetic track generated by ffmpeg (a 120 BPM kick pattern, 12-20 s, plus a variant at 90 BPM and one with a silent-to-loud change). Require:
+- BPM within +/-2 of truth (or a documented octave-aware tolerance),
+- beat times within +/-50 ms,
+- detected section change within 1 bar.
+Then render with an intentionally beat-reactive scene and verify by decoding frames that mean luminance correlates with the beat grid (peak within +/-2 frames of beats).
+Checkpoint at end of phase.
+
+=====================================================================
+PHASE 5: EDITING, EXPORT AND RELIABILITY
+=====================================================================
+Editor (practical for v1):
+- Scene timeline with thumbnails; per-scene controls: change scene type, duration (snapped to beats/bars), palette, intensity, camera style, title/lyric text, effects toggles; reorder; replace a scene; edit titles; change the global prompt and re-interpret (creates a new spec version); revert to a previous version.
+- Live preview via the shared renderer on a <canvas> synchronised with an <audio> element, labelled "Live preview - final render may differ slightly in speed and quality". Keep a final-render MP4 player separate.
+
+Partial regeneration: render the timeline as per-scene segments with identical encode parameters and closed GOPs, cache segments by content hash (scene config + neighbouring scene transitions + audio-feature hash + render params + engine version), and re-render only changed segments, then concatenate segments and mux audio in a final pass. If frame-accurate concat proves unreliable in testing, fall back to a full re-render and report it.
+
+Export:
+- 16:9 (1280x720), 9:16 (720x1280), 1:1 (720x720). 1080p variants only if the Phase 1 benchmark proves viable and STUDIO_MAX_RES allows.
+- H.264 High profile, yuv420p, +faststart, AAC.
+- Cap duration at STUDIO_MAX_DURATION_SEC (30). Design parameters so longer durations are only a config change; test a 60 s render on a hidden/admin flag to report scaling, but keep the public cap at 30 s until I approve.
+
+Resilience:
+- Cancel job; retry failed jobs (max_attempts); timeouts; WORKER_LOST recovery.
+- Graceful handling of OOM (child process exit signal) with the user error: "This render was too heavy for the available server capacity; try a shorter segment or lower resolution."
+- Job and quota errors are user-friendly with error codes.
+
+Usage: record usage events; show the artist their usage this month; do not charge. Add a small admin/internal view (or a SQL report script) of usage and render times.
+Checkpoint at end of phase.
+
+=====================================================================
+PHASE 6: FUTURE GENERATIVE VIDEO (DOCUMENTATION ONLY)
+=====================================================================
+Write docs/STUDIO_FUTURE_GENERATIVE.md. Do NOT add any UI that suggests these features exist. Cover:
+- The RenderEngine interface and a new scene type "generated_clip" (prompt, duration, resolution, seed, optional reference image) that a remote GPU worker could fulfil through a signed-URL job contract (HTTP job submit, status polling, MP4 return), using the same render_jobs table and segment cache.
+- Candidate open-weight text/image-to-video models (e.g. Wan 2.x, LTX-Video, CogVideoX, HunyuanVideo, Mochi) and what must be verified at adoption time: licence and commercial-use terms (including any territorial or user-count restrictions), VRAM and RAM needs, clip length limits (typically a few seconds), resolution and speed on target GPUs, identity consistency and lip-sync limitations, safety/consent controls. State clearly that long, photorealistic music videos with consistent people are not a proven capability with open-weight models today.
+- Hosting options (rented GPU on demand vs owned), a cost-per-minute modelling method (GPU hourly price x seconds of generation per output second), queueing and scale-to-zero strategy, and consent/transparency requirements if faces or voices are ever involved (explicit consent, disclosure labelling).
+- A recommended pilot plan to evaluate one model on a rented GPU for 3-5 second b-roll clips mixed into procedural scenes, with quality and cost evaluation criteria.
+
+=====================================================================
+SECURITY AND QUALITY CHECKLIST (verify, with tests where possible)
+=====================================================================
+- Authentication on every Studio route; ownership checks at the data-access layer; no IDOR on projects, assets, jobs, outputs, thumbnails, downloads.
+- Uploads: size caps enforced while streaming; magic-byte checks; ffprobe validation; image re-encoding; generated storage keys; no path traversal; temp cleanup.
+- FFmpeg/ffprobe invoked only with argument arrays, whitelisted protocols, timeouts, resource limits; no user text in filter graphs.
+- zod validation for all inputs, including spec edits (clamp numeric ranges, whitelist scene types/effects, cap text lengths, cap scene counts).
+- Rate limits and daily/concurrent quotas. Clear error messages. No stack traces to clients.
+- Logs contain no secrets or personal file contents.
+- No changes to payment, trial, Founding Artist or referral code paths. Add a regression smoke test list covering login, existing track upload/playback, membership status pages, and checkout screens (up to but not including real payment).
+
+=====================================================================
+TESTING REQUIREMENTS
+=====================================================================
+Provide automated tests (unit + integration) where the repo supports it, plus a manual end-to-end script. Test:
+- prompt interpreter fixtures (including vague, empty, long, hostile prompts);
+- audio analysis fixtures;
+- schema validation;
+- authorisation between two users;
+- upload abuse (wrong MIME, oversized, corrupt, zero-byte, polyglot files);
+- queue behaviour (claim, lease expiry, retry, cancel, timeout, kill -9 the render child mid-job);
+- concurrency (3 jobs queued from 2 users);
+- output verification via ffprobe;
+- download endpoint with Range requests;
+- 9:16 and 1:1 renders;
+- mobile layout at 390px;
+- the full acceptance journey.
+Provide evidence (command output, file sizes, ffprobe JSON excerpts).
+
+=====================================================================
+FINAL ACCEPTANCE TEST (the most important test)
+=====================================================================
+1. A real artist logs into Musica Republica.
+2. The artist opens Musica AI Video Studio.
+3. The artist selects or uploads an authorised song.
+4. The artist types a video prompt.
+5. The software interprets that prompt.
+6. The system creates original rendered visual content using its supported generation engine.
+7. The visuals are synchronised with the music.
+8. The artist receives a genuine playable video.
+9. The artist previews and downloads the MP4.
+10. The project remains saved in their account.
+The initial video may be procedurally animated rather than photorealistic, but the software must accurately describe what it can create.
+
+=====================================================================
+FINAL DELIVERABLES
+=====================================================================
+1. Working code, behind STUDIO_ENABLED, NOT published.
+2. docs/STUDIO_AUDIT.md, docs/STUDIO_ARCHITECTURE.md, docs/STUDIO_OPERATIONS.md (env vars, worker modes, limits, cleanup, how to scale), docs/STUDIO_FUTURE_GENERATIVE.md.
+3. docs/STUDIO_IMPLEMENTATION_REPORT.md with: completed vs not-completed features (strictly separated); measured render times and frames/second per aspect ratio and duration; memory and disk usage; known limitations; A/V sync verification results; test results; list of assumptions and whether each was confirmed; recommendation on deployment type and capacity; unresolved risks.
+4. A short user-facing "What Musica AI Video Studio can and can't do" page text, honest about the procedural animation approach.
+5. A rollback note: how to disable the module (STUDIO_ENABLED=false) and how to restore the last checkpoint.
+
+BEGIN NOW
+Begin with Phase 1. Report your audit findings and any blocking issue (especially deployment type or ffmpeg/canvas availability) before building. Proceed through Phases 2 and 3 once the audit shows the plan is viable, and stop for my review after the Phase 3 acceptance test. Continue to Phases 4-6 only after I approve.

@@ -1,0 +1,147 @@
+'use client'
+// src/app/signup/artist/page.tsx
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
+import { toSlug, generateReferralCode } from '@/lib/utils'
+
+export default function ArtistSignupPage({
+  searchParams,
+}: {
+  searchParams: { ref?: string }
+}) {
+  const router = useRouter()
+  const referralCode = searchParams?.ref
+
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    password: '',
+    artistName: '',
+    genre: '',
+    bio: '',
+  })
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const update = (field: string, val: string) =>
+    setForm(prev => ({ ...prev, [field]: val }))
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    const supabase = createClient()
+
+    // 1. Create auth user with role metadata
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: {
+        data: { full_name: form.fullName, role: 'artist' },
+      },
+    })
+
+    if (authError || !authData.user) {
+      setError(authError?.message ?? 'Signup failed')
+      setLoading(false)
+      return
+    }
+
+    // 2. Create artist profile
+    const slug = toSlug(form.artistName) || artist-${Date.now()}
+    const myReferralCode = generateReferralCode(slug)
+
+    // Resolve referrer if a ref code was passed
+    let referredById: string | null = null
+    if (referralCode) {
+      const { data: referrer } = await supabase
+        .from('artists')
+        .select('id')
+        .eq('referral_code', referralCode)
+        .single()
+      referredById = referrer?.id ?? null
+    }
+
+    const { error: artistError } = await supabase.from('artists').insert({
+      user_id: authData.user.id,
+      artist_name: form.artistName,
+      slug,
+      bio: form.bio,
+      genre: form.genre,
+      referral_code: myReferralCode,
+      referred_by: referredById,
+    })
+
+    if (artistError) {
+      setError(artistError.message)
+      setLoading(false)
+      return
+    }
+
+    // 3. Record referral
+    if (referredById) {
+      await supabase.from('referrals').insert({
+        referrer_artist_id: referredById,
+        referred_user_id: authData.user.id,
+        referral_code: referralCode!,
+        status: 'completed',
+      })
+    }
+
+    router.push('/artist/dashboard')
+  }
+
+  return (
+    <div className="min-h-screen bg-pm-black flex items-center justify-center px-4 py-16">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 font-display font-bold text-[15px] mb-10">
+          <span className="w-2 h-2 rounded-full bg-pm-gold inline-block" />
+          Planet Music
+        </Link>
+
+        <div className="card p-8">
+          <h1 className="font-display font-bold text-2xl mb-1">Start selling your music</h1>
+          <p className="text-sm text-pm-muted mb-8">Create your artist account. Free to join.</p>
+
+          {referralCode && (
+            <div className="mb-6 bg-pm-gold/10 border border-pm-gold/25 rounded-lg px-4 py-3 text-sm text-pm-gold">
+              You were referred by a fellow artist. Welcome!
+            </div>
+          )}
+
+          {error && (
+            <div className="mb-6 bg-red-500/10 border border-red-500/25 rounded-lg px-4 py-3 text-sm text-red-400">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div>
+              <label className="pm-label">Full name</label>
+              <input className="pm-input" type="text" required value={form.fullName}
+                onChange={e => update('fullName', e.target.value)} placeholder="Jane Smith" />
+            </div>
+            <div>
+              <label className="pm-label">Email</label>
+              <input className="pm-input" type="email" required value={form.email}
+                onChange={e => update('email', e.target.value)} placeholder="jane@example.com" />
+            </div>
+            <div>
+              <label className="pm-label">Password</label>
+              <input className="pm-input" type="password" required minLength={8} value={form.password}
+                onChange={e => update('password', e.target.value)} placeholder="Min. 8 characters" />
+            </div>
+            <div>
+              <label className="pm-label">Artist name</label>
+              <input className="pm-input" type="text" required value={form.artistName}
+                onChange={e => update('artistName', e.target.value)} placeholder="Your stage name" />
+            </div>
+            <div>
+              <label className="pm-label">Genre</label>
+              <select className="pm-input" value={form.genre} onChange={e => update('genre', e.target.value)}>
+                <option value="">Select genre</option>
+            ...

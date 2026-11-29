@@ -1,0 +1,76 @@
+Improve the hero logo treatment further.
+
+The logo should feel like a premium brand emblem rather than a normal app icon.
+
+Please:
+	•	enlarge the hero logo significantly
+	•	add soft ambient glow
+	•	add gentle floating animation
+	•	create subtle depth/light interaction
+	•	improve contrast against dark background
+	•	make it feel emotionally iconic and cinematic
+
+Avoid:
+	•	flat/static appearance
+	•	repeated logo placement throughout page
+	•	generic startup logo treatment
+
+The logo should visually reinforce:
+	•	artist movement
+	•	premium music-tech identity
+	•	creator economy atmosphere
+
+the cinematic background atmosphere has not yet been implemented properly.
+
+The current background styling still feels mostly like a standard dark SaaS/web app interface rather than an immersive music-culture environment.
+
+Please significantly improve the atmospheric visual layer of the platform.
+
+This is NOT about adding stronger gradients only.
+
+The goal is to create a subtle cinematic music-world atmosphere throughout the platform while keeping readability clean and premium.
+
+Please implement layered low-opacity background visuals such as:
+	•	faint silhouettes of musicians performing
+	•	blurred concert/stage lighting
+	•	studio equipment textures
+	•	vinyl/disc textures
+	•	soft waveform/audio-reactive animations
+	•	smoke/fog overlays
+	•	abstract music particles
+	•	stage-light glow effects
+	•	ambient neon haze
+	•	subtle moving light beams
+
+Important:
+These elements must remain VERY subtle (approximately 5–12% opacity).
+
+The background should feel:
+	•	cinematic
+	•	immersive
+	•	emotional
+	•	futuristic
+	•	artist-focused
+	•	music-culture driven
+
+The platform should feel like:
+	•	a premium music-tech ecosystem
+	•	a creator movement
+	•	an artist community environment
+
+NOT just:
+	•	a dark dashboard UI
+	•	or a generic startup SaaS interface.
+
+Implementation direction:
+	•	Use layered depth
+	•	Add subtle motion/parallax where appropriate
+	•	Keep typography readable
+	•	Avoid clutter or overexposure
+	•	Blend visuals naturally into sections instead of obvious wallpaper images
+
+The atmosphere should emotionally reinforce:
+	•	independent artistry
+	•	nightlife/music culture
+	•	creator economy energy
+	•	direct-to-fan connection

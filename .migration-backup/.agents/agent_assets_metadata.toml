@@ -1,0 +1,170 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "2yZXj_s1VxsXQYbpI1V8n"
+uri = "file://generated-artifacts/launch-audit/musica-republica-launch-readiness-report.pdf"
+type = "pdf"
+title = "Updated Launch Readiness Report — PDF"
+description = "Final report covering all 19 priorities and 153 passed checks, including authenticated historical purchase confirmations."
+logical_id = "6c87950f-8f8e-432e-ab0c-584ad39d5e90"
+content_hash = "sha256:66e9b7f0c66856247eb9b52632df3fa432edd92f02f7fa4f57c16b47bd3a2c9e"
+size = 620959
+mtime_ms = 1795414587968
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/6c87950f-8f8e-432e-ab0c-584ad39d5e90/da4a1ec5-7bc8-4916-8173-9b8fc134c60d"
+storage_version_token = "1795414612942849"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "7USjWQV2cBM9D34BXx7V8"
+uri = "file://generated-artifacts/launch-audit/musica-republica-launch-readiness-report.html"
+type = "html"
+title = "Updated Interactive Readiness Report"
+description = "Final self-contained report with screenshots, payment flow, mobile evidence, remaining decisions and expandable verification details."
+logical_id = "c9e65752-76b1-4443-8de6-6161f005834b"
+content_hash = "sha256:2e1d2b8b2976483d84409c0316429f158631e3c15385f4024a92b978acdbce4b"
+size = 444135
+mtime_ms = 1795414584276
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/c9e65752-76b1-4443-8de6-6161f005834b/30c285f0-fabb-49da-ba8d-01ebc3c2b27a"
+storage_version_token = "1795414613430723"
+content_type = "text/html"
+
+[[outputs]]
+id = "-bxM0xBqKQlWcMp8g0ZpQ"
+uri = "file://generated-artifacts/membership/musica-republica-membership-development-report.pdf"
+type = "pdf"
+title = "Updated membership development report — PDF"
+description = "Final eight-page handover for Padraig Hughes: 248 passing checks, 14 browser checks, full-trial preservation for early payments, corrected countdowns and remaining launch gates."
+logical_id = "38f4a4dc-0365-4524-ac30-6b483cd7c8b5"
+content_hash = "sha256:41665f62f4955e19d56fd4b7e20987ef834ddfa2df46c542e3d61891d32852c9"
+size = 388533
+mtime_ms = 1795418661915
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/38f4a4dc-0365-4524-ac30-6b483cd7c8b5/bd9a9a84-d82d-4131-816c-efb0f62b000c"
+storage_version_token = "1795418750410114"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "Qb5FSNV4lNkBerER5cyZ8"
+uri = "file://generated-artifacts/membership/musica-republica-membership-development-report.html"
+type = "html"
+title = "Updated membership development report — HTML"
+description = "Self-contained updated report with corrected trial scheduling, real-browser countdown verification, screenshots, evidence and outstanding EUR/payment/mobile steps."
+logical_id = "5714a753-2ba6-43b2-8468-41ae47fe0645"
+content_hash = "sha256:8fdd9d0284c1d396d6d36c1844a25e305ee8eb9799244b1210eaad90cc72a6c0"
+size = 335249
+mtime_ms = 1795418656547
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/5714a753-2ba6-43b2-8468-41ae47fe0645/848648ed-065e-4556-8bd3-841a42c09550"
+storage_version_token = "1795418750915465"
+content_type = "text/html"
+
+[[outputs]]
+id = "v9A00HItPTCPWLtr4-SXA"
+uri = "file://generated-artifacts/studio-benchmark/musica-studio-benchmark.mp4"
+type = "video"
+title = "Musica Video Studio — local rendering test"
+description = "Actual five-second 720p procedural animation with original synthetic audio. Rendered locally in 3.62 seconds; not the finished Studio."
+logical_id = "841da5fb-43b3-4b1d-962a-7b22f61cea79"
+content_hash = "sha256:b22faf4810b6ee8714c52d75f7cd7dfe2bb02f24a8bb1ee26551c752b1390a75"
+size = 1812002
+mtime_ms = 1795673686708
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/841da5fb-43b3-4b1d-962a-7b22f61cea79/618eb35a-e926-4968-a3da-ee51c8bf7036"
+storage_version_token = "1795673763473995"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "-GvC9-j9yzwXC8MCtnlf_"
+uri = "file://generated-artifacts/studio-benchmark/portrait-15s-run1/musica-studio-benchmark.mp4"
+type = "video"
+title = "15-second portrait video — completed test"
+description = "Actual rendered 720×1280 MP4 with synthetic test audio. This format has passed duration, codec and full-decoding checks."
+logical_id = "90093ba9-0448-4d01-9e5d-0dfa560db21b"
+content_hash = "sha256:3e4425eb6fec631ce50c9cc46fd82f0538a896293162dab9722904cc0c8d7685"
+size = 4575143
+mtime_ms = 1795674828949
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/90093ba9-0448-4d01-9e5d-0dfa560db21b/e8b3f87c-b18e-4bf7-b9ac-b6e087e2938f"
+storage_version_token = "1795674883933255"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "Ac-mfPjUj9rTb0qIP61BM"
+uri = "file://generated-artifacts/studio-benchmark/landscape-30s-run1/musica-studio-benchmark.mp4"
+type = "video"
+title = "30-second landscape rendering test"
+description = "Real 1280×720 animated MP4 with synthetic test audio. Rendered in 8.94 seconds and passed codec, duration and complete decoding checks."
+logical_id = "da1a6324-827a-49d6-8232-b7e3e21b8225"
+content_hash = "sha256:8d08764aea3347bcc6a809279f03340a99fce708b9ac0ec995b90430e0f88f1b"
+size = 10138528
+mtime_ms = 1795674851776
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/da1a6324-827a-49d6-8232-b7e3e21b8225/d5d000e4-f92a-42a0-a838-6aad944a799b"
+storage_version_token = "1795674947535270"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "COgnj-3PHNcCUuuaYvCSR"
+uri = "file://generated-artifacts/studio-benchmark/portrait-30s-run1/musica-studio-benchmark.mp4"
+type = "video"
+title = "30-second portrait rendering test"
+description = "Real 720×1280 animated MP4 with synthetic test audio. Rendered in 8.83 seconds and passed codec, duration and complete decoding checks."
+logical_id = "9164af1b-a4ec-4247-b6c7-214c5b6a1929"
+content_hash = "sha256:39b0083f3edd97cb3bbb3a7f5d8d9e57ff0cd4e2a6036b134588385f385a1cef"
+size = 9117190
+mtime_ms = 1795674873840
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/9164af1b-a4ec-4247-b6c7-214c5b6a1929/b2f16f3e-fd44-4446-8929-97d8713703ce"
+storage_version_token = "1795674948432624"
+content_type = "video/mp4"
+
+[[outputs]]
+id = "JCombLhqTjHIm0V-1Z0db"
+uri = "file://generated-artifacts/device-studio/Free-cartoon-story.webm"
+type = "video"
+title = "Upgraded cartoon video sample"
+description = "Actual 15-second device-generated export showing shaded characters, subtle secondary animation and three settings. Uses synthetic test audio, not an artist recording."
+logical_id = "f9fd87bc-747a-4b09-a852-6bc62bd048d6"
+content_hash = "sha256:7401eba6c12076aec98f382e3ea610f2b9b4329f38b1bec6f994848907b54bb4"
+size = 4989119
+mtime_ms = 1795766700786
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/f9fd87bc-747a-4b09-a852-6bc62bd048d6/fadabd5c-ce21-45d0-8e32-968749fc495d"
+storage_version_token = "1795766761288920"
+content_type = "video/webm"
+
+[[outputs]]
+id = "JkY01YKOFrG5SsioqZETj"
+uri = "file://docs/IOS_INITIAL_AUDIT.md"
+type = "text"
+title = "First iOS release: initial audit"
+description = "Observed architecture, bundled-client recommendation, Apple policy priorities, toolchain sources and explicit release blockers. No native build or submission is claimed."
+logical_id = "187e8d85-837a-4b36-bf00-1f88f90148a6"
+content_hash = "sha256:f3dddc2e655bd7fbe65c2cdcb773770182a9c4ecf357b6c201df1e86b2191375"
+size = 7296
+mtime_ms = 1795875940619
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/187e8d85-837a-4b36-bf00-1f88f90148a6/45746a9a-cb24-4c28-9316-b6d5de6fb205"
+storage_version_token = "1795875954848209"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "Et-AUYKcD7h1113dYMems"
+uri = "file://docs/IOS_SECURITY_AND_RELEASE_GAPS.md"
+type = "text"
+title = "iOS login, payments and account-safety review"
+description = "Source findings, six development HTTP checks, release gaps and concrete acceptance requirements. No iOS build, migration or submission is claimed."
+logical_id = "1614618c-e640-49e5-bf78-4a22f7c09cfb"
+content_hash = "sha256:4345d08b97d5bb92b434531342e45416f3ae4c9705755ab79c941904f642e151"
+size = 9425
+mtime_ms = 1795876661437
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/1614618c-e640-49e5-bf78-4a22f7c09cfb/5e3b7633-47cc-410f-9dc0-d7c4c07701e7"
+storage_version_token = "1795876691322976"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "WKXd2MGD2jwzZnF38RBgW"
+uri = "file://docs/STUDIO_HOSTING_RECOMMENDATION.md"
+type = "text"
+title = "Artist video hosting and storage recommendation"
+description = "Costed comparison of the approved device-based Studio and conditional isolated cloud rendering, with private delivery, pricing sources and approval gates."
+logical_id = "cf189e35-a824-4d20-a4a8-bbfff6b6743c"
+content_hash = "sha256:3d30acc9162ffb8629a375ff89fa7595b3bba730b2a8dd0b0d92d906daac0d34"
+size = 23538
+mtime_ms = 1795984283071
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/cf189e35-a824-4d20-a4a8-bbfff6b6743c/a5872a37-a921-4c36-a0cf-acbe6f9b84eb"
+storage_version_token = "1795984288875235"
+content_type = "text/markdown"

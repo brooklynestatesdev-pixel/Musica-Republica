@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "updatedAt": "2026-10-11",
+  "entries": [
+    {
+      "id": "about-platform",
+      "keywords": ["what is musica republica", "about", "platform", "digital headquarters", "music ecosystem", "different"],
+      "answer": "Musica Republica is a music platform for independent artists, fans, promoters and investors. Artists can build a profile, share and sell music, and connect with fans. The platform describes itself as the artist’s digital headquarters: one profile, one login and one public page.",
+      "actions": ["browse_music", "artist_signup", "about"]
+    },
+    {
+      "id": "artist-signup",
+      "keywords": ["artist signup", "join as an artist", "become an artist", "register artist", "artist account"],
+      "answer": "Create an artist account from the artist signup page. After registration, sign in to your Artist Dashboard to manage your profile and music. You can also apply for the separate Founding Artist programme.",
+      "actions": ["artist_signup", "founding_artists"]
+    },
+    {
+      "id": "fan-signup",
+      "keywords": ["fan signup", "join as a fan", "fan account", "register fan"],
+      "answer": "Create a free fan account from Fan Signup. Once signed in, browse music and access your library from the account menu.",
+      "actions": ["fan_signup", "browse_music"]
+    },
+    {
+      "id": "founding-artist",
+      "keywords": ["founding artist", "founder programme", "founding artist benefits", "founder badge", "founding artist cost", "how much does it cost"],
+      "answer": "Artist dashboard access requires a verified one-time £25 GBP artist membership payment. Create or sign in to an artist account, open /artist/payment, pay using Tide, and submit the Tide transaction reference there. The dashboard, uploads and management tools stay locked until the team verifies the successful payment directly in Tide. Clicking a payment link, returning from Tide, a founder badge, and submitting a reference are not proof of payment. This also applies to existing artists without recorded verified payment; their accounts and music are preserved. Already paid? Submit the original reference rather than paying again. The Founding Artist programme is for the first 1,000 participating artists. Contact build@musicarepublica.com for payment help.",
+      "actions": ["founding_artists", "artist_signup"]
+    },
+    {
+      "id": "artist-earnings",
+      "keywords": ["artist earnings", "how much artists keep", "revenue share", "commission", "platform fee", "royalties", "80 percent", "80%"],
+      "answer": "Artists retain 100% ownership of their music and receive an 80% share of verified music sales; the platform retains 20%. Tide song purchases use GBP, with prices from £5 to £3,000 and manual payment confirmation. GBP earnings and historical USD earnings are kept separate. Artist payouts are arranged separately, not automatically sent by the website. Contact support about outstanding balances.",
+      "actions": ["artist_earnings", "support"]
+    },
+    {
+      "id": "upload-music",
+      "keywords": ["upload music", "upload a track", "music upload", "release track", "cover art", "artist dashboard upload"],
+      "answer": "First sign in with an artist account and complete the £25 GBP membership payment and manual verification at /artist/payment. Unpaid artists cannot access the dashboard or upload tools. After verification, open Upload Track from the Artist Dashboard. Upload audio and cover art, enter the track details, and set a GBP price between £5 and £3,000. Existing USD-priced tracks must be explicitly repriced in Track Prices; no currency conversion is performed. The team must add a separate reusable Tide checkout matching the track and price before purchases are enabled. Only upload music you own or are authorised to sell.",
+      "actions": ["upload_music", "artist_dashboard", "support"]
+    },
+    {
+      "id": "browse-purchase",
+      "keywords": ["buy music", "purchase track", "fans purchase", "browse music", "find artists", "fan library", "download track"],
+      "answer": "Open a track to preview it. When a price-matched Tide checkout is configured, choose Pay via Tide, sign in and open your order. Pay the exact GBP amount on Tide, then submit your Tide transaction reference on the order page. The team must verify payment before music unlocks in your Fan Library. Opening checkout or submitting a reference does not confirm payment. Tracks without an eligible GBP price or matching checkout cannot be purchased yet. Pending orders are listed under My Payment Orders.",
+      "actions": ["browse_music", "fan_library"]
+    },
+    {
+      "id": "referrals",
+      "keywords": ["referral", "invite artists", "referral link", "referral commissions", "earn referral"],
+      "answer": "Artists can share their unique referral link from the Artist Dashboard. The current referral programme records commissions for referred artist signups across up to three levels: £15 for level one, £5 for level two and £2 for level three. Referral credits are subject to the programme terms and are not cash withdrawals.",
+      "actions": ["artist_referrals", "artist_signup"]
+    },
+    {
+      "id": "ai-music",
+      "keywords": ["ai music", "ai musician", "ai-generated", "human ai collaboration", "suno", "udio"],
+      "answer": "Musica Republica welcomes human-created music, AI-generated music and human-plus-AI collaborations. The AI Music page describes dedicated showcases as coming soon; use the artist application or support contact to ask about current availability.",
+      "actions": ["ai_music", "artist_signup", "support"]
+    },
+    {
+      "id": "ai-song-contest",
+      "keywords": ["ai song contest", "song contest", "enter contest", "contest entry"],
+      "answer": "I can’t find current official entry rules, dates or eligibility details for an AI Song Contest in the published platform information, so I don’t want to guess. Contact the team for verified details.",
+      "actions": ["support", "ai_music"]
+    },
+    {
+      "id": "artist-profile",
+      "keywords": ["edit artist profile", "artist profile", "spotify", "youtube", "tiktok", "apple music", "social links", "share artist page"],
+      "answer": "Sign in and open your Artist Dashboard, then choose Profile to edit the profile information and connected community or support links available there. Your public artist page can be opened from the dashboard and shared with its page link. I can’t verify from the published instructions whether every external streaming profile type is currently supported.",
+      "actions": ["artist_dashboard", "artist_profile", "support"]
+    },
+    {
+      "id": "payments-payouts",
+      "keywords": ["payments", "withdraw earnings", "payout", "bank account", "payment timing"],
+      "answer": "Founding Artist fees use the separate Tide link on the Founding Artists page. Music purchases use price-matched reusable Tide checkout links in GBP (£5–£3,000), and each order stays pending until the team verifies its Tide payment. An artist cannot use the £25 membership link for differently priced tracks. Automatic payouts and refunds are not implemented; contact support about outstanding balances or refund requests. Never share card details or passwords here.",
+      "actions": ["artist_earnings", "support"]
+    },
+    {
+      "id": "password-reset",
+      "keywords": ["reset password", "forgot password", "can't log in", "password help"],
+      "answer": "Use the Forgot Password page from the login screen. Enter the email address associated with your account and follow the reset instructions sent to you. Never share your password or reset link with the assistant.",
+      "actions": ["reset_password", "login"]
+    },
+    {
+      "id": "promoters-investors",
+      "keywords": ["promoter", "investor", "work with musica republica", "partnership", "brand", "opportunities"],
+      "answer": "Promoters, brands and partners can use the contact form on the For Promoters page. Investors and broader platform enquiries can use the Promoters & Investors page. Share only information you are comfortable submitting to the Musica Republica team.",
+      "actions": ["promoters", "investor_contact"]
+    },
+    {
+      "id": "support",
+      "keywords": ["contact support", "help team", "human support", "contact musica republica", "speak to someone"],
+      "answer": "You can contact the Musica Republica team through the contact form on the For Promoters page, or email build@musicarepublica.com.",
+      "actions": ["support", "support_email"]
+    },
+    {
+      "id": "install",
+      "keywords": ["install musica republica", "add to home screen", "install app", "pwa", "phone app"],
+      "answer": "Use the Install Musica Republica button at the bottom-left of the page for device-specific steps. On iPhone or iPad, open the site in Safari, tap Share, choose Add to Home Screen, then tap Add. Android and supported desktop browsers can offer a native install prompt.",
+      "actions": ["install_app"]
+    },
+    {
+      "id": "roadmap",
+      "keywords": ["roadmap", "future features", "coming soon", "upcoming"],
+      "answer": "The Roadmap page lists planned and in-progress platform work. Feature timing can change, so check the current roadmap page for the latest published status.",
+      "actions": ["roadmap"]
+    },
+    {
+      "id": "privacy",
+      "keywords": ["privacy", "personal data", "delete account", "privacy policy"],
+      "answer": "The Privacy Policy describes the account, profile, upload, transaction and usage data used to operate the platform. It says personal data is not sold. To request account-data deletion, the policy lists privacy@musicarepublica.com. Do not enter passwords, payment-card details or private account information in this chat.",
+      "actions": ["privacy", "support_email"]
+    }
+  ]
+}

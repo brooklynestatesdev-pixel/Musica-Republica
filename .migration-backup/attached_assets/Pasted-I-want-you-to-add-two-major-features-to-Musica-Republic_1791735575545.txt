@@ -1,0 +1,520 @@
+I want you to add two major features to Musica Republica:
+
+1. A professional “Install Musica Republica” / “Add to Home Screen” experience that teaches users how to add the website to their phone like an app.
+2. A highly intelligent Musica Republica AI Assistant that stays available throughout the website and can answer users’ questions about the platform.
+
+Do not redesign or break the existing website. These features must fit naturally into the current Musica Republica branding and design system.
+
+==================================================
+1. ADD MUSICA REPUBLICA TO HOME SCREEN / INSTALL APP
+==================================================
+
+Musica Republica should behave like a proper Progressive Web App wherever possible.
+
+I want users to clearly understand that they can add Musica Republica to their phone home screen and open it like a normal app without needing to type the website address every time.
+
+Create a beautiful, professional installation experience.
+
+### A. Add an “Install Musica Republica” option
+
+Add an option somewhere appropriate, such as:
+
+- User menu
+- Mobile navigation
+- Footer
+- Dashboard
+- Or a subtle installation banner
+
+Button text:
+
+“Install Musica Republica”
+
+or
+
+“Add Musica Republica to Home Screen”
+
+Use a small phone/app icon.
+
+Do not make it annoying or constantly show it after the user dismisses it.
+
+### B. Detect the user’s device
+
+The website should intelligently detect whether the visitor is using:
+
+- Android
+- iPhone / iOS
+- Desktop Chrome / Edge
+- An already-installed PWA
+
+Then show the correct instructions.
+
+### Android
+
+Where browser installation is supported, use the native PWA installation prompt.
+
+Example:
+
+“Install Musica Republica”
+
+“Get faster access to your music, artists, dashboard and community directly from your home screen.”
+
+Buttons:
+
+Install
+Maybe Later
+
+### iPhone / iOS
+
+Because iOS may require manual installation, show a beautiful step-by-step guide:
+
+1. Open Musica Republica in Safari.
+2. Tap the Share icon.
+3. Scroll and select “Add to Home Screen.”
+4. Tap “Add.”
+5. Musica Republica will now appear on the phone home screen like an app.
+
+Use simple visual icons so somebody who is not technical can understand it immediately.
+
+### Desktop
+
+Where supported, show:
+
+“Install Musica Republica on this device”
+
+Explain that it can open in its own app-style window.
+
+### Already Installed
+
+If Musica Republica is already running as an installed PWA, do not show installation prompts again.
+
+### PWA Technical Requirements
+
+Please check and properly configure:
+
+- manifest.json / web manifest
+- App name: Musica Republica
+- Short name: Musica Republica
+- Correct Musica Republica logo/icons
+- 192x192 icon
+- 512x512 icon
+- Maskable icon
+- Theme colour matching the existing brand
+- Background colour
+- start_url
+- display: standalone
+- Correct service worker
+- Offline fallback where appropriate
+- Mobile-friendly splash experience
+
+Do not use temporary placeholder branding.
+
+The installed version must use the official Musica Republica branding.
+
+==================================================
+2. MUSICA REPUBLICA AI ASSISTANT
+==================================================
+
+I also want a smart AI assistant built directly into the website.
+
+This should not look like a basic customer-service chatbot.
+
+It should feel like an intelligent digital assistant specifically created for Musica Republica.
+
+Possible name:
+
+“Musica AI”
+
+or
+
+“Musica Republica Assistant”
+
+For now use:
+
+“Musica AI”
+
+unless there is already another AI assistant name in the project.
+
+### Position
+
+Add a beautiful floating AI button in the bottom-right corner of the website.
+
+It should be available across important pages without blocking navigation.
+
+The button can contain:
+
+- AI sparkle icon
+- Small Musica Republica logo
+- Chat icon
+
+Example text:
+
+“Ask Musica AI”
+
+When clicked, open an elegant chat panel.
+
+### Welcome Message
+
+Example:
+
+“Hi 👋 I’m Musica AI, your Musica Republica assistant.
+
+I can help you understand the platform, set up your artist profile, learn about opportunities, discover features, understand payments, referrals, music uploads, the AI Song Contest and more.
+
+What would you like to know?”
+
+==================================================
+AI KNOWLEDGE
+==================================================
+
+Musica AI must understand Musica Republica properly.
+
+Do NOT build a chatbot that just invents answers.
+
+Create a proper Musica Republica knowledge base.
+
+The AI should be trained/instructed using information from:
+
+- Homepage
+- About Us page
+- Artist registration information
+- Fan registration information
+- Founding Artist programme
+- Featured Artist information
+- AI Song Contest
+- Referral system
+- Artist dashboard
+- Fan dashboard
+- Browse Music
+- Artist profiles
+- Music uploads
+- Payments
+- Music purchases
+- Platform commissions
+- Artist earnings
+- Terms and Conditions
+- Privacy Policy
+- FAQs
+- Roadmap
+- Promoters & Investors
+- Support information
+- Any existing official documentation inside the project
+
+The assistant should retrieve information from the latest Musica Republica information instead of relying only on a hard-coded prompt.
+
+Build this in a way where we can update the knowledge base later without rebuilding the entire AI assistant.
+
+==================================================
+WHAT MUSICA AI SHOULD BE ABLE TO ANSWER
+==================================================
+
+Examples:
+
+“What is Musica Republica?”
+
+“How do I become an artist?”
+
+“How do I become a Featured Artist?”
+
+“What is a Founding Artist?”
+
+“How much do artists keep?”
+
+“How do I upload my music?”
+
+“How do fans purchase music?”
+
+“How does the referral system work?”
+
+“What is the AI Song Contest?”
+
+“How do I enter the AI Song Contest?”
+
+“Can AI musicians join?”
+
+“How do I edit my artist profile?”
+
+“How do I add Spotify, YouTube, TikTok or Apple Music?”
+
+“How do I share my artist page?”
+
+“How do payments work?”
+
+“How do I withdraw my earnings?”
+
+“How do I reset my password?”
+
+“How can I install Musica Republica on my phone?”
+
+“Where can I find new artists?”
+
+“How do I contact support?”
+
+“What opportunities are available for artists?”
+
+“What makes Musica Republica different?”
+
+“How can promoters or investors work with Musica Republica?”
+
+The assistant should also intelligently guide users based on whether they are:
+
+- Artists
+- Fans
+- Founding Artists
+- Featured Artists
+- Promoters
+- Investors
+- Visitors
+
+==================================================
+CONTEXT-AWARE AI
+==================================================
+
+Make the assistant aware of the page the user is currently viewing.
+
+For example:
+
+If somebody is on the Artist Registration page and asks:
+
+“What do I do here?”
+
+Musica AI should understand that they are currently registering as an artist.
+
+If they are on their dashboard and ask:
+
+“Where do I upload my track?”
+
+It should give the relevant instructions.
+
+If they are on the AI Song Contest page:
+
+“How do I enter?”
+
+It should answer specifically about the contest.
+
+==================================================
+SMART QUICK ACTIONS
+==================================================
+
+When the chat opens, provide useful quick questions such as:
+
+“How do I join as an artist?”
+
+“Tell me about the AI Song Contest”
+
+“How do artist earnings work?”
+
+“How do I upload music?”
+
+“What is a Founding Artist?”
+
+“Install Musica Republica”
+
+“Contact Support”
+
+Change suggested questions depending on the current page.
+
+==================================================
+LINKS AND ACTIONS
+==================================================
+
+The assistant should not only explain things.
+
+When appropriate it should provide buttons such as:
+
+“Create Artist Account”
+
+“Open Artist Dashboard”
+
+“Upload Music”
+
+“Explore Artists”
+
+“View AI Song Contest”
+
+“Become a Founding Artist”
+
+“Install Musica Republica”
+
+“Contact Support”
+
+Buttons must lead to the actual existing routes in the website.
+
+Do not create broken links.
+
+==================================================
+AI PERSONALISATION
+==================================================
+
+If the user is logged in, the AI should know basic non-sensitive context such as:
+
+- First name
+- User type
+- Artist/fan status
+
+Example:
+
+“Hi Alessandro, how can I help with your artist account today?”
+
+Do not expose sensitive account information.
+
+==================================================
+AI RESPONSE STYLE
+==================================================
+
+The assistant should be:
+
+- Intelligent
+- Friendly
+- Professional
+- Concise
+- Helpful
+- Human-sounding
+- Confident without making things up
+
+It should not give extremely long answers unless the user asks for details.
+
+It should use normal language that musicians and fans can easily understand.
+
+==================================================
+IMPORTANT ANTI-HALLUCINATION RULE
+==================================================
+
+This is extremely important.
+
+If Musica AI does not know the answer from official Musica Republica information, it must NOT invent an answer.
+
+It should say something like:
+
+“I don’t have enough verified information to answer that confidently. Would you like me to help you contact the Musica Republica team?”
+
+Then provide a Support button.
+
+==================================================
+HUMAN SUPPORT HANDOFF
+==================================================
+
+Add the ability to escalate from AI to human support.
+
+Example:
+
+“Still need help?”
+
+Button:
+
+“Contact Musica Republica Support”
+
+This should use the existing contact/support method already available on the platform.
+
+==================================================
+CONVERSATION MEMORY
+==================================================
+
+Within the current chat session, Musica AI should remember what the user has already asked.
+
+Example:
+
+User:
+“How do I become a Featured Artist?”
+
+AI answers.
+
+User:
+“And how much does it cost?”
+
+The assistant should understand that “it” refers to becoming a Featured Artist.
+
+Do not require users to repeat everything.
+
+==================================================
+DESIGN
+==================================================
+
+The AI interface must look premium and consistent with Musica Republica.
+
+Use:
+
+- Existing brand colours
+- Subtle glow
+- Smooth opening animation
+- Rounded modern chat panel
+- Clean message bubbles
+- Typing indicator
+- AI icon
+- Professional spacing
+- Excellent mobile responsiveness
+
+It must not look like a generic third-party chatbot pasted onto the website.
+
+On mobile, the chat should open in a clean near-full-screen layout.
+
+On desktop, it should appear as an elegant floating panel.
+
+==================================================
+PRIVACY & SECURITY
+==================================================
+
+Do not expose:
+
+- Passwords
+- Payment card details
+- Secret keys
+- Admin information
+- Private database fields
+- Other users’ private information
+
+Keep all AI/API credentials server-side using environment secrets.
+
+Never expose API keys in frontend code.
+
+Add rate limiting and basic abuse protection.
+
+==================================================
+ADMIN / FUTURE MANAGEMENT
+==================================================
+
+Structure the AI system so that later we can easily:
+
+- Add new FAQs
+- Add new platform information
+- Update contest information
+- Change prices
+- Add new features
+- Change AI instructions
+- View common questions users ask
+
+If possible, create a simple admin-manageable knowledge source rather than scattering answers across the codebase.
+
+==================================================
+ANALYTICS
+==================================================
+
+Track useful anonymous AI interaction events such as:
+
+- AI assistant opened
+- Question submitted
+- Suggested question clicked
+- CTA clicked
+- Support escalation
+
+Do NOT unnecessarily store sensitive conversations.
+
+==================================================
+FINAL RESULT
+==================================================
+
+After implementing everything:
+
+1. Test the PWA installation experience on mobile and desktop.
+2. Test Android install behaviour.
+3. Confirm iPhone installation instructions are accurate.
+4. Test the AI assistant on desktop.
+5. Test it on mobile.
+6. Test logged-in and logged-out users.
+7. Confirm all AI buttons link to real pages.
+8. Confirm it does not make up Musica Republica policies or prices.
+9. Confirm the existing website still works correctly.
+10. Do not remove, redesign or break existing features.
+
+The final result should make Musica Republica feel much more like a complete technology platform rather than simply a website.
+
+A visitor should be able to add Musica Republica to their phone like an app, and whenever they become confused, Musica AI should be there immediately to intelligently guide them through the platform.

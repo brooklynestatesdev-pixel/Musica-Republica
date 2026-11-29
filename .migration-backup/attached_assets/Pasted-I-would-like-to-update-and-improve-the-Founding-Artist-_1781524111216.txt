@@ -1,0 +1,118 @@
+I would like to update and improve the Founding Artist registration and referral system.
+
+FOUNDING ARTIST PAYMENT SYSTEM
+
+Founding Artist status should require a one-time payment of £30.
+
+Since Stripe is already integrated into the platform, please connect the Founding Artist application process directly to Stripe Checkout.
+
+Required flow:
+
+1. User clicks "Apply Now" or "Become a Founding Artist".
+2. User completes the Founding Artist application form.
+3. The form should include:
+   - Full Name
+   - Email Address
+   - Password
+   - Confirm Password
+   - Artist Name
+   - Biography
+   - Genre Selection
+4. After submitting the form, the user should be redirected to Stripe Checkout.
+5. Payment amount: £30 GBP (one-time payment).
+
+PAYMENT SUCCESS FLOW
+
+After successful payment:
+
+- Create the artist account automatically.
+- Create the Founding Artist application automatically.
+- Sign the user into the platform automatically.
+- Redirect them directly to their Artist Dashboard.
+- Display Founding Artist status as:
+  - Application Submitted
+  - Pending Review
+- Allow access to:
+  - Artist Dashboard
+  - Profile Management
+  - Music Upload Area
+  - Referral Dashboard
+  - Commission Dashboard
+  - Account Settings
+
+PAYMENT FAILURE FLOW
+
+If payment fails:
+
+- Do not create the artist account.
+- Do not create the Founding Artist application.
+- Display a payment failed message.
+- Allow the user to try again.
+
+EMAIL NOTIFICATIONS
+
+Whenever a new Founding Artist application is successfully submitted and paid for, automatically send notifications to:
+
+- padraig.winningedge@gmail.com
+- wdesigner@gmail.com
+
+Include:
+
+- Full Name
+- Artist Name
+- Email Address
+- Payment Confirmation
+- Date and Time
+
+Also send a welcome email to the artist.
+
+REFERRAL SYSTEM INTEGRATION
+
+The referral system should be connected directly to the Founding Artist payment process.
+
+A referral should only become commission-eligible after the referred artist successfully pays the £30 Founding Artist fee through Stripe.
+
+Example:
+
+- Artist A shares referral link.
+- Artist B clicks the referral link.
+- Artist B submits the Founding Artist application.
+- Artist B pays the £30 fee.
+- Stripe confirms successful payment.
+- Referral is recorded.
+- Commission is created automatically.
+
+Referral rewards:
+
+- Level 1 Referral = £15
+- Level 2 Referral = £5
+- Level 3 Referral = £2
+
+REFERRAL TRACKING REQUIREMENTS
+
+Please verify that:
+
+- Referral links persist throughout signup.
+- Referral relationships are stored correctly in the database.
+- Referrals appear in the dashboard.
+- Direct referral count updates automatically.
+- Total referral count updates automatically.
+- Referral history updates automatically.
+- Commission records are created automatically.
+- Notifications are generated automatically.
+
+When a successful referral occurs:
+
+Artist A should immediately see:
+
+- +1 Direct Referral
+- +1 Total Referral
+- Referral History Entry
+- Commission Record
+- Notification
+
+FINAL USER FLOW
+
+Artist clicks referral link → Completes Founding Artist application → Pays £30 via Stripe → Artist account created → Auto login → Redirect to Artist Dashboard → Referral recorded → Commission recorded → Dashboard updated → Email notifications sent.
+
+Please implement and fully test this end-to-end workflow so that Founding Artist registration, Stripe payments, referrals, commissions, dashboard updates, and notifications all work together correctly.
