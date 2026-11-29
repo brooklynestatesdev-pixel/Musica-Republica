@@ -154,3 +154,17 @@ mtime_ms = 1795876661437
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/1614618c-e640-49e5-bf78-4a22f7c09cfb/5e3b7633-47cc-410f-9dc0-d7c4c07701e7"
 storage_version_token = "1795876691322976"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "WKXd2MGD2jwzZnF38RBgW"
+uri = "file://docs/STUDIO_HOSTING_RECOMMENDATION.md"
+type = "text"
+title = "Artist video hosting and storage recommendation"
+description = "Costed comparison of the approved device-based Studio and conditional isolated cloud rendering, with private delivery, pricing sources and approval gates."
+logical_id = "cf189e35-a824-4d20-a4a8-bbfff6b6743c"
+content_hash = "sha256:3d30acc9162ffb8629a375ff89fa7595b3bba730b2a8dd0b0d92d906daac0d34"
+size = 23538
+mtime_ms = 1795984283071
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:c01b8466-dbb6-4a42-b1fa-150d462a6ea4/cf189e35-a824-4d20-a4a8-bbfff6b6743c/a5872a37-a921-4c36-a0cf-acbe6f9b84eb"
+storage_version_token = "1795984288875235"
+content_type = "text/markdown"
