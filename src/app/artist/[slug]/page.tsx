@@ -4,6 +4,8 @@ import PageClient from './PageClient'
 import { getArtistMetadata } from '@/lib/public-metadata'
 import { metadataDescription, pageMetadata } from '@/lib/metadata'
 import { getPublicArtist } from '@/lib/public-catalog'
+import JsonLd from '@/components/JsonLd'
+import { artistSchema } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ slug: string }> }
@@ -23,5 +25,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ArtistPage({ params }: Props) {
   const data = await getPublicArtist((await params).slug)
   if (!data) notFound()
-  return <PageClient data={data} />
+  return <><JsonLd data={artistSchema(data.artist)} /><PageClient data={data} /></>
 }

@@ -2,6 +2,8 @@ import PageClient from './PageClient'
 import { pageMetadata } from '@/lib/metadata'
 import { getPublicLeaderboard } from '@/lib/public-catalog'
 import { getCuratedCatalog } from '@/lib/curated-catalog'
+import JsonLd from '@/components/JsonLd'
+import { chartsSchema } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 export const metadata = pageMetadata({
@@ -11,5 +13,5 @@ export const metadata = pageMetadata({
 })
 export default async function ChartsPage() {
   const [leaderboard, curated] = await Promise.all([getPublicLeaderboard(), getCuratedCatalog()])
-  return <PageClient dbData={leaderboard} curated={curated} />
+  return <><JsonLd data={chartsSchema(leaderboard.topTracks, curated.trending)} /><PageClient dbData={leaderboard} curated={curated} /></>
 }

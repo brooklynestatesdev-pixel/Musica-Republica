@@ -6,6 +6,8 @@ import { metadataDescription, pageMetadata } from '@/lib/metadata'
 import { getPublicTrack } from '@/lib/public-catalog'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import JsonLd from '@/components/JsonLd'
+import { recordingEntity, schemaGraph } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ id: string }> }
@@ -26,5 +28,5 @@ export default async function TrackPage({ params }: Props) {
   const session = await getServerSession(authOptions)
   const track = await getPublicTrack((await params).id, session?.user?.id)
   if (!track) notFound()
-  return <PageClient key={track.id} track={track} />
+  return <><JsonLd data={schemaGraph([recordingEntity(track)])} /><PageClient key={track.id} track={track} /></>
 }

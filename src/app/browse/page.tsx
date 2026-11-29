@@ -2,6 +2,8 @@ import PageClient from './PageClient'
 import { pageMetadata } from '@/lib/metadata'
 import { getPublicTracks } from '@/lib/public-catalog'
 import { getCuratedCatalog } from '@/lib/curated-catalog'
+import JsonLd from '@/components/JsonLd'
+import { browseSchema } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 export const metadata = pageMetadata({
@@ -11,5 +13,5 @@ export const metadata = pageMetadata({
 })
 export default async function BrowsePage() {
   const [tracks, curated] = await Promise.all([getPublicTracks(), getCuratedCatalog()])
-  return <PageClient platformTracks={tracks} curated={curated} />
+  return <><JsonLd data={browseSchema(tracks)} /><PageClient platformTracks={tracks} curated={curated} /></>
 }

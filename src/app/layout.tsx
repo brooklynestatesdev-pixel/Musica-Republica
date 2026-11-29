@@ -7,6 +7,8 @@ import InstallExperience from '@/components/InstallExperience'
 import AssistantWidget from '@/components/AssistantWidget'
 import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from '@/lib/metadata'
 import { SITE_URL } from '@/lib/site'
+import JsonLd from '@/components/JsonLd'
+import { siteSchema } from '@/lib/structured-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen bg-mr-bg text-white">
+        <JsonLd data={siteSchema()} />
         <GoogleAnalytics />
         <Providers>
           <Navbar />
