@@ -5,12 +5,15 @@ import Navbar from '@/components/Navbar'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import InstallExperience from '@/components/InstallExperience'
 import AssistantWidget from '@/components/AssistantWidget'
+import { HOME_DESCRIPTION, HOME_TITLE, pageMetadata } from '@/lib/metadata'
+import { SITE_URL } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Musica Republica — Sell Your Music',
-  description: 'The independent artist platform. Upload, sell, and share your music directly with fans.',
+  ...pageMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' }),
+  metadataBase: new URL(SITE_URL),
+  title: { default: HOME_TITLE, template: '%s | Musica Republica' },
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/logo.png',

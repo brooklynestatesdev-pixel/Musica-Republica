@@ -95,9 +95,11 @@ test('sitemap does not silently return incomplete results during database failur
 })
 
 test('feature URLs match the public coming-soon page keys', () => {
-  const source = readFileSync('src/app/coming-soon/[feature]/page.tsx', 'utf8')
-  const keys = [...source.matchAll(/^  '([^']+)': \{/gm)].map(match => match[1])
-  assert.deepEqual(load('src/lib/site.ts').COMING_SOON_FEATURES, keys)
+  const { getComingSoonFeature } = load('src/lib/coming-soon.ts')
+  for (const key of load('src/lib/site.ts').COMING_SOON_FEATURES) {
+    assert.ok(getComingSoonFeature(key)?.title, `Missing feature content for ${key}`)
+  }
+  assert.equal(getComingSoonFeature('unknown-feature'), null)
 })
 
 for (const [label, results, expected, count] of [

@@ -1,5 +1,12 @@
 import Link from 'next/link'
 import Footer from '@/components/Footer'
+import { pageMetadata } from '@/lib/metadata'
+
+export const metadata = pageMetadata({
+  title: 'AI Music and Human-AI Collaborations',
+  description: 'Explore AI-generated music, human-AI collaborations and experimental sounds. Learn how AI-assisted artists fit into the Musica Republica community.',
+  path: '/ai-music',
+})
 
 export const dynamic = 'force-dynamic'
 

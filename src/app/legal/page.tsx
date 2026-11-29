@@ -1,8 +1,13 @@
 import Footer from '@/components/Footer'
 import Link from 'next/link'
+import { pageMetadata } from '@/lib/metadata'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Legal — Musica Republica' }
+export const metadata = pageMetadata({
+  title: 'Legal, Terms and Privacy',
+  description: 'Read Musica Republica’s terms of service, privacy policy and operational information, including content ownership, payments and account responsibilities.',
+  path: '/legal',
+})
 
 export default function LegalPage() {
   return (

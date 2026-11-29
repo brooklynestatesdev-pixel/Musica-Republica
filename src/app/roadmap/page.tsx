@@ -2,6 +2,13 @@ export const dynamic = 'force-dynamic'
 
 import Link from 'next/link'
 import Footer from '@/components/Footer'
+import { pageMetadata } from '@/lib/metadata'
+
+export const metadata = pageMetadata({
+  title: 'Product Roadmap',
+  description: 'See what is live, in beta, in development and planned for Musica Republica. Follow progress on artist tools, memberships and music discovery.',
+  path: '/roadmap',
+})
 
 type Status = 'live' | 'beta' | 'development' | 'planned'
 
