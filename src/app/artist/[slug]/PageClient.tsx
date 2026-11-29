@@ -2,8 +2,8 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useState } from 'react'
+import type { getPublicArtist } from '@/lib/public-catalog'
 import TrackCard from '@/components/TrackCard'
 import AvatarImage from '@/components/AvatarImage'
 import FollowButton from '@/components/FollowButton'
@@ -25,39 +25,11 @@ function SocialLink({ href, icon, label }: { href: string; icon: React.ReactNode
   )
 }
 
-export default function ArtistProfilePage() {
-  const { slug } = useParams() as { slug: string }
-  const [data, setData] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
+export default function ArtistProfilePage({ data }: { data: NonNullable<Awaited<ReturnType<typeof getPublicArtist>>> }) {
   const [shareOpen, setShareOpen] = useState(false)
 
-  useEffect(() => {
-    fetch(`/api/artist/${slug}`)
-      .then(r => { if (!r.ok) { setNotFound(true); setLoading(false); return null } return r.json() })
-      .then(d => { if (d) { setData(d); setLoading(false) } })
-      .catch(() => setLoading(false))
-  }, [slug])
-
-  if (loading) return (
-    <div className="min-h-screen bg-mr-bg">
-      <div className="max-w-5xl mx-auto px-4 py-12 animate-pulse space-y-4">
-        <div className="h-48 bg-mr-surface rounded-2xl border border-mr-border" />
-        <div className="h-64 bg-mr-surface rounded-2xl border border-mr-border" />
-      </div>
-    </div>
-  )
-
-  if (notFound || !data) return (
-    <div className="min-h-screen bg-mr-bg">
-      <div className="max-w-5xl mx-auto px-4 py-24 text-center">
-        <p className="text-mr-muted text-lg">Artist not found.</p>
-        <Link href="/browse" className="text-mr-purple-lt hover:underline text-sm mt-2 inline-block">Browse artists</Link>
-      </div>
-    </div>
-  )
-
   const { artist, tracks } = data
+  const slug = artist.slug
   const profileUrl = typeof window !== 'undefined' ? window.location.href : `https://musicarepublica.com/artist/${slug}`
 
   const hasSocials = artist.socialInstagram || artist.socialFacebook || artist.socialTwitter || artist.socialTiktok

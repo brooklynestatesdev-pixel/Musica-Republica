@@ -2,8 +2,9 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import type { getPublicTrack } from '@/lib/public-catalog'
 import AudioPlayer from '@/components/AudioPlayer'
 import TideTrackPurchase from '@/components/TideTrackPurchase'
 import CoverImage from '@/components/CoverImage'
@@ -13,47 +14,16 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { useSession } from 'next-auth/react'
 
-function TrackPageInner() {
-  const { id } = useParams() as { id: string }
+type Props = { track: NonNullable<Awaited<ReturnType<typeof getPublicTrack>>> }
+
+function TrackPageInner({ track }: Props) {
+  const id = track.id
   const searchParams = useSearchParams()
   const { data: session } = useSession()
   const success = searchParams?.get('success')
   const cancelled = searchParams?.get('cancelled')
 
-  const [track, setTrack] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    fetch(`/api/tracks/${id}`)
-      .then(r => r.json())
-      .then(d => { setTrack(d); setLoading(false) })
-      .catch(() => setLoading(false))
-  }, [id])
-
-  if (loading) return (
-    <div className="min-h-screen bg-mr-bg">
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="flex gap-8 flex-col md:flex-row animate-pulse">
-          <div className="w-full md:w-72 h-72 bg-mr-surface rounded-2xl border border-mr-border flex-shrink-0" />
-          <div className="flex-1 space-y-4">
-            <div className="h-8 bg-mr-surface rounded-xl w-3/4" />
-            <div className="h-4 bg-mr-surface rounded-xl w-1/2" />
-            <div className="h-20 bg-mr-surface rounded-2xl mt-6" />
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-
-  if (!track || track.error) return (
-    <div className="min-h-screen bg-mr-bg">
-      <div className="max-w-4xl mx-auto px-4 py-24 text-center">
-        <p className="text-mr-muted">Track not found.</p>
-        <Link href="/browse" className="text-mr-purple-lt text-sm hover:underline mt-2 inline-block">Browse music →</Link>
-      </div>
-    </div>
-  )
 
   const playerTrack = {
     id: track.id,
@@ -226,6 +196,6 @@ function TrackPageInner() {
   )
 }
 
-export default function TrackPage() {
-  return <Suspense><TrackPageInner /></Suspense>
+export default function TrackPage(props: Props) {
+  return <Suspense><TrackPageInner {...props} /></Suspense>
 }

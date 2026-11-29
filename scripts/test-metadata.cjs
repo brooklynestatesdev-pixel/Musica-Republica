@@ -67,6 +67,12 @@ function entityRoute(file, lookupName, entity) {
     '@/lib/public-metadata': {
       async [lookupName]() { calls++; return entity },
     },
+    '@/lib/public-catalog': {
+      async getPublicArtist() { return entity ? { artist: entity, tracks: [] } : null },
+      async getPublicTrack() { return entity },
+    },
+    'next-auth': { async getServerSession() { return null } },
+    '@/lib/auth': { authOptions: {} },
   })
   return { ...result, calls: () => calls }
 }

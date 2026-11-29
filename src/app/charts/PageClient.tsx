@@ -2,7 +2,8 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import type { getPublicLeaderboard } from '@/lib/public-catalog'
 import { usePlayer, PlayerTrack } from '@/context/PlayerContext'
 import Footer from '@/components/Footer'
 import Link from 'next/link'
@@ -120,17 +121,13 @@ function ChartRow({ track, rank, showSales, showNew }: { track: any; rank: numbe
 }
 
 /* ─── Page ──────────────────────────────────────────────────── */
-export default function ChartsPage() {
-  const [dbData, setDbData] = useState<any>(null)
-  const [dbLoading, setDbLoading] = useState(true)
-  const [curated, setCurated] = useState<CuratedData | null>(null)
-  const [curatedLoading, setCuratedLoading] = useState(true)
+export default function ChartsPage({ dbData, curated }: {
+  dbData: Awaited<ReturnType<typeof getPublicLeaderboard>>
+  curated: CuratedData
+}) {
+  const dbLoading = false
+  const curatedLoading = false
   const [tab, setTab] = useState<'top' | 'indie' | 'electronic' | 'artists'>('top')
-
-  useEffect(() => {
-    fetch('/api/leaderboard').then(r => r.json()).then(d => { setDbData(d); setDbLoading(false) }).catch(() => setDbLoading(false))
-    fetch('/api/curated').then(r => r.json()).then(d => { setCurated(d); setCuratedLoading(false) }).catch(() => setCuratedLoading(false))
-  }, [])
 
   const TABS = [
     { key: 'top',        label: '🔥 Top Charts'     },

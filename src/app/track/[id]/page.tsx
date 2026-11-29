@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation'
 import PageClient from './PageClient'
 import { getTrackMetadata } from '@/lib/public-metadata'
 import { metadataDescription, pageMetadata } from '@/lib/metadata'
+import { getPublicTrack } from '@/lib/public-catalog'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ id: string }> }
@@ -20,6 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TrackPage({ params }: Props) {
-  if (!await getTrackMetadata((await params).id)) notFound()
-  return <PageClient />
+  const session = await getServerSession(authOptions)
+  const track = await getPublicTrack((await params).id, session?.user?.id)
+  if (!track) notFound()
+  return <PageClient key={track.id} track={track} />
 }

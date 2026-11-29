@@ -2,7 +2,8 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import type { getPublicTracks } from '@/lib/public-catalog'
 import { usePlayer, PlayerTrack } from '@/context/PlayerContext'
 import Footer from '@/components/Footer'
 import TrackCard from '@/components/TrackCard'
@@ -250,17 +251,18 @@ function DemoTrackCard({ track }: { track: any }) {
 }
 
 /* ─── Page ──────────────────────────────────────────────────── */
-export default function BrowsePage() {
+export default function BrowsePage({ platformTracks, curated }: {
+  platformTracks: Awaited<ReturnType<typeof getPublicTracks>>
+  curated: CuratedData
+}) {
   const [tab, setTab] = useState<'discover' | 'browse'>('discover')
 
   /* Platform tracks (used by both tabs) */
-  const [platformTracks, setPlatformTracks] = useState<any[]>([])
-  const [platformLoading, setPlatformLoading] = useState(true)
+  const platformLoading = false
 
   /* Audius curated (used on discover tab) */
-  const [curated, setCurated] = useState<CuratedData | null>(null)
-  const [curatedLoading, setCuratedLoading] = useState(true)
-  const [curatedError, setCuratedError] = useState(false)
+  const curatedLoading = false
+  const curatedError = !Object.values(curated).some(section => section.length > 0)
   const [showAudius, setShowAudius] = useState(false)
 
   /* Browse All filters */
@@ -269,23 +271,6 @@ export default function BrowsePage() {
   const [country, setCountry] = useState('')
   const [location, setLocation] = useState('')
   const [artistType, setArtistType] = useState('')
-
-  /* Load platform tracks immediately */
-  useEffect(() => {
-    fetch('/api/tracks')
-      .then(r => r.json())
-      .then(d => { setPlatformTracks(Array.isArray(d) ? d : []); setPlatformLoading(false) })
-      .catch(() => setPlatformLoading(false))
-  }, [])
-
-  /* Load Audius lazily (only when discover tab is active) */
-  useEffect(() => {
-    if (tab !== 'discover') return
-    fetch('/api/curated')
-      .then(r => r.json())
-      .then(d => { setCurated(d); setCuratedLoading(false) })
-      .catch(() => { setCuratedLoading(false); setCuratedError(true) })
-  }, [tab])
 
   /* Derive discover sections */
   const realTracks = platformTracks.filter(t => !t.isDemo)
@@ -463,14 +448,15 @@ export default function BrowsePage() {
                 </div>
                 <button
                   onClick={() => setShowAudius(v => !v)}
+                  aria-expanded={showAudius}
+                  aria-controls="audius-showcase"
                   style={{ flexShrink: 0, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.5)', borderRadius: 10, padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                 >
                   {showAudius ? 'Hide' : 'Show music from Audius'}
                 </button>
               </div>
 
-              {showAudius && (
-                <>
+              <div id="audius-showcase" hidden={!showAudius}>
                   {curatedError ? (
                     <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: 14 }}>Could not load Audius tracks.</p>
                   ) : (
@@ -487,8 +473,7 @@ export default function BrowsePage() {
                       />
                     ))
                   )}
-                </>
-              )}
+              </div>
             </div>
 
             {/* Apply CTA */}
