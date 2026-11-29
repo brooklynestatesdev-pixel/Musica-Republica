@@ -11,6 +11,62 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /mobile/config:
+    get:
+      operationId: getMobileConfig
+      summary: Native client capabilities and release gates
+      responses:
+        "200":
+          description: Current supported capabilities
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileConfig"
+  /mobile/request:
+    post:
+      operationId: invokeMobileOperation
+      summary: Allowlisted native access to existing web operations
+      security: [{ mobileSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileRequest"
+      responses:
+        "200":
+          description: The existing operation's response payload
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "401":
+          description: Missing or expired native session
+        "403":
+          description: Operation is not available to the native client
+  /mobile/session:
+    post:
+      operationId: createMobileSession
+      summary: Exchange a one-time, PKCE-bound system-browser authorisation code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MobileExchange"
+      responses:
+        "200":
+          description: Native credential; store only in iOS Keychain
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MobileSession"
+    delete:
+      operationId: revokeMobileSession
+      summary: Revoke this native session
+      security: [{ mobileSession: [] }]
+      responses:
+        "200":
+          description: Revoked or already absent
   /healthz:
     get:
       operationId: healthCheck
@@ -25,7 +81,47 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 components:
+  securitySchemes:
+    mobileSession:
+      type: http
+      scheme: bearer
   schemas:
+    MobileConfig:
+      type: object
+      required: [digitalPurchases, appStoreReady, authentication]
+      properties:
+        digitalPurchases: { type: boolean }
+        appStoreReady: { type: boolean }
+        authentication: { type: string }
+        releaseBlockers:
+          type: array
+          items: { type: string }
+    MobileRequest:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, description: "Allowlisted relative API path without the /api prefix" }
+        method: { type: string, enum: [GET, POST, PATCH, DELETE], default: GET }
+        body: { type: object, additionalProperties: true }
+    MobileExchange:
+      type: object
+      required: [code, verifier]
+      properties:
+        code: { type: string, minLength: 64, maxLength: 64 }
+        verifier: { type: string, minLength: 43, maxLength: 128 }
+    MobileSession:
+      type: object
+      required: [token, expiresAt, user]
+      properties:
+        token: { type: string }
+        expiresAt: { type: string }
+        user:
+          type: object
+          required: [id, name, role]
+          properties:
+            id: { type: string }
+            name: { type: string }
+            role: { type: string }
     HealthStatus:
       type: object
       properties:

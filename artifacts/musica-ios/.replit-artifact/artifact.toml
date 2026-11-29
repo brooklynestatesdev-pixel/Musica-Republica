@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/musica-ios/"
+title = "Musica Republica — iPhone"
+description = "A locally bundled Capacitor iPhone client for Musica Republica, using the existing music catalogue and secure backend. Includes native navigation, playback and account flows, with App Store release gates clearly identified."
+version = "1.0.0"
+id = "artifacts/musica-ios"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/musica-ios/" ]
+localPort = 19655
+
+[services.development]
+run = "pnpm --filter @workspace/musica-ios run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/musica-ios", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/musica-ios/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19655"
+BASE_PATH = "/musica-ios/"
