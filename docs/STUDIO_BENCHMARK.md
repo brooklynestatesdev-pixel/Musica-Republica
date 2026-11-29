@@ -2,7 +2,7 @@
 
 Date: 2026-11-26. Owner authorized this local test after the audit.
 
-Follow-up: the 15/30-second, three-format repeated tests and failure cleanup results are in `STUDIO_CAPACITY_REPORT.md`. Measurements below preserve the original five-second run.
+Follow-up: the 15/30-second, three-format repeated tests and failure cleanup results, rerun on 2026-11-29, are in `STUDIO_CAPACITY_REPORT.md`. Reproduce the full suite with `node scripts/test-studio-capacity.cjs`. Measurements below preserve the original five-second run; its limitations and production recommendations are historical, not the current owner-approved device-based delivery direction.
 
 ## Result
 

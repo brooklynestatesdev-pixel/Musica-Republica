@@ -2,7 +2,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { spawn, spawnSync } = require('node:child_process')
-const { once } = require('node:events')
 const { performance } = require('node:perf_hooks')
 const { createCanvas, GlobalFonts } = require('@napi-rs/canvas')
 
@@ -18,12 +17,16 @@ async function main() {
   const timeoutMs = Number(options['timeout-ms'] || 120000)
   if (![5, 15, 30].includes(seconds) || !dimensions[aspect] ||
     !Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 120000 ||
-    (options.fault && options.fault !== 'encoder-exit')) throw new Error('Invalid benchmark configuration')
+    (options.fault && !['encoder-exit', 'encoder-midstream'].includes(options.fault))) throw new Error('Invalid benchmark configuration')
   const name = options.name || ''
   if (name && !/^[a-z0-9-]{1,60}$/.test(name)) throw new Error('Invalid run name')
   const output = path.resolve('generated-artifacts/studio-benchmark', name)
   fs.mkdirSync(output, { recursive: true })
   const scratch = fs.mkdtempSync(path.join(output, '.work-'))
+  // A failed rerun must never leave a previous success report behind.
+  for (const file of ['failure.json', 'results.json', 'ffprobe.json', 'thumbnail.jpg', 'musica-studio-benchmark.mp4']) {
+    fs.rmSync(path.join(output, file), { force: true })
+  }
   try {
     await benchmark({ output, scratch, seconds, dimensions: dimensions[aspect], timeoutMs, fault: options.fault })
   } catch (error) {
@@ -35,6 +38,7 @@ async function main() {
 }
 
 async function benchmark({ output, scratch, seconds, dimensions, timeoutMs, fault }) {
+  const setupStarted = performance.now()
   const fontSource = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
   const licenseSource = '/usr/share/doc/fonts-dejavu-core/copyright'
   // Bundle the exact test font and its distribution licence with the local output.
@@ -62,6 +66,7 @@ async function benchmark({ output, scratch, seconds, dimensions, timeoutMs, faul
   }
   const audio = path.join(scratch, 'synthetic-original.wav')
   fs.writeFileSync(audio, wav)
+  const peakScratchBytes = fs.statSync(audio).size
   let seed = 20261126
   const random = () => {
     seed |= 0; seed = seed + 0x6D2B79F5 | 0
@@ -88,12 +93,17 @@ async function benchmark({ output, scratch, seconds, dimensions, timeoutMs, faul
     '-t', String(seconds), '-movflags', '+faststart', mp4]
   const started = performance.now()
   const encoder = spawn('ffmpeg', args, { stdio: ['pipe', 'ignore', 'pipe'] })
-  let stderr = '', encoderError
+  let stderr = '', encoderError, encoderClosed = false, exitCode, exitSignal, framesWritten = 0
   encoder.stderr.on('data', data => { stderr = (stderr + data).slice(-30000) })
   encoder.stdin.on('error', error => { encoderError = error })
   const finished = new Promise((resolve, reject) => {
     encoder.once('error', reject)
-    encoder.once('close', code => code === 0 ? resolve() : reject(new Error(`FFmpeg exit ${code}: ${stderr}`)))
+    encoder.once('close', (code, signal) => {
+      encoderClosed = true
+      exitCode = code
+      exitSignal = signal
+      code === 0 ? resolve() : reject(new Error(`FFmpeg exit ${code} (${signal}): ${stderr}`))
+    })
   })
   // Attach rejection immediately, even while the frame producer is working.
   finished.catch(() => {})
@@ -103,6 +113,7 @@ async function benchmark({ output, scratch, seconds, dimensions, timeoutMs, faul
   try {
     for (let frame = 0; frame < frames; frame++) {
       if (encoderError) throw encoderError
+      if (encoderClosed) throw new Error('Encoder closed before all frames were written')
       const drawStart = performance.now(), t = frame / fps
       const pulse = Math.exp(-(t % 0.5) * 20)
       ctx.globalCompositeOperation = 'source-over'
@@ -142,43 +153,84 @@ async function benchmark({ output, scratch, seconds, dimensions, timeoutMs, faul
       ctx.fillText(`${seconds}-second benchmark — not the finished Video Studio`, width / 2, height * 0.92, width - 60)
       drawMs += performance.now() - drawStart
       const raw = Buffer.from(ctx.getImageData(0, 0, width, height).data.buffer)
-      if (!encoder.stdin.write(raw)) await once(encoder.stdin, 'drain')
+      if (!encoder.stdin.write(raw)) {
+        // A killed child can close stdin without emitting drain. Race its
+        // completion and remove listeners, so failure cannot hang the producer.
+        await new Promise((resolve, reject) => {
+          const cleanup = () => {
+            encoder.stdin.off('drain', onDrain)
+            encoder.stdin.off('error', onError)
+            encoder.off('close', onClose)
+          }
+          const onDrain = () => { cleanup(); resolve() }
+          const onError = error => { cleanup(); reject(error) }
+          const onClose = () => { cleanup(); reject(new Error('Encoder closed during frame write')) }
+          encoder.stdin.once('drain', onDrain)
+          encoder.stdin.once('error', onError)
+          encoder.once('close', onClose)
+          if (encoderClosed || encoderError) onError(encoderError || new Error('Encoder already closed'))
+        })
+      }
+      framesWritten++
+      if (fault === 'encoder-midstream' && framesWritten === 30) {
+        encoder.kill('SIGKILL')
+        await finished
+      }
     }
     encoder.stdin.end()
     await finished
   } catch (error) {
     encoder.kill('SIGKILL')
     await finished.catch(() => {})
+    fs.writeFileSync(path.join(output, 'encoder.log'), stderr)
+    fs.writeFileSync(path.join(output, 'failure.json'), JSON.stringify({
+      reason: timedOut ? 'BENCHMARK_TIMEOUT' : 'ENCODER_FAILURE',
+      encoderPid: encoder.pid, encoderClosed, exitCode, exitSignal, framesWritten,
+      elapsedSeconds: (performance.now() - started) / 1000,
+      partialOutputBytes: fs.existsSync(mp4) ? fs.statSync(mp4).size : 0,
+      peakScratchBytes,
+    }, null, 2) + '\n')
     throw new Error(timedOut ? 'BENCHMARK_TIMEOUT: encoder killed and partial output removed' : `ENCODER_FAILURE: ${error.message}`)
   } finally { clearTimeout(timer) }
   const renderSeconds = (performance.now() - started) / 1000
-  const probe = spawnSync('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', mp4], { encoding: 'utf8', timeout: 15000 })
+  const probe = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-show_streams', '-show_format', '-of', 'json', mp4], { encoding: 'utf8', timeout: 30000 })
   if (probe.status !== 0) throw new Error(probe.stderr || 'ffprobe failed')
   const metadata = JSON.parse(probe.stdout), streams = metadata.streams
   const video = streams.find(s => s.codec_type === 'video'), sound = streams.find(s => s.codec_type === 'audio')
   const deltaMs = Math.abs(Number(video?.duration) - Number(sound?.duration)) * 1000
   if (streams.length !== 2 || video?.codec_name !== 'h264' || sound?.codec_name !== 'aac'
     || video.width !== width || video.height !== height || video.pix_fmt !== 'yuv420p'
-    || video.avg_frame_rate !== '30/1' || Number(video.nb_frames) !== frames
+    || video.profile !== 'High' || video.avg_frame_rate !== '30/1'
+    || Number(video.nb_frames) !== frames || Number(video.nb_read_frames) !== frames
+    || ![metadata.format.duration, video.duration, sound.duration].every(value =>
+      Number.isFinite(Number(value)) && Math.abs(Number(value) - seconds) <= 0.1)
     || Math.abs(Number(metadata.format.duration) - seconds) > 0.1 || !(deltaMs <= 40)) {
     throw new Error(`Output verification failed: ${probe.stdout}`)
   }
   const thumb = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', '1.5', '-i', mp4,
     '-frames:v', '1', path.join(output, 'thumbnail.jpg')], { encoding: 'utf8', timeout: 15000 })
   if (thumb.status !== 0) throw new Error(thumb.stderr || 'Thumbnail failed')
-  const decode = spawnSync('ffmpeg', ['-v', 'error', '-i', mp4, '-f', 'null', '-'], { encoding: 'utf8', timeout: 30000 })
+  const decodeStarted = performance.now()
+  const decode = spawnSync('ffmpeg', ['-v', 'error', '-xerror', '-err_detect', 'explode',
+    '-i', mp4, '-map', '0:v:0', '-map', '0:a:0', '-f', 'null', '-'],
+  { encoding: 'utf8', timeout: 30000 })
   if (decode.status !== 0 || decode.stderr.trim()) throw new Error(decode.stderr || 'Full decode failed')
+  const rssMatch = /maxrss=(\d+)KiB/.exec(stderr)
+  if (!rssMatch || Number(rssMatch[1]) <= 0) throw new Error('Encoder peak RSS measurement missing')
   const report = {
     scope: `One local ${seconds}-second Skia benchmark; not production capacity or full Studio acceptance`,
     node: process.version, canvasVersion: require('@napi-rs/canvas/package.json').version,
     width, height, fps, frames, particles: particles.length,
     renderSeconds, effectiveFramesPerSecond: frames / renderSeconds, drawingSeconds: drawMs / 1000,
+    totalSeconds: (performance.now() - setupStarted) / 1000,
+    decodeSeconds: (performance.now() - decodeStarted) / 1000,
     nodePeakRssMiB: process.resourceUsage().maxRSS / 1024,
-    ffmpegPeakRssMiB: Number(/maxrss=(\d+)KiB/.exec(stderr)?.[1] || 0) / 1024,
+    ffmpegPeakRssMiB: Number(rssMatch[1]) / 1024,
     memoryNote: 'Individual process peak RSS, not simultaneous aggregate or container peak',
     bytes: fs.statSync(mp4).size, requestedSeconds: seconds,
-    peakScratchBytes: wav.length,
-    scratchNote: 'One synthesized WAV; raw frames streamed, not stored; workspace removed on success/failure',
+    peakScratchBytes,
+    scratchNote: 'Exact logical size from stat of sole scratch WAV, not allocated disk blocks or OS cache; frames streamed; workspace removed on success/failure',
+    decodedVideoFrames: Number(video.nb_read_frames),
     videoSeconds: Number(video.duration), audioSeconds: Number(sound.duration),
     avDeltaMs: deltaMs, formatSeconds: Number(metadata.format.duration),
     font: 'Bundled DejaVu Sans with distribution licence', audio: 'Locally synthesized 120 BPM pulses and sine tone; no third-party recording',
